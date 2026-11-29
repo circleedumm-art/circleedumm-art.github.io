@@ -562,3 +562,106 @@ h3{font-size:20px;text-align:center}
   .cd-wrap,.cd-scale{position:static;width:auto;height:auto;transform:none!important;overflow:visible;box-shadow:none}
   .certdoc{position:fixed;left:0;top:0}
 }
+/* ================= Interactive polish: hover, press and fun effects =================
+   CSS only. Hover effects run only on devices that can hover (not phones) and every
+   animation switches off for people who set "reduce motion". Delete this block to undo it. */
+:root{--spring:cubic-bezier(.34,1.56,.64,1)}
+::selection{background:rgba(201,150,43,.32)}
+
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.6deg) translateY(-8px)}}
+@keyframes sparkle{0%{opacity:0;transform:scale(.55)}35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+@keyframes ringPulse{0%{box-shadow:0 8px 18px -8px rgba(22,56,111,.6),0 0 0 0 rgba(201,150,43,.55)}70%,100%{box-shadow:0 8px 18px -8px rgba(22,56,111,.6),0 0 0 16px rgba(201,150,43,0)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}}
+@keyframes segPop{from{transform:scale(.88)}}
+@keyframes tick{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes barUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes diamond{0%,100%{transform:rotate(45deg) scale(1)}50%{transform:rotate(225deg) scale(1.35)}}
+@keyframes twinkle{50%{filter:brightness(1.5) drop-shadow(0 0 6px #E8C76A)}}
+@keyframes scrollbar{to{transform:scaleX(1)}}
+@keyframes parallax{to{transform:translateY(80px)}}
+
+/* ---- Buttons: springy lift, light sweep, sparkles on the main buttons, squish when pressed ---- */
+.btn{position:relative;overflow:hidden;isolation:isolate;
+  transition:translate .45s var(--spring),scale .45s var(--spring),box-shadow .35s ease,filter .35s ease,opacity .3s ease}
+.btn:hover,.btn:not(.small):hover,.btn:active{transform:none}
+.btn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translateX(-130%);transition:transform .8s ease;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%)}
+.btn.ghost::after{background:linear-gradient(105deg,transparent 35%,rgba(30,74,148,.14) 50%,transparent 65%)}
+:root[data-theme=dark] .btn.ghost::after{background:linear-gradient(105deg,transparent 35%,rgba(140,170,230,.2) 50%,transparent 65%)}
+.btn:not(.small):not(.ghost):not(.danger)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+  background:radial-gradient(circle at 14% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 86% 24%,#fff 0 2px,transparent 3px),
+    radial-gradient(circle at 52% 84%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 72% 62%,#E8C76A 0 2px,transparent 3px),
+    radial-gradient(circle at 30% 76%,#E8C76A 0 1.5px,transparent 3px)}
+@media(hover:hover){
+  .btn:hover{translate:0 -3px;scale:1.03}
+  .btn.small:hover{translate:0 -2px;scale:1.06}
+  .btn:hover::after{transform:translateX(130%)}
+  .btn:not(.ghost):not(.danger):hover{box-shadow:0 14px 28px -10px rgba(22,56,111,.7)}
+  .btn:not(.small):not(.ghost):not(.danger):hover::before{animation:sparkle .9s ease-out}
+  .hero .actions .btn:first-child:hover{animation:none}
+}
+.btn:active,.btn:active:hover{translate:0 0;scale:.94;transition-duration:.12s}
+.btn:disabled:hover{translate:0 0!important;scale:1!important;box-shadow:none!important}
+.hero .actions .btn:first-child{animation:ringPulse 3.4s ease-out 2.4s infinite}   /* gentle gold pulse on "Enrol now" */
+
+/* ---- Navigation, language switch, theme button, logo ---- */
+.tabs a,.seg button,.icon-btn{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease,translate .35s var(--spring),scale .35s var(--spring),transform .35s ease}
+.tabs a:active,.seg button:active,.icon-btn:active{scale:.9}
+.seg button[aria-pressed=true]{animation:segPop .45s var(--spring)}
+.logo-img,.logo{transform-origin:50% 65%}
+@media(hover:hover){
+  .tabs a:hover{translate:0 -1px}
+  .seg button:not([aria-pressed=true]):hover{background:var(--fill);color:var(--text)}
+  .brand:hover .logo-img,.brand:hover .logo{animation:wiggle .8s ease}
+}
+
+/* ---- Lists and cards: icons bounce, rows react, review cards lift ---- */
+.dot{transition:transform .5s var(--spring),box-shadow .4s ease}
+.prog b{transition:color .3s ease}
+.prog:active,.go:active,.item:active{background:var(--fill)}
+.quotes{padding-top:10px;margin-top:-8px}
+.quote{transition:translate .5s var(--spring),box-shadow .4s ease}
+@media(hover:hover){
+  .prog:hover .dot{transform:scale(1.14) rotate(-8deg);box-shadow:0 6px 14px -4px rgba(22,56,111,.55)}
+  .prog:hover b{color:var(--link)}
+  .cls:hover,.item:hover{background:var(--fill)}
+  .quote:hover{translate:0 -5px;box-shadow:0 18px 36px -14px rgba(15,35,70,.3)}
+  .quote:hover .stars{animation:twinkle .9s ease}
+}
+
+/* ---- Forms: the field you are typing in gets a gold edge; ticks pop; stars squish ---- */
+.form label{transition:background-color .3s ease,box-shadow .3s ease}
+.form label span{transition:color .3s ease}
+.form label:focus-within{box-shadow:inset 3px 0 0 var(--gold)}
+.form label:focus-within span{color:var(--link)}
+.form input,.form select,.form textarea{caret-color:var(--gold)}
+.chk input:checked{animation:tick .4s var(--spring)}
+.starpick button:active{scale:.8}
+
+/* ---- Footer and back links: a gold line draws under them ---- */
+.links a,.back{background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 1.5px no-repeat;transition:background-size .4s ease,color .3s ease}
+@media(hover:hover){.links a:hover,.back:hover{background-size:100% 1.5px;color:var(--link)}}
+
+/* ---- Fun touches ---- */
+#top .wrap>h2::after{animation:diamond 6s ease-in-out 1.5s infinite}                 /* the gold diamond slowly turns */
+.kanote svg{transform-origin:50% 100%;animation:rise 2.4s cubic-bezier(.2,.8,0,1) both,sway 11s ease-in-out 2.4s infinite alternate}  /* lotus rises, then sways */
+.install-bar:not([hidden]){animation:barUp .6s cubic-bezier(.2,.9,.25,1) both}
+
+/* ---- Scroll effects (Chrome, Edge, newer Safari; other browsers simply skip them) ---- */
+@supports (animation-timeline:scroll()){
+  .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;transform-origin:0 50%;transform:scaleX(0);
+    background:linear-gradient(90deg,var(--accent),var(--gold));animation:scrollbar linear both;animation-timeline:scroll(root)}   /* reading-progress line under the header */
+  .kanote{animation:parallax linear both;animation-timeline:scroll(root);animation-range:0 700px}                                    /* the lotus drifts as you scroll */
+}
+
+/* ---- Smooth fade when moving between pages (home, student, teacher, admin) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+
+/* ---- Respect "reduce motion" (pseudo-elements included) ---- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .btn:hover,.btn:active,.quote:hover,.tabs a:hover{translate:none;scale:none}
+  @view-transition{navigation:none}
+}
