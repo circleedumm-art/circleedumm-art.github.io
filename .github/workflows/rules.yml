@@ -12,6 +12,6 @@ jobs:
           java-version: "21"
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
       - run: npm --prefix tests install --no-audit --no-fund
       - run: npm --prefix tests test
