@@ -177,3 +177,15 @@ test("attendance in ONE batch: report how many students the rules allow", async 
   console.log("ATTENDANCE BATCH (students -> result):", JSON.stringify(results));
   assert.equal(results[5], "OK");   // small classes must always work; larger sizes are reported, not asserted
 });
+
+// Phase 7b: read receipts additive readAt (no weakening; cannot change anything else)
+test("7b read receipts: participant may only set readAt; cannot change other fields; non-participant cannot", async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await ctx.firestore().doc("messages/m1").set({ classId: "c1", studentId: "stu1", teacherId: "tea1", from: "teacher", text: "hi", createdAt: TS() });
+  });
+  await assertSucceeds(as("stu1").collection("messages").doc("m1").update({ readAt: TS() }));
+  await assertFails(as("stu1").collection("messages").doc("m1").update({ text: "x" }));
+  await assertFails(as("stu1").collection("messages").doc("m1").update({ readAt: TS(), text: "x" }));
+  await assertFails(as("stu1").collection("messages").doc("m1").update({ readAt: TS(), from: "student" }));
+  await assertFails(as("stu2").collection("messages").doc("m1").update({ readAt: TS() }));
+});
