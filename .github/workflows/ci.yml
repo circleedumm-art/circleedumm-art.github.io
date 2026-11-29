@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -10,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
       - run: npm install --no-audit --no-fund
       - name: Undefined variables (would have caught the FV bug)
         run: npm run lint
@@ -20,6 +21,3 @@ jobs:
         run: npm run json
       - name: English / Burmese keys match
         run: npm run i18n
-        on:
-  pull_request:
-  workflow_dispatch:
