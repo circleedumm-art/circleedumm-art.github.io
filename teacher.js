@@ -16,7 +16,7 @@ const DAYS = {
   my: ["တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ", "တနင်္ဂနွေ"]
 };
 const T = {
-  en: { classes: "Classes", profile: "Profile", site: "Site", logout: "Log out", hi: "Hello", noClass: "No classes assigned to you yet.", students: "students",
+  en: { skip: "Skip to main content", classes: "Classes", profile: "Profile", site: "Site", logout: "Log out", hi: "Hello", noClass: "No classes assigned to you yet.", students: "students",
     att: "Attendance", grades: "Grades", exams: "Exams", info: "Class", date: "Date", present: "Present", late: "Late", absent: "Absent", excused: "Excused",
     markAll: "Mark all present", saveAtt: "Save attendance", savedAtt: "Attendance saved", noMarks: "Mark at least one student first.", noStudents: "No students in this class yet.",
     student: "Student", title: "Title", score: "Score", outOf: "Out of", comment: "Comment", addGrade: "Add grade", noGrades: "No grades yet.", badScore: "Enter a title and a score between 0 and the maximum.",
@@ -26,7 +26,7 @@ const T = {
     inactive: "Your account is inactive. Please contact the CLC admin.", needTime: "Please enter the class time.",
     name: "Name", id: "Login ID", email: "Email", phone: "Phone", location: "Location", about: "About me", mine: "My details", save: "Save", saved: "Saved",
     pw: "Change password", cur: "Current password", nw: "New password", change: "Change password", pwOk: "Password changed", pwBad: "Current password is wrong, or the new one is too short (minimum 6)." },
-  my: { classes: "အတန်းများ", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်", hi: "မင်္ဂလာပါ", noClass: "သင့်ထံ အတန်း မပေးရသေးပါ။", students: "ဦး",
+  my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", classes: "အတန်းများ", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်", hi: "မင်္ဂလာပါ", noClass: "သင့်ထံ အတန်း မပေးရသေးပါ။", students: "ဦး",
     att: "တက်ရောက်မှု", grades: "အမှတ်", exams: "စာမေးပွဲ", info: "အတန်း", date: "ရက်စွဲ", present: "တက်ရောက်", late: "နောက်ကျ", absent: "ပျက်ကွက်", excused: "ခွင့်ယူ",
     markAll: "အားလုံး တက်ရောက်", saveAtt: "တက်ရောက်မှု သိမ်းမည်", savedAtt: "တက်ရောက်မှု သိမ်းပြီးပါပြီ", noMarks: "ကျောင်းသား တစ်ဦးအနည်းဆုံး မှတ်ပါ။", noStudents: "ဤအတန်းတွင် ကျောင်းသား မရှိသေးပါ။",
     student: "ကျောင်းသား", title: "ခေါင်းစဉ်", score: "ရမှတ်", outOf: "အမြင့်ဆုံး", comment: "မှတ်ချက်", addGrade: "အမှတ် ထည့်မည်", noGrades: "အမှတ် မရှိသေးပါ။", badScore: "ခေါင်းစဉ်ထည့်ပြီး ရမှတ်ကို ၀ နှင့် အမြင့်ဆုံးကြား ထည့်ပါ။",
@@ -47,7 +47,7 @@ Object.assign(T.my, COMMON_T.my, {
   matHelp: "ဖိုင် သို့မဟုတ် ဖိုလ်ဒါ လင့်ခ်ကို ထည့်ပါ (Google Drive, Telegram, Dropbox, YouTube…)။ ဤအတန်းမှ ကျောင်းသားများ ဖွင့်ကြည့်နိုင်ပါသည်။", linkLbl: "လင့်ခ်", linksTitle: "အတန်း လင့်ခ်များ", tgUrl: "Telegram အဖွဲ့ လင့်ခ်", zoomUrl: "Zoom လင့်ခ်",
   levelLbl: "အဆင့်", noLevel: "— မသတ်မှတ်ရသေး —", newMsgs: "အသစ်", noStudentsMsg: "မက်ဆေ့ချ်ပို့ရန် ကျောင်းသား မရှိသေးပါ။", teachProfile: "သင်ကြားရေး ပရိုဖိုင် (ကျောင်းသားများ မြင်ရမည်)",
   introHelp: "မိတ်ဆက်ဗီဒီယို တိုတို (စက္ကန့် ၅၀ ခန့်)။ YouTube (unlisted)၊ Facebook သို့မဟုတ် Telegram သို့ တင်ပြီး လင့်ခ်ကို ဤနေရာတွင် ထည့်ပါ။", msgStudents: "ကျောင်းသားထံ မက်ဆေ့ချ်ပို့ရန်", openLink: "ဖွင့်မည်" });
-const t = k => T[lang][k] ?? k;
+const t = k => { if (T[lang][k] === undefined) { console.warn("i18n: missing key", k); return k; } return T[lang][k]; };
 
 /* ---------- Theme, language, toast ---------- */
 function setTheme(x) { document.documentElement.dataset.theme = x; $('meta[name="theme-color"]').content = x === "dark" ? "#000000" : "#F2F2F7"; }
@@ -75,9 +75,10 @@ async function load() {
     const ms = await Promise.all(classes.map(c => db.collection("memberships").where("classId", "==", c.id).get()));
     members = ms.flatMap(docs);
     ann = await loadAnnouncements(db, me, classes.map(c => c.id)); annSeenAt = annLast(me.id);
-    const [mg, rp, pf] = await Promise.all([db.collection("messages").where("teacherId", "==", me.id).get().catch(() => null),
+    const [mg, rp, pf] = await Promise.all([Promise.resolve(null),
       db.collection("reports").where("fromUid", "==", me.id).get().catch(() => null), db.collection("teacherProfiles").doc(me.id).get().catch(() => null)]);
-    msgs = mg ? docs(mg) : []; reports = rp ? docs(rp) : []; tp = pf && pf.exists ? pf.data() : {};
+    msgs = []; reports = rp ? docs(rp) : []; tp = pf && pf.exists ? pf.data() : {};
+    subscribeMessages();
     try { const gd = await db.collection("siteContent").doc("guides").get(); guides = gd.exists ? gd.data() : {}; } catch (e) { console.warn(e); }
   } catch (e) { console.error(e); toast(t("loadFail")); }
 }
@@ -92,7 +93,7 @@ async function classData(id) {
 const cTitle = c => { const p = programs.find(x => x.id === c.programId); return (p ? p[lang] : "") + (c.label ? " - " + c.label : ""); };
 const mem = c => members.filter(m => m.classId === c.id).sort((a, b) => (a.loginId || "").localeCompare(b.loginId || ""));
 const live = c => mem(c).filter(m => m.status !== "completed");
-const helpRow = () => safeUrl(guides.teacher) ? `<ul class="group" style="margin-bottom:6px"><li class="item go" tabindex="0" data-help="1"><div class="grow"><b>▶ ${t("help")}</b></div></li></ul>` : "";
+const helpRow = () => safeUrl(guides.teacher) ? `<ul class="group" style="margin-bottom:6px"><li class="item"><button type="button" class="go" data-help="1"><span class="grow"><b>▶ ${t("help")}</b></span></button></li></ul>` : "";
 const empty = m => `<li class="empty"><div>${m}</div></li>`;
 const opts = (arr, sel) => arr.map(([v, x]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? "selected" : ""}>${esc(x)}</option>`).join("");
 const fmt = d => { const x = new Date(d + "T00:00"); return isNaN(x) ? esc(d) : x.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); };
@@ -108,17 +109,18 @@ function render() {
   const token = ++rt, [v, id, tab] = (location.hash || "#classes").slice(1).split("/");
   $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === (v === "profile" ? "#profile" : v === "messages" ? "#messages" : v === "announcements" ? "#announcements" : "#classes")));
   const got = () => ann.filter(a => a.fromUid !== me.id && annIsLive(a)), nNew = annUnseen(me.id, got()), al = $('.tabs a[href="#announcements"]');
-  if (al && nNew && v !== "announcements") al.textContent += ` (${nNew})`;
+  if (al && nNew && v !== "announcements") { al.innerHTML = esc(al.textContent) + ` <span class="bell-count" role="status" aria-label="${nNew} ${esc(t("annNew"))}">${nNew}</span>`; }
   if (v === "announcements") { $("#title").textContent = t("announcements"); $("#view").innerHTML = announceHtml(); bindAnnounce(); annMarkSeen(me.id, got()); return; }
   if (v === "messages") { $("#title").textContent = t("messages"); $("#view").innerHTML = messagesHtml(); bindMessages(); return; }
   if (v === "profile") { $("#title").textContent = t("profile"); $("#view").innerHTML = profileHtml(); bindProfile(); return; }
   const c = v === "class" && classes.find(x => x.id === id);
   if (c) return renderClass(c, SUBS.includes(tab) ? tab : "att", token);
   $("#title").textContent = `${t("hi")}, ${first()}`;
-  $("#view").innerHTML = helpRow() + `<ul class="group">${classes.slice().sort((a, b) => firstKey(a) - firstKey(b)).map(c => `
-    <li class="item go" tabindex="0" data-go="${c.id}"><div class="grow"><b>${esc(cTitle(c))}</b>
+  const totalStu = classes.reduce((a, c) => a + live(c).length, 0);   // teacher class overview
+  $("#view").innerHTML = helpRow() + `<h3 class="sec">${t("classes")}</h3><ul class="group"><li class="item"><div class="grow"><b>${classes.length} ${t("classes")}</b><small>${totalStu} ${t("students")}</small></div></li></ul><ul class="group">${classes.slice().sort((a, b) => firstKey(a) - firstKey(b)).map(c => `
+    <li class="item"><button type="button" class="go" data-go="${c.id}"><span class="grow"><b>${esc(cTitle(c))}</b>
     <small>${esc(scheduleLine(c, DAYS[lang], lang))} · ${esc(tzLabel(c.tz || DEFAULT_TZ))}</small>${c["venue_" + lang] ? `<small>${esc(c["venue_" + lang])}</small>` : ""}
-    <small>${live(c).length} ${t("students")}</small></div><span class="pill s-${c.status === "completed" ? "enrolled" : "active"}">${t(c.status === "completed" ? "completed" : "active")}</span></li>`).join("") || empty(t("noClass"))}</ul>`;
+    <small>${live(c).length} ${t("students")}</small></span></button><span class="pill s-${c.status === "completed" ? "enrolled" : "active"}">${t(c.status === "completed" ? "completed" : "active")}</span></li>`).join("") || empty(t("noClass"))}</ul>`;
 }
 addEventListener("hashchange", render);
 $("#view").addEventListener("click", e => {
@@ -128,7 +130,6 @@ $("#view").addEventListener("click", e => {
     m.hidden = false; $("#mc").onclick = () => { m.hidden = true; m.innerHTML = ""; };
   }
 });
-$("#view").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("go")) e.target.click(); });
 
 async function renderClass(c, tab, token) {
   $("#title").textContent = cTitle(c);
@@ -182,6 +183,11 @@ const BODY = {
   },
   info(c, d) {
     const p = programs.find(x => x.id === c.programId);
+    const att = d.att || [];
+    const rate = m => {   // attendance % for one member, from this class's saved attendance
+      const s = attStats(att.filter(a => a.records && a.records[m.studentId]).map(a => a.records[m.studentId]));
+      return s.pct === null ? "—" : s.pct + "%";
+    };
     return `${attChart(c, d)}
       <p class="sub">${t("changeTime")}</p>
       <form id="tf" class="group form" novalidate>
@@ -224,7 +230,7 @@ const BIND = {
   },
   grades(c, d) {
     $$("[data-delg]").forEach(b => b.onclick = guard(async () => {
-      if (!confirm(t("confirmDel"))) return;
+      if (!await confirmSheet(t("confirmDel"))) return;
       await db.collection("grades").doc(b.dataset.delg).delete(); d.grades = d.grades.filter(g => g.id !== b.dataset.delg); render();
     }));
     const add = $("#gadd"); if (!add) return;
@@ -237,7 +243,7 @@ const BIND = {
   },
   exams(c, d) {
     $$("[data-dele]").forEach(b => b.onclick = guard(async () => {
-      if (!confirm(t("confirmDel"))) return;
+      if (!await confirmSheet(t("confirmDel"))) return;
       await db.collection("exams").doc(b.dataset.dele).delete(); d.exams = d.exams.filter(x => x.id !== b.dataset.dele); render();
     }));
     $("#eadd").onclick = guard(async () => {
@@ -273,7 +279,7 @@ BODY.mat = (c, d) => {
 };
 BIND.mat = (c, d) => {
   $$("[data-delm]").forEach(b => b.onclick = guard(async () => {
-    if (!confirm(t("confirmDel"))) return;
+    if (!await confirmSheet(t("confirmDel"))) return;
     await db.collection("materials").doc(b.dataset.delm).delete(); d.mats = d.mats.filter(m => m.id !== b.dataset.delm); render();
   }));
   $("#madd").onclick = guard(async () => {
@@ -284,13 +290,18 @@ BIND.mat = (c, d) => {
   });
 };
 
-/* ---------- Messages to students and report to admin (not real time) ---------- */
+let _unsubMsgs = null;
+function subscribeMessages() {   // Phase 7b: real-time messages via onSnapshot
+  if (_unsubMsgs) _unsubMsgs();
+  _unsubMsgs = db.collection("messages").where("teacherId", "==", me.id).onSnapshot(s => { msgs = docs(s); if (ready) render(); }, e => console.error(e));
+}
+/* ---------- Messages to students and report to admin (real-time via onSnapshot; 7b) ---------- */
 function threadList(c, sid) { return msgs.filter(m => m.classId === c.id && m.studentId === sid).sort((a, b) => ts(a.createdAt) - ts(b.createdAt)); }
 function messagesHtml() {
   const rows = classes.flatMap(c => live(c).map(m => ({ c, m, list: threadList(c, m.studentId) })))
     .sort((a, b) => ts((b.list[b.list.length - 1] || {}).createdAt) - ts((a.list[a.list.length - 1] || {}).createdAt));
   const items = rows.map(({ c, m, list }) => { const last = list[list.length - 1], n = unread(c.id + "_" + m.studentId, list, "teacher");
-    return `<li class="item go" tabindex="0" data-thread="${c.id}|${m.studentId}"><div class="grow"><b>${esc(m.studentName)}</b><small>${esc(cTitle(c))}</small>${last ? `<small>${esc(last.text.slice(0, 60))}</small>` : ""}</div>${n ? `<span class="pill s-pending">${n} ${t("newMsgs")}</span>` : ""}</li>`; }).join("") || empty(t("noStudentsMsg"));
+    return `<li class="item"><button type="button" class="go" data-thread="${c.id}|${m.studentId}"><span class="grow"><b>${esc(m.studentName)}</b><small>${esc(cTitle(c))}</small>${last ? `<small>${esc(last.text.slice(0, 60))}</small>` : ""}</span></button>${n ? `<span class="pill s-pending">${n} ${t("newMsgs")}</span>` : ""}</li>`; }).join("") || empty(t("noStudentsMsg"));
   return `<p class="sub">${t("msgStudents")}</p><ul class="group">${items}</ul>${reportBlock(t, reports)}`;
 }
 function bindMessages() {
@@ -365,7 +376,7 @@ function bindAnnounce() {
     } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
   };
   $$("[data-ann-del]").forEach(b => b.onclick = async () => {
-    if (!confirm(t("annConfirmDel"))) return;
+    if (!await confirmSheet(t("annConfirmDel"))) return;
     try { await db.collection("announcements").doc(b.dataset.annDel).delete(); ann = ann.filter(a => a.id !== b.dataset.annDel); render(); }
     catch (e) { console.error(e); toast(t("fail")); }
   });

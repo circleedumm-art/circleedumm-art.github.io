@@ -208,7 +208,7 @@ service cloud.firestore {
         && httpsOrEmpty(request.resource.data.introVideo);
     }
 
-    // Messages between a student and their class teacher (not real time).
+    // Messages between a student and their class teacher (real-time; read receipts additive).
     match /messages/{id} {
       allow read: if signedIn() && active()
         && (resource.data.studentId == request.auth.uid || resource.data.teacherId == request.auth.uid);
@@ -225,6 +225,11 @@ service cloud.firestore {
             && teaches(request.resource.data.classId)
             && exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.resource.data.studentId)))
         );
+      // Phase 7b read receipts (additive): a participant may only set readAt; cannot change anything else; cannot weaken.
+      allow update: if signedIn() && active()
+        && (resource.data.studentId == request.auth.uid || resource.data.teacherId == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
+        && request.resource.data.readAt == request.time;
     }
 
     // Reports to the admin. The sender can read their own reports and the admin's reply.

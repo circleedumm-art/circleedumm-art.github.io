@@ -5,6 +5,8 @@
   --accent:#1E4A94; --accent-2:#16386F; --accent-t:#fff; --link:#1E4A94;
   --fill:rgba(30,74,148,.08); --glass:rgba(244,247,252,.82);
   --ok:#2F8F6B; --warn:#B7791F; --bad:#B5473F;
+  /* WCAG 2.2 AA text variants (fills/borders can still use --ok/--warn/--bad; never use --ok/--warn/--gold for small text) */
+  --ok-text:#1F6E50; --warn-text:#8A5A14; --bad-text:#A33A33;
   --shadow:0 1px 2px rgba(15,35,70,.05),0 10px 28px rgba(15,35,70,.07);
   --r:18px; --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Noto Sans Myanmar",system-ui,sans-serif;
   --lh:1.5; color-scheme:light;
@@ -14,13 +16,14 @@
   --accent:#3B6CC8; --accent-2:#2D55A3; --link:#8DB0F0;
   --fill:rgba(120,160,230,.12); --glass:rgba(10,19,34,.80);
   --ok:#52C49A; --warn:#E0A84A; --bad:#E27A72;
+  --ok-text:#52C49A; --warn-text:#E0A84A; --bad-text:#E27A72;
   --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.28); color-scheme:dark;
 }
 :root[lang=my]{ --font:"Noto Sans Myanmar",-apple-system,system-ui,sans-serif; --lh:1.85 }
 
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font:400 17px/var(--lh) var(--font);-webkit-font-smoothing:antialiased;
   padding-bottom:env(safe-area-inset-bottom);transition:background .3s,color .3s}
 a{color:inherit;text-decoration:none}
@@ -73,9 +76,6 @@ h3{font-size:20px;text-align:center}
 .hero{position:relative;overflow:hidden;max-width:980px;margin:0 auto;padding:calc(130px + env(safe-area-inset-top)) 20px 40px}
 .lead{font-size:21px;color:var(--sub);max-width:34ch;margin:18px 0 28px}
 .actions{display:flex;gap:12px;flex-wrap:wrap;position:relative}
-.rings{position:absolute;right:-120px;top:40px;width:420px;height:420px;z-index:0;pointer-events:none}
-.rings i{position:absolute;border-radius:50%;border:1.5px solid var(--accent);inset:0;opacity:.2}
-.rings i:nth-child(2){inset:60px;opacity:.38}.rings i:nth-child(3){inset:120px;opacity:.92;border:0;background:linear-gradient(145deg,var(--accent),var(--accent-2));box-shadow:0 24px 50px -20px rgba(22,56,111,.6)}
 .hero h1,.hero .lead,.actions{position:relative;z-index:1}
 
 /* ---------- Grouped lists (iOS inset style) ---------- */
@@ -94,8 +94,7 @@ h3{font-size:20px;text-align:center}
 /* ---------- Forms ---------- */
 .form label{display:flex;gap:12px;align-items:center}
 .form label span{flex:none;width:34%;color:var(--sub);font-size:15px}
-.form input,.form select,.form textarea{flex:1;min-width:0;border:0;background:none;outline:0;resize:none;text-align:right;padding:2px 0}
-.form select{direction:rtl}
+.form input,.form select,.form textarea{flex:1;min-width:0;border:0;background:none;outline:0;resize:none;padding:2px 0}
 .form label:focus-within{background:var(--fill)}
 .ok{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--fill);text-align:center}
 
@@ -115,19 +114,22 @@ h3{font-size:20px;text-align:center}
 /* ---------- Mobile: nav becomes iOS bottom tab bar ---------- */
 @media(max-width:720px){
   .brand-name{display:none}
-  .tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:space-around;
+  .tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:flex-start;
     padding:6px;border-radius:24px;background:var(--glass);border:.5px solid var(--line);
-    -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 10px 30px rgba(15,35,70,.18)}
-  .tabs a{flex:1;text-align:center;padding:8px 2px;font-size:13px}
-  body{padding-bottom:90px}
-  .rings{right:-190px;top:90px;opacity:.7}
-}
+    -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 10px 30px rgba(15,35,70,.18);
+    /* responsive nav: scroll horizontally instead of shrinking to unreadable sizes; safe focus (1a scroll-padding-bottom) */
+    overflow-x:auto;flex-wrap:nowrap;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:calc(100% - 24px)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{flex:0 0 auto!important;text-align:center;padding:8px 12px!important;font-size:13px!important;scroll-snap-align:center;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .tabs.five a,.tabs.six a,.tabs.seven a,.tabs.eight a,.tabs.four a{font-size:13px!important;padding:8px 12px!important}
+  body{padding-bottom:90px;overscroll-behavior-y:none}
+  }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:90%;
   padding:12px 18px;border-radius:14px;background:var(--card);box-shadow:0 10px 30px rgba(15,35,70,.28);border:.5px solid var(--line);font-size:15px;text-align:center}
 .toast[hidden]{display:none}
-.err{color:var(--bad)}
+.err{color:var(--bad-text)}
 
 /* ---------- Admin ---------- */
 .wrap.top{padding-top:calc(92px + env(safe-area-inset-top));max-width:860px}
@@ -139,12 +141,12 @@ h3{font-size:20px;text-align:center}
 .item small{display:block;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .acts{display:flex;gap:6px;flex-wrap:wrap}
 .acts .btn.small{padding:6px 12px;font-size:13px}
-.btn.danger{background:rgba(181,71,63,.13);color:var(--bad)}
+.btn.danger{background:rgba(181,71,63,.13);color:var(--bad-text)}
 .pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--sub);white-space:nowrap}
-.s-pending{background:rgba(183,121,31,.16);color:var(--warn)}
-.s-approved,.s-active{background:rgba(47,143,107,.16);color:var(--ok)}
+.s-pending{background:rgba(183,121,31,.16);color:var(--warn-text)}
+.s-approved,.s-active{background:rgba(47,143,107,.16);color:var(--ok-text)}
 .s-enrolled{background:rgba(30,74,148,.14);color:var(--link)}
-.s-rejected,.s-inactive{background:rgba(181,71,63,.13);color:var(--bad)}
+.s-rejected,.s-inactive{background:rgba(181,71,63,.13);color:var(--bad-text)}
 .empty{justify-content:center;color:var(--sub);text-align:center;padding:28px 16px!important}
 .sheet{max-height:92vh;overflow-y:auto}
 .facts b{font-family:ui-monospace,Menlo,monospace;user-select:all}
@@ -154,7 +156,7 @@ h3{font-size:20px;text-align:center}
 .tabs.five a{white-space:nowrap}
 @media(max-width:720px){.tabs.five a{font-size:12px;padding:8px 0}}
 .sub{font-size:13px;color:var(--sub);margin:22px 0 6px 4px;font-weight:600}
-.info li{justify-content:space-between}.info span{color:var(--sub)}.info b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.info li{justify-content:space-between}.info span{color:var(--sub)}.info b{font-weight:500;overflow-wrap:anywhere}
 .item .grow+b{white-space:nowrap}
 .cert{background:linear-gradient(180deg,#fff,#F6F8FC);color:#14233B;border:6px double #1E4A94;border-radius:12px;padding:28px 20px;text-align:center;margin:14px 0}
 .cert h4{font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin:10px 0 18px;color:#1E4A94}
@@ -202,7 +204,6 @@ h3{font-size:20px;text-align:center}
 @keyframes pop{from{opacity:0;transform:scale(.94) translateY(6px)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes dial{from{opacity:0;transform:rotate(-70deg) scale(.88)}}
-@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-14px)}}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 
 /* Header and page load */
@@ -211,7 +212,6 @@ h3{font-size:20px;text-align:center}
 .hero .lead{animation:fadeUp 1.2s cubic-bezier(.2,.8,.2,1) .35s both}
 .hero .actions{animation:fadeUp 1.2s cubic-bezier(.2,.8,.2,1) .6s both}
 .rings{animation:fadeIn 2.2s ease .3s both}
-.rings i:nth-child(3){animation:drift 13s ease-in-out infinite alternate}
 
 /* Sections on the public site fade in as you scroll to them (the small script in app.js adds .in) */
 .js .reveal{opacity:0;transform:translateY(16px);transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -241,15 +241,13 @@ h3{font-size:20px;text-align:center}
 .pbar i{transform-origin:left;animation:grow 1.8s cubic-bezier(.2,.8,.2,1) .3s both}
 .att svg{animation:dial 1.5s cubic-bezier(.2,.8,.2,1) both}
 .bub{animation:pop .5s cubic-bezier(.2,.8,.2,1) both}
-.scrim:not([hidden]){animation:fadeIn .5s ease both}
-.sheet{animation:up .6s cubic-bezier(.2,.9,.25,1) both}
+.scrim:not([hidden]){animation:fadeIn var(--dur-2) ease both}
+.sheet{animation:up var(--dur-3) var(--ease-out) both}
 .toast:not([hidden]){animation:toastIn .5s cubic-bezier(.2,.8,.2,1) both}
 
 @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none}}
 
 /* ---------- Added: more slow, soft motion ---------- */
-@keyframes glow{from{opacity:.65;transform:scale(1)}to{opacity:1;transform:scale(1.08)}}
-.hero::before{animation:glow 11s ease-in-out infinite alternate}
 .reveal.in .group>li,.reveal.in .quote{animation:fadeUp 1.1s cubic-bezier(.2,.8,.2,1) both}
 .reveal.in .group>li:nth-child(2),.reveal.in .quote:nth-child(2){animation-delay:.12s}
 .reveal.in .group>li:nth-child(3),.reveal.in .quote:nth-child(3){animation-delay:.24s}
@@ -267,7 +265,7 @@ h3{font-size:20px;text-align:center}
 .quotes{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 2px 14px;scrollbar-width:thin}
 .quotes:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:var(--r)}
 .quote{flex:0 0 min(300px,82%);height:260px;box-sizing:border-box;display:flex;flex-direction:column;scroll-snap-align:start;background:var(--card);border:.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 18px 14px;margin:0}
-.quote .stars,.stars{color:#C9A24B;letter-spacing:2px;font-size:16px}
+.quote .stars,.stars{color:var(--gold-text);letter-spacing:2px;font-size:16px}
 .quote blockquote{flex:1;min-height:0;margin:8px 0 8px;line-height:1.7;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4}
 .quote .more{align-self:flex-start;background:none;border:0;padding:0 0 8px;font:inherit;font-size:14px;font-weight:600;color:var(--link);cursor:pointer}
 .quote .more[hidden]{display:none}
@@ -279,10 +277,10 @@ h3{font-size:20px;text-align:center}
 @media(hover:none){.qnav{display:none}}
 .rev-full{margin-top:14px}.rev-full blockquote{margin:10px 0 12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .form label.essay{flex-wrap:wrap}.form label.essay span{width:100%}.form label.essay textarea{flex:1 1 100%;text-align:left;min-height:150px}
-.note.warn{color:var(--warn)}.note.bad{color:var(--bad)}
+.note.warn{color:var(--warn-text)}.note.bad{color:var(--bad-text)}
 .starpick{display:flex;gap:6px;justify-content:center;margin:12px 0}
-.starpick button{border:0;background:none;font-size:34px;line-height:1;color:var(--fill);cursor:pointer;transition:transform .3s ease,color .3s ease}
-.starpick button.on{color:#C9A24B}.starpick button:hover{transform:scale(1.12)}
+.starpick button{border:0;background:none;font-size:34px;line-height:1;color:var(--sub);cursor:pointer;transition:transform .3s ease,color .3s ease}
+.starpick button.on{color:var(--gold-text)}.starpick button:hover{transform:scale(1.12)}
 .chk.top{align-items:flex-start;padding:12px 0}
 
 /* ---------- Seven admin tabs ---------- */
@@ -290,10 +288,12 @@ h3{font-size:20px;text-align:center}
 @media(max-width:720px){.tabs.seven a{font-size:11px;padding:8px 0}}
 
 /* ---------- Burmese gold theme ---------- */
-:root{--gold:#C9962B;--gold-2:#E8C76A;--gold-d:#8A6414}
-:root[data-theme=dark]{--gold:#E0B54E;--gold-2:#F3D88A}
-.hero h1,#top h2{font-family:"Marcellus","Noto Serif Myanmar",serif;font-weight:400}
-:root[lang=my] .hero h1,:root[lang=my] #top h2{font-family:"Noto Serif Myanmar",serif;font-weight:600}
+/* motion tokens (Step 4) */
+:root{--dur-1:120ms;--dur-2:200ms;--dur-3:320ms;--ease:cubic-bezier(.4,0,.2,1);--ease-out:cubic-bezier(.16,1,.3,1)}
+:root{--gold:#C9962B;--gold-2:#E8C76A;--gold-d:#8A6414;--gold-text:#8A6414}   /* --gold/--gold-2 for fills; --gold-text (≥4.5:1) for text */
+:root[data-theme=dark]{--gold:#E0B54E;--gold-2:#F3D88A;--gold-text:#F3D88A}
+.hero h1,#main:not(.wrap) h2{font-family:var(--font);font-weight:700}
+:root[lang=my] .hero h1,:root[lang=my] #main:not(.wrap) h2{font-family:var(--font);font-weight:600}
 .hero::before{background:radial-gradient(closest-side,rgba(201,150,43,.2),transparent)}
 
 /* Kanote lotus scrollwork accents the hero */
@@ -304,16 +304,13 @@ h3{font-size:20px;text-align:center}
 
 
 /* Drifting petals */
-.petals{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.petals i{position:absolute;top:-20px;left:var(--l);width:9px;height:14px;border-radius:70% 0 70% 0;background:var(--gold-2);opacity:0;animation:petal 15s linear var(--d) infinite}
-@keyframes petal{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.7}100%{opacity:0;transform:translate(70px,520px) rotate(320deg)}}
 
 /* Section heading divider: gold diamond + line that draws in once */
-#top .wrap>h2{position:relative;padding-bottom:18px;margin-bottom:16px}
-#top .wrap>h2::after{content:"";position:absolute;left:0;bottom:0;width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
-#top .wrap>h2::before{content:"";position:absolute;left:18px;bottom:3px;width:120px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);
+#main .wrap>h2{position:relative;padding-bottom:18px;margin-bottom:16px}
+#main .wrap>h2::after{content:"";position:absolute;left:0;bottom:0;width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+#main .wrap>h2::before{content:"";position:absolute;left:18px;bottom:3px;width:120px;height:1px;background:linear-gradient(90deg,var(--gold),transparent);
   transform:scaleX(0);transform-origin:left;transition:transform 1.6s cubic-bezier(.2,.8,.2,1) .3s}
-#top .reveal.in>h2::before{transform:scaleX(1)}
+#main .reveal.in>h2::before{transform:scaleX(1)}
 
 /* Keep homework instructions and written submissions readable. */
 .hw-copy{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -359,14 +356,14 @@ h3{font-size:20px;text-align:center}
 }
 
 /* Keep section heading underlines aligned to the left edge of the boxes */
-#top .wrap > h2 {
+#main .wrap > h2 {
   text-align: left;
 }
-#top .wrap > h2::after {
+#main .wrap > h2::after {
   left: 0;
   transform: rotate(45deg);
 }
-#top .wrap > h2::before {
+#main .wrap > h2::before {
   left: 18px;
   transform-origin: left;
 }
@@ -395,47 +392,7 @@ h3{font-size:20px;text-align:center}
   line-height: 1.55;
 }
 
-/* Sound toggle & install bar */
-.sound-toggle-head {
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-}
-.sound-icon {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.sound-icon path:first-child {
-  fill: currentColor;
-  stroke: none;
-}
-.sound-waves {
-  opacity: 1;
-  transform-origin: 15px 12px;
-}
-.sound-slash {
-  opacity: 0;
-}
-.is-muted .sound-waves {
-  opacity: 0;
-}
-.is-muted .sound-slash {
-  opacity: 1;
-}
-.sound-change:not(.is-muted) .sound-waves {
-  animation: soundPulse 0.38s ease-out;
-}
-@keyframes soundPulse {
-  0% { transform: scale(0.72) rotate(-12deg); opacity: 0.55; }
-  55% { transform: scale(1.25) rotate(8deg); opacity: 1; }
-  100% { transform: scale(1) rotate(0); }
-}
-
+/* Install bar */
 .install-bar {
   position: fixed;
   z-index: 100;
@@ -501,10 +458,10 @@ h3{font-size:20px;text-align:center}
 .hw-stu>summary,.hw-stu-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px}
 .hw-stu-row .btn,.hw-stu>summary .hw-pills{margin-left:auto}
 .hw-stu-body{padding:0 12px 14px}
-.hw-st-submitted{background:rgba(183,121,31,.16);color:var(--warn)}
-.hw-st-needs_revision{background:rgba(181,71,63,.13);color:var(--bad)}
-.hw-st-reviewed{background:rgba(47,143,107,.16);color:var(--ok)}
-.hw-late{background:rgba(181,71,63,.13);color:var(--bad)}
+.hw-st-submitted{background:rgba(183,121,31,.16);color:var(--warn-text)}
+.hw-st-needs_revision{background:rgba(181,71,63,.13);color:var(--bad-text)}
+.hw-st-reviewed{background:rgba(47,143,107,.16);color:var(--ok-text)}
+.hw-late{background:rgba(181,71,63,.13);color:var(--bad-text)}
 
 /* ---------- Attendance chart ---------- */
 .att-s-present{background:#34C759}.att-s-late{background:#FF9500}.att-s-absent{background:#FF3B30}.att-s-excused{background:#8E8E93}
@@ -565,50 +522,33 @@ h3{font-size:20px;text-align:center}
 /* ================= Interactive polish: hover, press and fun effects =================
    CSS only. Hover effects run only on devices that can hover (not phones) and every
    animation switches off for people who set "reduce motion". Delete this block to undo it. */
-:root{--spring:cubic-bezier(.34,1.56,.64,1)}
 ::selection{background:rgba(201,150,43,.32)}
 
 @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
-@keyframes sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.6deg) translateY(-8px)}}
-@keyframes sparkle{0%{opacity:0;transform:scale(.55)}35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
-@keyframes ringPulse{0%{box-shadow:0 8px 18px -8px rgba(22,56,111,.6),0 0 0 0 rgba(201,150,43,.55)}70%,100%{box-shadow:0 8px 18px -8px rgba(22,56,111,.6),0 0 0 16px rgba(201,150,43,0)}}
 @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}}
 @keyframes segPop{from{transform:scale(.88)}}
 @keyframes tick{0%{transform:scale(.7)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
 @keyframes barUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes diamond{0%,100%{transform:rotate(45deg) scale(1)}50%{transform:rotate(225deg) scale(1.35)}}
 @keyframes twinkle{50%{filter:brightness(1.5) drop-shadow(0 0 6px #E8C76A)}}
 @keyframes scrollbar{to{transform:scaleX(1)}}
-@keyframes parallax{to{transform:translateY(80px)}}
 
-/* ---- Buttons: springy lift, light sweep, sparkles on the main buttons, squish when pressed ---- */
+/* ---- Buttons: restrained lift, squish, no sparkle/shimmer (Step 4 calm) ---- */
 .btn{position:relative;overflow:hidden;isolation:isolate;
-  transition:translate .45s var(--spring),scale .45s var(--spring),box-shadow .35s ease,filter .35s ease,opacity .3s ease}
+  transition:translate var(--dur-2) var(--ease-out),scale var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease),filter var(--dur-2) var(--ease),opacity var(--dur-1) var(--ease)}
 .btn:hover,.btn:not(.small):hover,.btn:active{transform:none}
-.btn::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translateX(-130%);transition:transform .8s ease;
-  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%)}
-.btn.ghost::after{background:linear-gradient(105deg,transparent 35%,rgba(30,74,148,.14) 50%,transparent 65%)}
-:root[data-theme=dark] .btn.ghost::after{background:linear-gradient(105deg,transparent 35%,rgba(140,170,230,.2) 50%,transparent 65%)}
-.btn:not(.small):not(.ghost):not(.danger)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
-  background:radial-gradient(circle at 14% 30%,#fff 0 2px,transparent 3px),radial-gradient(circle at 86% 24%,#fff 0 2px,transparent 3px),
-    radial-gradient(circle at 52% 84%,#fff 0 1.5px,transparent 3px),radial-gradient(circle at 72% 62%,#E8C76A 0 2px,transparent 3px),
-    radial-gradient(circle at 30% 76%,#E8C76A 0 1.5px,transparent 3px)}
 @media(hover:hover){
   .btn:hover{translate:0 -3px;scale:1.03}
   .btn.small:hover{translate:0 -2px;scale:1.06}
-  .btn:hover::after{transform:translateX(130%)}
   .btn:not(.ghost):not(.danger):hover{box-shadow:0 14px 28px -10px rgba(22,56,111,.7)}
-  .btn:not(.small):not(.ghost):not(.danger):hover::before{animation:sparkle .9s ease-out}
   .hero .actions .btn:first-child:hover{animation:none}
 }
 .btn:active,.btn:active:hover{translate:0 0;scale:.94;transition-duration:.12s}
 .btn:disabled:hover{translate:0 0!important;scale:1!important;box-shadow:none!important}
-.hero .actions .btn:first-child{animation:ringPulse 3.4s ease-out 2.4s infinite}   /* gentle gold pulse on "Enrol now" */
 
 /* ---- Navigation, language switch, theme button, logo ---- */
-.tabs a,.seg button,.icon-btn{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease,translate .35s var(--spring),scale .35s var(--spring),transform .35s ease}
+.tabs a,.seg button,.icon-btn{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease,translate var(--dur-1) var(--ease),scale var(--dur-1) var(--ease),transform .35s ease}
 .tabs a:active,.seg button:active,.icon-btn:active{scale:.9}
-.seg button[aria-pressed=true]{animation:segPop .45s var(--spring)}
+.seg button[aria-pressed=true]{animation:segPop .45s var(--ease)}
 .logo-img,.logo{transform-origin:50% 65%}
 @media(hover:hover){
   .tabs a:hover{translate:0 -1px}
@@ -617,11 +557,11 @@ h3{font-size:20px;text-align:center}
 }
 
 /* ---- Lists and cards: icons bounce, rows react, review cards lift ---- */
-.dot{transition:transform .5s var(--spring),box-shadow .4s ease}
+.dot{transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease)}
 .prog b{transition:color .3s ease}
 .prog:active,.go:active,.item:active{background:var(--fill)}
 .quotes{padding-top:10px;margin-top:-8px}
-.quote{transition:translate .5s var(--spring),box-shadow .4s ease}
+.quote{transition:translate var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease)}
 @media(hover:hover){
   .prog:hover .dot{transform:scale(1.14) rotate(-8deg);box-shadow:0 6px 14px -4px rgba(22,56,111,.55)}
   .prog:hover b{color:var(--link)}
@@ -636,7 +576,7 @@ h3{font-size:20px;text-align:center}
 .form label:focus-within{box-shadow:inset 3px 0 0 var(--gold)}
 .form label:focus-within span{color:var(--link)}
 .form input,.form select,.form textarea{caret-color:var(--gold)}
-.chk input:checked{animation:tick .4s var(--spring)}
+.chk input:checked{animation:tick .4s var(--ease)}
 .starpick button:active{scale:.8}
 
 /* ---- Footer and back links: a gold line draws under them ---- */
@@ -644,15 +584,13 @@ h3{font-size:20px;text-align:center}
 @media(hover:hover){.links a:hover,.back:hover{background-size:100% 1.5px;color:var(--link)}}
 
 /* ---- Fun touches ---- */
-#top .wrap>h2::after{animation:diamond 6s ease-in-out 1.5s infinite}                 /* the gold diamond slowly turns */
-.kanote svg{transform-origin:50% 100%;animation:rise 2.4s cubic-bezier(.2,.8,0,1) both,sway 11s ease-in-out 2.4s infinite alternate}  /* lotus rises, then sways */
+.kanote svg{transform-origin:50% 100%;animation:rise 2.4s cubic-bezier(.2,.8,0,1) both}  /* lotus rises, then sways */
 .install-bar:not([hidden]){animation:barUp .6s cubic-bezier(.2,.9,.25,1) both}
 
 /* ---- Scroll effects (Chrome, Edge, newer Safari; other browsers simply skip them) ---- */
 @supports (animation-timeline:scroll()){
   .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;transform-origin:0 50%;transform:scaleX(0);
     background:linear-gradient(90deg,var(--accent),var(--gold));animation:scrollbar linear both;animation-timeline:scroll(root)}   /* reading-progress line under the header */
-  .kanote{animation:parallax linear both;animation-timeline:scroll(root);animation-range:0 700px}                                    /* the lotus drifts as you scroll */
 }
 
 /* ---- Smooth fade when moving between pages (home, student, teacher, admin) ---- */
@@ -665,3 +603,85 @@ h3{font-size:20px;text-align:center}
   .btn:hover,.btn:active,.quote:hover,.tabs a:hover{translate:none;scale:none}
   @view-transition{navigation:none}
 }
+
+/* ================= Accessibility: WCAG 2.2 AA (sub-PR 1a) =================
+   - Target size: min 44px for interactive controls (WCAG 2.5.8); existing padding kept.
+   - Focus visible + not obscured: scroll-padding clears fixed top bar + mobile bottom bar.
+   - forced-colors (Windows High Contrast) + prefers-contrast:more.
+   - Contrast handled via --ok-text/--warn-text/--bad-text/--gold-text tokens above.
+   - reduced-motion kill switch retained below the original blocks. */
+
+:where(.btn,.btn.small,.link,.seg button,.seg.mini button,.icon-btn,.qnav button,.tabs a,.more,
+  .chk,.go,.prog,.att-head,.att-dot,.hw-chip,.starpick button,.back,.close,
+  [data-mclose],[data-close],[data-close-rev],.hw-group>summary,.hw-item>summary,.hw-stu>summary,.quote .more){
+  min-height:44px;
+}
+:where(.icon-btn,.qnav button,.att-dot,.starpick button){min-width:44px}
+.icon-btn{width:44px;height:44px}
+.qnav button{width:44px;height:44px}
+.att-dot{width:44px;height:44px}
+.seg button,.seg.mini button{min-height:44px}
+.chk{min-height:44px}
+
+/* focus not obscured by fixed bars (WCAG 2.4.11): room above + below, and scroll margins */
+html{scroll-padding-top:88px;scroll-padding-bottom:20px}
+:focus-visible{scroll-margin:88px 0 24px;outline:2px solid var(--link);outline-offset:2px;border-radius:10px}
+@media(max-width:720px){
+  html{scroll-padding-bottom:104px}                                  /* clear the iOS-style bottom tab bar */
+  :focus-visible{scroll-margin-bottom:104px}
+}
+.bar{scroll-margin:0}
+#main,main{scroll-margin-top:88px}
+
+/* high contrast + forced colors */
+@media(prefers-contrast:more){
+  :focus-visible{outline-width:3px}
+  .group,.pill,.btn.ghost,.item,.sheet,.quote,.hw-group,.hw-students,.search,.form input,.form select,.form textarea{border:1px solid CanvasText}
+  .note,.sub,.body{color:var(--text)}
+}
+@media(forced-colors:active){
+  :focus-visible{outline:3px solid CanvasText;outline-offset:3px;border-radius:0}
+  .btn{border:1px solid ButtonText}
+  .pill,.group,.sheet,.quote,.item,.hw-group{border:1px solid CanvasText}
+  .err,.note.bad,.note.warn,.s-pending,.s-rejected,.s-inactive,.btn.danger{color:CanvasText}
+  a{color:LinkText}
+  a:visited{color:VisitedText}
+}
+
+
+/* ---------- Native-button conversions (1b): <li><button>, not role=button on <li> ----------
+   Native <button> provides keyboard (Enter + Space), focus and name; valid inside <ul>/<li>. */
+.prog-item{list-style:none;padding:0!important;display:block!important;position:relative}
+.prog{cursor:pointer;width:100%;text-align:left;background:none;border:0;font:inherit;color:inherit;
+  display:flex;align-items:center;gap:14px;padding:13px 16px;position:relative;min-height:44px}
+.prog:hover{background:var(--fill)}
+.prog::after{content:"›";color:var(--sub);font-size:24px}
+
+.go{cursor:pointer;flex:1 1 auto;min-width:0;text-align:left;background:none;border:0;font:inherit;color:inherit;
+  display:flex;align-items:center;gap:14px;padding:0;position:relative;min-height:44px}
+.go:hover{background:var(--fill)}
+.go::after{content:"›";color:var(--sub);font-size:24px}
+
+/* skip link (1b): visually hidden until keyboard focus */
+.skip-link{position:absolute;left:8px;top:-100px;z-index:1000;background:var(--card);color:var(--link);
+  padding:12px 18px;border-radius:10px;border:1px solid var(--line);box-shadow:var(--shadow);
+  min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;transition:top .15s ease}
+.skip-link:focus{top:8px;left:8px;outline:2px solid var(--link);outline-offset:2px}
+main[tabindex="-1"]:focus{outline:none}
+
+/* ---------- Premium additions (Step 3): skeleton + calm loading + .btn variants intact ---------- */
+.skeleton{background:var(--fill);border-radius:10px;min-height:1em}
+.empty{color:var(--sub)}.empty b{display:block;color:var(--text);margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}}
+
+
+/* ---- @starting-style: animate sheets in from initial (no layout shift; reduced-motion killed below) ---- */
+@starting-style{
+  .scrim:not([hidden]){opacity:0}
+  .scrim:not([hidden]) .sheet{opacity:0;transform:translateY(16px) scale(.98)}
+  .sheet:not([hidden]){opacity:0;transform:translateY(16px) scale(.98)}
+}
+.sheet{transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out)}
+
+/* notifications bell count (Step 7a) */
+.bell-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--bad-text);color:#fff;font-size:11px;font-weight:700;line-height:1}

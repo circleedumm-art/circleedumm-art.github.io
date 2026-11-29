@@ -1,3 +1,4 @@
+/* global ann, anns */   // read defensively with typeof; which one exists depends on the page's own script
 (() => {
   const key = "clc_notice_seen_" + (typeof auth !== "undefined" && auth.currentUser ? auth.currentUser.uid : "guest");
   let attempts=0;

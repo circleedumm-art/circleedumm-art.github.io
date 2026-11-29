@@ -22,7 +22,7 @@
   const text = k => copy[lang === "my" ? "my" : "en"][k];
   let loaded = false, loading = false, assignments = [], submissions = [];
   const nav = document.querySelector("[data-homework-nav]");
-  const syncNav = () => { if (nav) nav.textContent = text("homework"); };
+  const syncNav = () => { if (nav) { nav.textContent = text("homework"); nav.setAttribute("aria-label", text("homework")); } };
   syncNav();
   new MutationObserver(syncNav).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 

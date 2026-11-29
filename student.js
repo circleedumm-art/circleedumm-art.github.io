@@ -1,6 +1,7 @@
 /* CLC student portal.
    A student sees only their own classes, links, teacher profile, attendance, grades, certificates and messages.
    The real protection is in firestore.rules. Shared helpers live in common.js. */
+/* global QRCode, html2pdf */   // loaded via CDN <script> on this page; guarded at runtime
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,7 +18,7 @@ const DAYS = {
   my: ["တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ", "တနင်္ဂနွေ"]
 };
 const T = {
-  en: { classes: "Classes", schedule: "Schedule", progress: "Progress", messages: "Messages", profile: "Profile", site: "Site", logout: "Log out",
+  en: { skip: "Skip to main content", classes: "Classes", schedule: "Schedule", progress: "Progress", messages: "Messages", profile: "Profile", site: "Site", logout: "Log out",
     hi: "Hello", enrolled: "Enrolled", completed: "Completed", noClass: "No classes yet. The admin will add you to a class.",
     week: "Weekly timetable", exams: "Exams", noExam: "No exams scheduled.", grades: "Grades", certs: "Certificates", noGrade: "No grades yet.",
     noCert: "No certificates yet. They appear here when you complete a class.", view: "View certificate", print: "Download / Print as PDF",
@@ -27,8 +28,14 @@ const T = {
     inactive: "Your account is inactive. Please contact the CLC admin.", cert: "Certificate of Completion", certify: "This certifies that", done: "has successfully completed",
     date: "Date", no: "Certificate no.", material: "Material", open: "Open", noAtt: "No attendance recorded yet.", examLink: "Exam link",
     teacherProfile: "Teacher profile", watchIntro: "Watch intro video", noIntro: "No intro video yet.", noAbout: "No introduction yet.",
-    msgTeacher: "Message your teacher", noThreads: "You have no teacher to message yet.", newMsgs: "new", lastMsg: "Last", sessions: "sessions" },
-  my: { classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
+    msgTeacher: "Message your teacher", noThreads: "You have no teacher to message yet.", newMsgs: "new", lastMsg: "Last", sessions: "sessions",
+    sa_explore: "Explore other classes", sa_note: "Already a CLC student? Apply for a class you have not attended.", sa_find: "Find a class",
+    sa_apply: "Apply", sa_again: "Apply again", sa_title: "Apply for another class", sa_none: "No additional public classes are available.",
+    sa_sent: "Application sent to CLC for review.", sa_loadFail: "Could not load classes. Please try again.", sa_subFail: "Could not submit application. Please try again.",
+    sa_sched: "Schedule to be confirmed", sa_free: "Free", sa_mmk: "MMK",
+    classFee: "Class fee", paid: "Paid", balance: "Balance", free: "Free", mmk: "MMK",
+    today: "Today / Next", next: "Next", deadlines: "Deadlines", streak: "Attendance", noDeadlines: "No upcoming exams or deadlines." },
+  my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
     hi: "မင်္ဂလာပါ", enrolled: "တက်ရောက်နေသော", completed: "ပြီးဆုံးသော", noClass: "အတန်း မရှိသေးပါ။ အက်ဒမင်က အတန်းထဲ ထည့်ပေးပါမည်။",
     week: "အပတ်စဉ် အချိန်ဇယား", exams: "စာမေးပွဲများ", noExam: "စာမေးပွဲ မရှိသေးပါ။", grades: "အမှတ်များ", certs: "လက်မှတ်များ", noGrade: "အမှတ် မရှိသေးပါ။",
     noCert: "လက်မှတ် မရှိသေးပါ။ အတန်းပြီးဆုံးသောအခါ ဤနေရာတွင် ပေါ်ပါမည်။", view: "လက်မှတ်ကြည့်မည်", print: "PDF သိမ်းရန် / ပရင့်ထုတ်ရန်",
@@ -38,7 +45,13 @@ const T = {
     inactive: "သင့်အကောင့်ကို ရပ်ဆိုင်းထားပါသည်။ CLC အက်ဒမင်ကို ဆက်သွယ်ပါ။", cert: "ပြီးဆုံးကြောင်း လက်မှတ်", certify: "ဤလက်မှတ်ဖြင့် ထောက်ခံပါသည်", done: "သည် အောင်မြင်စွာ ပြီးဆုံးခဲ့ပါသည်",
     date: "ရက်စွဲ", no: "လက်မှတ်အမှတ်", material: "သင်ခန်းစာ ဖိုင်", open: "ဖွင့်မည်", noAtt: "တက်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။", examLink: "စာမေးပွဲ လင့်ခ်",
     teacherProfile: "ဆရာ ပရိုဖိုင်", watchIntro: "မိတ်ဆက်ဗီဒီယို ကြည့်မည်", noIntro: "မိတ်ဆက်ဗီဒီယို မရှိသေးပါ။", noAbout: "မိတ်ဆက် မရှိသေးပါ။",
-    msgTeacher: "ဆရာထံ မက်ဆေ့ချ်ပို့ရန်", noThreads: "မက်ဆေ့ချ်ပို့ရန် ဆရာ မရှိသေးပါ။", newMsgs: "အသစ်", lastMsg: "နောက်ဆုံး", sessions: "ကြိမ်" }
+    msgTeacher: "ဆရာထံ မက်ဆေ့ချ်ပို့ရန်", noThreads: "မက်ဆေ့ချ်ပို့ရန် ဆရာ မရှိသေးပါ။", newMsgs: "အသစ်", lastMsg: "နောက်ဆုံး", sessions: "ကြိမ်",
+    sa_explore: "အခြား အတန်းများကြည့်ရန်", sa_note: "CLC ကျောင်းသားဖြစ်ပြီးသလား။ မတက်ရသေးသော အတန်းသို့ လျှောက်ထားပါ။", sa_find: "အတန်း ရှာရန်",
+    sa_apply: "လျှောက်မည်", sa_again: "ပြန်လျှောက်မည်", sa_title: "အခြား အတန်းသို့ လျှောက်ထားရန်", sa_none: "ရရှိနိုင်သော အခြား အတန်း မရှိပါ။",
+    sa_sent: "လျှောက်လွှာ CLC သို့ ပို့ပြီးပါပြီ၊ စစ်ဆေးနေပါသည်။", sa_loadFail: "အတန်းများ ဖွင့်မရပါ။ ပြန်ကြိုးစားပါ။", sa_subFail: "လျှောက်ထားမရပါ။ ပြန်ကြိုးစားပါ။",
+    sa_sched: "အချိန်ဇယား မသတ်မှတ်ရသေးပါ", sa_free: "အခမဲ့", sa_mmk: "ကျပ်",
+    classFee: "အတန်းကြေး", paid: "ပေးချေပြီး", balance: "ကျန်ရှိ", free: "အခမဲ့", mmk: "ကျပ်",
+    today: "ယနေ့ / နောက်တစ်ခု", next: "နောက်", deadlines: "သတ်မှတ်ရက်များ", streak: "တက်ရောက်မှု", noDeadlines: "လာမည့် စာမေးပွဲ/သတ်မှတ်ရက် မရှိပါ။" }
 };
 Object.assign(T.en, COMMON_T.en, {
   reviewNeed: "Write a short review of this class to unlock your certificate.", reviewBtn: "Write review", reviewTitle: "Review this class", reviewText: "Your review",
@@ -48,7 +61,7 @@ Object.assign(T.my, COMMON_T.my, {
   reviewNeed: "လက်မှတ်ကို ဖွင့်ရန် ဤအတန်းအကြောင်း အမြင်တိုတို ရေးပေးပါ။", reviewBtn: "အမြင် ရေးမည်", reviewTitle: "ဤအတန်းကို အကဲဖြတ်ပါ", reviewText: "သင့်အမြင်",
   reviewHint: "ဘာတွေ သင်ယူခဲ့ပါသလဲ။ ဘာတွေ ပိုကောင်းနိုင်မလဲ။", allowPublic: "ကျွန်ုပ်၏ အမြင်ကို ဝက်ဘ်ဆိုက်တွင် ပြသရန် ခွင့်ပြုပါသည် (နာမည်ရှေ့ပိုင်းသာ)", submitReview: "အမြင် ပို့မည်",
   reviewThanks: "ကျေးဇူးတင်ပါသည်။ သင့်လက်မှတ် ဖွင့်ပြီးပါပြီ။", reviewShort: "အဆင့်ရွေးပြီး အက္ခရာ ၁၀ လုံးအနည်းဆုံး ရေးပါ။",  certHint: "A4 အလျားလိုက် နမူနာ ဖြစ်ပါသည်။ အပြည့်အစုံ ကြည့်ရန် PDF ကို သိမ်းပါ။", verifyCert: "အွန်လိုင်းတွင် စစ်ဆေးမည်" });   // strings shared with the teacher page
-const t = k => T[lang][k] ?? k;
+const t = k => { if (T[lang][k] === undefined) { console.warn("i18n: missing key", k); return k; } return T[lang][k]; };
 
 /* ---------- Theme & language ---------- */
 function setTheme(x) { document.documentElement.dataset.theme = x; $('meta[name="theme-color"]').content = x === "dark" ? "#000000" : "#F2F2F7"; }
@@ -73,10 +86,11 @@ const safe = p => p.catch(e => { console.error(e); return null; });
 async function load() {
   const [pr, mm, en, ms, rp] = await Promise.all([
     safe(db.collection("programs").get()), safe(db.collection("memberships").where("studentId", "==", me.id).get()),
-    safe(db.collection("attendanceEntries").where("studentId", "==", me.id).get()), safe(db.collection("messages").where("studentId", "==", me.id).get()),
+    safe(db.collection("attendanceEntries").where("studentId", "==", me.id).get()), Promise.resolve(null),
     safe(db.collection("reports").where("fromUid", "==", me.id).get())
   ]);
-  programs = docs(pr); entries = docs(en); msgs = docs(ms); reports = docs(rp);
+  programs = docs(pr); entries = docs(en); msgs = []; reports = docs(rp);
+  subscribeMessages();
   const [rv, gd] = await Promise.all([safe(db.collection("reviews").where("studentId", "==", me.id).get()), safe(db.collection("siteContent").doc("guides").get())]);
   reviews = docs(rv); guides = gd && gd.exists ? gd.data() : {};
   const mem = docs(mm);
@@ -93,6 +107,16 @@ async function load() {
   await Promise.all(tids.map(async id => { const d = await safe(db.collection("teacherProfiles").doc(id).get()); if (d && d.exists) tprof[id] = d.data(); }));
 }
 
+let _unsubMsgs = null;
+function subscribeMessages() {   // Phase 7b: real-time messages via onSnapshot
+  if (_unsubMsgs) _unsubMsgs();
+  _unsubMsgs = db.collection("messages").where("studentId", "==", me.id).onSnapshot(s => { msgs = docs(s); if (ready) render(); }, e => console.error(e));
+  // read receipts: mark messages from teacher as read (additive readAt)
+  _unsubMsgsRead = db.collection("messages").where("studentId", "==", me.id).where("from", "==", "teacher").onSnapshot(s => {
+    s.docs.forEach(d => { const m = d.data(); if (!m.readAt) d.ref.update({ readAt: FV.serverTimestamp() }).catch(() => {}); }); }, e => console.error(e));
+}
+let _unsubMsgsRead = null;
+
 /* ---------- Helpers ---------- */
 const cTitle = c => { const p = programs.find(x => x.id === c.programId); return (p ? p[lang] : "") + (c.label ? " - " + c.label : ""); };
 const fmt = d => { const x = d && d.toDate ? d.toDate() : new Date(String(d).length === 10 ? d + "T00:00" : d); return isNaN(x) ? "" : x.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); };
@@ -102,21 +126,39 @@ const byDay = (a, b) => firstKey(a.c) - firstKey(b.c);
 // The session in the student's own time zone, shown only when it differs from the class time zone.
 const yourTime = (s, c) => { const l = localSession(s, c.tz || DEFAULT_TZ); return l ? `<small>${t("yourTime")}: ${DAYS[lang][l.day]} ${fmt12(l.start)} – ${fmt12(l.end)} (${l.offset})</small>` : ""; };
 const statsFor = cid => attStats(entries.filter(x => x.classId === cid).map(x => x.status));
-const helpRow = () => safeUrl(guides.student) ? `<ul class="group" style="margin-bottom:6px"><li class="item go" tabindex="0" data-help="1"><div class="grow"><b>▶ ${t("help")}</b></div></li></ul>` : "";
+const helpRow = () => safeUrl(guides.student) ? `<ul class="group" style="margin-bottom:6px"><li class="item"><button type="button" class="go" data-help="1"><span class="grow"><b>▶ ${t("help")}</b></span></button></li></ul>` : "";
 const modal = $("#modal");
 const closeModal = () => { modal.hidden = true; modal.innerHTML = ""; };
 const showSheet = html => { modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}<button class="link" id="mc">${t("close")}</button></div>`; modal.hidden = false; $("#mc").onclick = closeModal; };
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
+function nextSession(list) {   // soonest upcoming session across active classes
+  const now = Date.now(); let best = null;
+  for (const r of list) { const tz = r.c.tz || DEFAULT_TZ;
+    for (const sess of sessionsOf(r.c)) { const d = instantFor(tz, sess.day, sess.start || "00:00");
+      if (d && d.getTime() >= now - 3600e3 && (!best || d < best.d)) best = { d, s: sess, r }; } }
+  return best;
+}
 /* ---------- Views ---------- */
 const VIEW = {
+  today() {   // "Today / Next" home
+    const active = rows.filter(r => r.m.status !== "completed" && r.c.status !== "completed");
+    const next = nextSession(active), todayStr = new Date().toLocaleDateString("en-CA");
+    const nextRow = next ? [li(`<div class="grow"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>`)] : [];
+    const due = exams.slice().filter(e => String(e.date) >= todayStr).sort((a, b) => String(a.date).localeCompare(String(b.date))).map(e =>
+      li(`<div class="grow"><b>${esc(e.title)}</b><small>${fmt(e.date)} ${esc(e.time || "")}</small></div>`));
+    return `<h3 class="sec">${t("next")}</h3>` + group("", nextRow, t("noClass")) +
+      `<h3 class="sec">${t("deadlines")}</h3>` + group("", due, t("noDeadlines")) +
+      `<h3 class="sec">${t("streak")}</h3><ul class="group">${active.map(r => { const st = statsFor(r.c.id);
+        return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(st.pct)}</div><b>${st.pct === null ? "–" : st.pct + "%"}</b>`); }).join("") || `<li class="empty"><div>${t("noClass")}</div></li>`}</ul>`;
+  },
   classes() {
     const card = r => {
       const c = r.c, done = r.m.status === "completed", lv = levelText(c.level, lang), mats = materials.filter(x => x.classId === c.id);
       return `<p class="sub">${esc(cTitle(c))}</p><ul class="group">
-        ${li(`<div class="grow"><small>${esc(scheduleLine(c, DAYS[lang], lang))}</small><small>${esc(tzLabel(c.tz || DEFAULT_TZ))}</small><small>Class fee: ${Number(c.priceMMK || 0) === 0 ? "Free" : Number(c.priceMMK).toLocaleString() + " MMK"} · Paid: ${Number(r.m.paidMMK || 0).toLocaleString()} MMK · Balance: ${Math.max(0, Number(c.priceMMK || 0) - Number(r.m.paidMMK || 0)).toLocaleString()} MMK</small>${c.startDate ? `<small>${esc(durationText(c, lang))}</small>` : ""}${sessionsOf(c).map(x => yourTime(x, c)).join("")}${c["venue_" + lang] ? `<small>${esc(c["venue_" + lang])}</small>` : ""}${done ? `<small>${t("completed")}: ${fmt(r.m.completedAt)}</small>` : ""}</div>${lv ? `<span class="pill s-enrolled">${esc(lv)}</span>` : ""}`)}
-        ${c.teacherId ? `<li class="item go" tabindex="0" data-teacher="${c.teacherId}"><div class="grow"><small>${t("teacher")}</small><b>${esc(c.teacherName || "")}</b></div></li>` : ""}
+        ${li(`<div class="grow"><small>${esc(scheduleLine(c, DAYS[lang], lang))}</small><small>${esc(tzLabel(c.tz || DEFAULT_TZ))}</small><small>${t("classFee")}: ${Number(c.priceMMK || 0) === 0 ? t("free") : Number(c.priceMMK).toLocaleString() + " " + t("mmk")} · ${t("paid")}: ${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")} · ${t("balance")}: ${Math.max(0, Number(c.priceMMK || 0) - Number(r.m.paidMMK || 0)).toLocaleString()} ${t("mmk")}</small>${c.startDate ? `<small>${esc(durationText(c, lang))}</small>` : ""}${sessionsOf(c).map(x => yourTime(x, c)).join("")}${c["venue_" + lang] ? `<small>${esc(c["venue_" + lang])}</small>` : ""}${done ? `<small>${t("completed")}: ${fmt(r.m.completedAt)}</small>` : ""}</div>${lv ? `<span class="pill s-enrolled">${esc(lv)}</span>` : ""}`)}
+        ${c.teacherId ? `<li class="item"><button type="button" class="go" data-teacher="${c.teacherId}"><span class="grow"><small>${t("teacher")}</small><b>${esc(c.teacherName || "")}</b></span></button></li>` : ""}
         ${!done && (safeUrl(c.telegramUrl) || safeUrl(c.zoomUrl)) ? li(`<div class="rowlinks">${linkBtn(c.telegramUrl, "✈️ " + t("tg"), "")}${linkBtn(c.zoomUrl, "🎥 " + t("zoom"), "")}</div>`) : ""}
         ${mats.map(m => li(`<div class="grow"><small>📎 ${t("material")}</small><b>${esc(m.title)}</b></div>${linkBtn(m.url, t("open"))}`)).join("")}</ul>`;
     };
@@ -159,7 +201,7 @@ const VIEW = {
   messages() {
     const th = rows.filter(r => r.c.teacherId).map(r => {
       const list = msgs.filter(m => m.classId === r.c.id).sort((a, b) => ts(a.createdAt) - ts(b.createdAt)), last = list[list.length - 1], n = unread(r.c.id, list, "student");
-      return `<li class="item go" tabindex="0" data-thread="${r.c.id}"><div class="grow"><b>${esc(r.c.teacherName || t("teacher"))}</b><small>${esc(cTitle(r.c))}</small>${last ? `<small>${esc(last.text.slice(0, 60))}</small>` : ""}</div>${n ? `<span class="pill s-pending">${n} ${t("newMsgs")}</span>` : ""}</li>`;
+      return `<li class="item"><button type="button" class="go" data-thread="${r.c.id}"><span class="grow"><b>${esc(r.c.teacherName || t("teacher"))}</b><small>${esc(cTitle(r.c))}</small>${last ? `<small>${esc(last.text.slice(0, 60))}</small>` : ""}</span></button>${n ? `<span class="pill s-pending">${n} ${t("newMsgs")}</span>` : ""}</li>`;
     });
     return `${group(t("msgTeacher"), th, t("noThreads"))}${reportBlock(t, reports)}`;
   },
@@ -185,9 +227,9 @@ function render() {
   const h = (location.hash || "#classes").slice(1), v = VIEW[h] ? h : "classes";
   $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + v));
   const nNew = annUnseen(me.id, ann.filter(a => annIsLive(a))), al = $('.tabs a[href="#announcements"]');
-  if (al && nNew && v !== "announcements") al.textContent += ` (${nNew})`;
+  if (al && nNew && v !== "announcements") { al.innerHTML = esc(al.textContent) + ` <span class="bell-count" role="status" aria-label="${nNew} ${esc(t("annNew"))}">${nNew}</span>`; }
   $("#title").textContent = v === "classes" ? `${t("hi")}, ${me.name.split(" ")[0]}` : t(v);
-  $("#view").innerHTML = VIEW[v]();
+  const view = $("#view"); view.setAttribute("aria-busy", "true"); view.innerHTML = VIEW[v](); view.setAttribute("aria-busy", "false");
   if (v === "announcements") annMarkSeen(me.id, ann.filter(a => annIsLive(a)));
   if (v === "profile") bindProfile();
   if (v === "messages") bindReportBlock(db, me, t, reports, render, toast);
@@ -202,8 +244,8 @@ function certificateHTML(r) {
   const info = courseInfo(c), lv = levelText(c.level, "en");
   const facts = [lv && `Level ${lv}`, info && `${info.months} month${info.months === 1 ? "" : "s"} · ${info.total} sessions`, s.pct !== null && `Attendance ${s.pct}%`, gp !== null && `Final grade ${gp}%`].filter(Boolean);
   return `<div class="certdoc"><div class="cd-border"><div class="cd-in">
-    <div class="cd-head"><img src="logo.png" alt="" onerror="this.remove()"><div><b>CIRCLE LEARNING CENTRE</b><span>Myanmar · Est. 2021</span></div></div>
-    <h1>Certificate of Completion</h1><p class="cd-my">${esc(T.my.cert)}</p>
+    <div class="cd-head"><img src="logo.png" alt="" width="60" height="60" decoding="async" onerror="this.remove()"><div><b>CIRCLE LEARNING CENTRE</b><span>Myanmar · Est. 2021</span></div></div>
+    <h1>Certificate of Completion</h1><p class="cd-my" lang="my">${esc(T.my.cert)}</p>
     <p class="cd-lead">This is to certify that</p>
     <h2 class="cd-name${me.name.length > 26 ? " long" : ""}">${esc(me.name)}</h2>
     <p class="cd-lead">has successfully completed the course</p>
@@ -215,10 +257,17 @@ function certificateHTML(r) {
       <div class="cd-verify"><div class="cd-qr"></div><small>Scan to verify authenticity</small><small class="mono">${esc(SITE_URL.replace("https://", ""))}/certificate.html</small></div>
     </div></div></div></div>`;
 }
-function drawCertQr(root, m) {
-  const box = root && root.querySelector(".cd-qr"); if (!box || !window.QRCode || !(m.certNo || m.certificateId)) return;
+let _qrLoading = null;
+function loadQR() {   // dynamic-import the QRCode UMD on demand (not a blocking CDN <script>)
+  if (window.QRCode) return Promise.resolve();
+  if (!_qrLoading) _qrLoading = import("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").then(() => {}, () => { _qrLoading = null; });
+  return _qrLoading;
+}
+async function drawCertQr(root, m) {
+  const box = root && root.querySelector(".cd-qr"); if (!box || !(m.certNo || m.certificateId)) return;
+  await loadQR(); if (!window.QRCode) return;
   box.innerHTML = "";
-  new QRCode(box, { text: certVerifyUrl(m), width: 132, height: 132, colorDark: "#0F1B2D", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M });
+  new window.QRCode(box, { text: certVerifyUrl(m), width: 132, height: 132, colorDark: "#0F1B2D", colorLight: "#FFFFFF", correctLevel: window.QRCode.CorrectLevel.M });
 }
 const fitCert = () => { const w = $(".cd-wrap"), s = $(".cd-scale"); if (w && s) { const k = w.clientWidth / 1122; s.style.transform = `scale(${k})`; w.style.height = `${793 * k}px`; } };
 addEventListener("resize", fitCert);
@@ -249,14 +298,19 @@ $("#view").addEventListener("click", e => {
       <button class="btn wide" id="prt">${t("print")}</button>
       <a class="btn ghost wide" href="${esc(certVerifyUrl(r.m))}" target="_blank" rel="noopener">${t("verifyCert")}</a>`);
     modal.firstElementChild.classList.add("wide"); fitCert(); drawCertQr($(".certdoc"), r.m);
-    $("#prt").onclick = () => {
-      if (!window.html2pdf) return print();
-      html2pdf().set({ margin: 0, filename: (r.m.certNo || "CLC-certificate") + ".pdf", image: { type: "jpeg", quality: .98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
+    let _pdfLoading = null;
+    const loadPDF = () => {   // dynamic-import html2pdf UMD on demand (not a blocking CDN <script>)
+      if (window.html2pdf) return Promise.resolve();
+      if (!_pdfLoading) _pdfLoading = import("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js").then(() => {}, () => { _pdfLoading = null; });
+      return _pdfLoading;
+    };
+    $("#prt").onclick = async () => {
+      await loadPDF(); if (!window.html2pdf) return print();
+      window.html2pdf().set({ margin: 0, filename: (r.m.certNo || "CLC-certificate") + ".pdf", image: { type: "jpeg", quality: .98 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
         jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }, pagebreak: { mode: "avoid-all" } }).from($(".certdoc")).save().then(() => {}, e => { console.error(e); toast(t("fail")); });
     };
   }
 });
-$("#view").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("go")) e.target.click(); });
 
 /* ---------- Profile ---------- */
 function bindProfile() {

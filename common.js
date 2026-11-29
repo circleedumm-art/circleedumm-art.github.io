@@ -49,7 +49,7 @@ const bubbles = (list, me) => list.map(m => `<div class="bub ${m.from === me ? "
 const readKey = k => "clc_read_" + k;
 function unread(key, list, me) {
   let last = 0; try { last = Number(localStorage.getItem(readKey(key)) || 0); } catch {}
-  return list.filter(m => m.from !== me && ts(m.createdAt) > last).length;
+  return list.filter(m => m.from !== me && !m.readAt && ts(m.createdAt) > last).length;
 }
 function markRead(key, list) { try { localStorage.setItem(readKey(key), String(Math.max(0, ...list.map(x => ts(x.createdAt))))); } catch {} }
 
@@ -254,12 +254,12 @@ const gradePct = list => { const m = list.reduce((a, g) => a + (Number(g.max) ||
 
 /* ---------- Certificate signature ---------- */
 const SIGNER = { name: "Min Khant Kyaw @ Peter", short: "Min Khant Kyaw", title: { en: "Founder & Academic Head", my: "တည်ထောင်သူနှင့် ပညာရေးဆိုင်ရာ ဦးဆောင်သူ" } };
-const signatureBlock = lang => `<div class="sign"><img src="signature.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sig-text',textContent:'${SIGNER.short}'}))">
+const signatureBlock = lang => `<div class="sign"><img src="signature.png" alt="" width="160" height="56" decoding="async" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sig-text',textContent:'${SIGNER.short}'}))">
   <div class="line"></div><b>${_esc(SIGNER.name)}</b><span>${_esc(SIGNER.title[lang] || SIGNER.title.en)}</span><span>Circle Learning Centre</span></div>`;
 
 /* ---------- Strings used by more than one page ---------- */
 const COMMON_T = {
-  en: { noMsgs: "No messages yet.", typeMsg: "Write a message…", send: "Send", close: "Close", fail: "Something went wrong. Try again.",
+  en: { noMsgs: "No messages yet.", typeMsg: "Write a message…", send: "Send", close: "Close", cancel: "Cancel", ok: "OK", confirm: "Confirm", fail: "Something went wrong. Try again.",
     reportTitle: "Report to admin", reportHelp: "Send a problem, suggestion or question to the CLC admin. This is not instant chat – the admin replies when available.",
     subject: "Subject", message: "Message", sendReport: "Send report", noReports: "No reports yet.", reportSent: "Report sent", adminReply: "Admin reply", resolved: "Resolved", open: "Open",
     session: "Session", optional: "optional", none: "— none —", needTimes: "Each session needs a day, a start time and an end time.", sameTime: "Start and end time cannot be the same.",
@@ -267,7 +267,7 @@ const COMMON_T = {
     announcements: "Announcements", annNone: "No announcements yet.", annNew: "New", annAdmin: "CLC Admin", annTeacher: "Teacher", annTitleLbl: "Title", annMsgLbl: "Message",
     annWrite: "Write an announcement", annHelp: "Every CLC student will see announcements you send here.", annSend: "Send to all students", annSent: "Announcement sent",
     annMine: "Announcements I sent", annReceived: "From CLC", annDelete: "Delete", annConfirmDel: "Delete this announcement?", annNeed: "Please write a title and a message." },
-  my: { noMsgs: "မက်ဆေ့ချ် မရှိသေးပါ။", typeMsg: "မက်ဆေ့ချ် ရေးပါ…", send: "ပို့မည်", close: "ပိတ်မည်", fail: "တစ်ခုခု မှားသွားပါသည်။ ပြန်ကြိုးစားပါ။",
+  my: { noMsgs: "မက်ဆေ့ချ် မရှိသေးပါ။", typeMsg: "မက်ဆေ့ချ် ရေးပါ…", send: "ပို့မည်", close: "ပိတ်မည်", cancel: "မလုပ်တော့ပါ", ok: "အိုကေ", confirm: "အတည်ပြုမည်", fail: "တစ်ခုခု မှားသွားပါသည်။ ပြန်ကြိုးစားပါ။",
     reportTitle: "အက်ဒမင်သို့ အစီရင်ခံရန်", reportHelp: "ပြဿနာ၊ အကြံပြုချက် သို့မဟုတ် မေးခွန်းကို CLC အက်ဒမင်ထံ ပို့ပါ။ ချက်ချင်း စကားပြောခြင်း မဟုတ်ပါ၊ အက်ဒမင် အားလပ်သည့်အခါ ပြန်ကြားပါမည်။",
     subject: "ခေါင်းစဉ်", message: "စာသား", sendReport: "ပို့မည်", noReports: "ပို့ထားသော အစီရင်ခံစာ မရှိသေးပါ။", reportSent: "ပို့ပြီးပါပြီ", adminReply: "အက်ဒမင် အဖြေ", resolved: "ဖြေရှင်းပြီး", open: "စောင့်ဆိုင်းနေ",
     session: "အတန်းချိန်", optional: "ရွေးချယ်ခွင့်", none: "— မရှိ —", needTimes: "အတန်းချိန်တိုင်းတွင် နေ့၊ စတင်ချိန်နှင့် ပြီးဆုံးချိန် လိုအပ်ပါသည်။", sameTime: "စတင်ချိန်နှင့် ပြီးဆုံးချိန် မတူရပါ။",
@@ -276,3 +276,51 @@ const COMMON_T = {
     annWrite: "ကြေညာချက် ရေးရန်", annHelp: "ဤနေရာမှ ပို့သော ကြေညာချက်ကို CLC ကျောင်းသားအားလုံး မြင်ရပါမည်။", annSend: "ကျောင်းသားအားလုံးသို့ ပို့မည်", annSent: "ပို့ပြီးပါပြီ",
     annMine: "ကျွန်ုပ်ပို့ထားသော ကြေညာချက်များ", annReceived: "CLC မှ", annDelete: "ဖျက်မည်", annConfirmDel: "ဤကြေညာချက်ကို ဖျက်မလား။", annNeed: "ခေါင်းစဉ်နှင့် စာသား ရေးပါ။" }
 };
+
+/* ---------- Accessible, non-blocking confirmation / prompt sheets (replace native confirm()/prompt()) ---------- */
+function _clcSheetDialog(inner, opts, resolve, kind) {
+  const my = document.documentElement.lang === "my", L = COMMON_T[my ? "my" : "en"];
+  const prev = document.activeElement;
+  const scrim = document.createElement("div");
+  scrim.className = "scrim clc-confirm";
+  scrim.setAttribute("role", kind === "prompt" ? "dialog" : "alertdialog");
+  scrim.setAttribute("aria-modal", "true");
+  scrim.setAttribute("aria-labelledby", "clc-confirm-title");
+  scrim.setAttribute("aria-describedby", "clc-confirm-msg");
+  scrim.innerHTML = `<div class="sheet" role="document"><div class="grab" aria-hidden="true"></div>
+    <h3 id="clc-confirm-title">${_esc(opts.title || (my ? "အတည်ပြုမည်" : "Confirm"))}</h3>
+    <p id="clc-confirm-msg" class="body" style="white-space:pre-wrap">${_esc(inner)}</p>${kind === "prompt" ? `<input id="clc-confirm-input" type="text" class="search" aria-label="${_esc(inner)}" value="${_esc(opts.value || "")}">` : ""}
+    <div class="acts" style="justify-content:flex-end;margin-top:14px;display:flex;gap:8px">
+      <button type="button" class="btn ghost" data-cc="cancel">${_esc(L.cancel)}</button>
+      <button type="button" class="btn ${opts.danger ? "danger" : ""}" data-cc="ok">${_esc(opts.ok || L.ok)}</button>
+    </div></div>`;
+  document.body.appendChild(scrim);
+  const inerted = [...document.body.children].filter(el => el !== scrim);
+  inerted.forEach(el => el.setAttribute("inert", ""));
+  const ok = scrim.querySelector("[data-cc=ok]"), cancel = scrim.querySelector("[data-cc=cancel]"), input = scrim.querySelector("#clc-confirm-input");
+  const close = result => {
+    document.removeEventListener("keydown", onKey);
+    inerted.forEach(el => el.removeAttribute("inert"));
+    scrim.remove();
+    if (prev && prev.focus) prev.focus();
+    resolve(result);
+  };
+  const onKey = e => {
+    if (e.key === "Escape") { e.preventDefault(); close(kind === "prompt" ? null : false); return; }
+    if (e.key === "Tab") {  // simple focus trap
+      const f = [...scrim.querySelectorAll("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])")].filter(x => !x.disabled);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  };
+  document.addEventListener("keydown", onKey);
+  ok.onclick = () => close(kind === "prompt" ? (input ? input.value : true) : true);
+  cancel.onclick = () => close(kind === "prompt" ? null : false);
+  scrim.addEventListener("click", e => { if (e.target === scrim) close(kind === "prompt" ? null : false); });
+  if (input) { input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ok.click(); } }); }
+  requestAnimationFrame(() => (kind === "prompt" && input ? input : cancel).focus());   // safe default focus for dangerous actions
+}
+function confirmSheet(message, opts = {}) { return new Promise(resolve => _clcSheetDialog(String(message ?? ""), { danger: opts.danger !== false, ...opts }, resolve, "confirm")); }
+function promptSheet(message, value = "", opts = {}) { return new Promise(resolve => _clcSheetDialog(String(message ?? ""), { value, ok: opts.ok, title: opts.title }, resolve, "prompt")); }

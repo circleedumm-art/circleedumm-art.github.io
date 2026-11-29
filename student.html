@@ -20,14 +20,17 @@
 </head>
 <body hidden>
 
+<a class="skip-link" href="#main" data-i18n="skip"></a>
+
 <header class="bar">
   <a class="brand" href="index.html" aria-label="Circle Learning Centre">
-    <img class="logo-img" src="logo.png" alt="" width="32" height="32" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo'}))"><span class="brand-name">Student Portal</span>
+    <img class="logo-img" src="logo.png" alt="" width="32" height="32" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo'}))"><span class="brand-name">Student Portal</span>
   </a>
   <nav class="tabs seven" aria-label="Portal">
+    <a href="#today" data-i18n="today"></a>
     <a href="#classes" data-i18n="classes"></a>
     <a href="#schedule" data-i18n="schedule"></a>
-    <a href="#homework" data-homework-nav>Homework</a>
+    <a href="#homework" data-homework-nav></a>
     <a href="#progress" data-i18n="progress"></a>
     <a href="#announcements" data-i18n="announcements"></a>
     <a href="#messages" data-i18n="messages"></a>
@@ -36,7 +39,7 @@
   <div class="controls">
     <div class="seg" role="group" aria-label="Language">
       <button data-lang="en" aria-pressed="true">EN</button>
-      <button data-lang="my" aria-pressed="false">မြန်မာ</button>
+      <button data-lang="my" aria-pressed="false" lang="my">မြန်မာ</button>
     </div>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"></button>
     <a class="btn small ghost hide-m" href="index.html" data-i18n="site"></a>
@@ -44,27 +47,24 @@
   </div>
 </header>
 
-<main class="wrap top">
+<main class="wrap top" id="main" tabindex="-1">
   <h2 id="title"></h2>
-  <div id="view"></div>
+  <div id="view" aria-live="polite" aria-busy="false"></div>
 </main>
 
 <div class="scrim" id="modal" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="common.js"></script>
-<script src="student.js"></script>
-<script src="student-homework.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="student-apply.js"></script>
-<script src="portal-notices.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+<script src="firebase-config.js" defer></script>
+<script src="common.js" defer></script>
+<script src="student.js" defer></script>
+<script src="student-homework.js" defer></script>
+<script src="student-apply.js" defer></script>
+<script src="portal-notices.js" defer></script>
 <script src="festive.js" defer></script>
 <script src="pwa.js" defer></script>
-<script src="ripple.js" defer></script>
 </body>
 </html>

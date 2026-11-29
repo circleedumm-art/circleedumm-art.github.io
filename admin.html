@@ -14,9 +14,11 @@
 </head>
 <body hidden>
 
+<a class="skip-link" href="#main">Skip to main content</a>
+
 <header class="bar">
   <a class="brand" href="index.html" aria-label="Back to website">
-    <img class="logo-img" src="logo.png" alt="" width="32" height="32" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo'}))"><span class="brand-name">Admin</span>
+    <img class="logo-img" src="logo.png" alt="" width="32" height="32" decoding="async" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo'}))"><span class="brand-name">Admin</span>
   </a>
   <nav class="tabs eight" aria-label="Admin">
     <a href="#enrolments">Enrol</a>
@@ -35,17 +37,17 @@
   </div>
 </header>
 
-<main class="wrap top">
+<main class="wrap top" id="main" tabindex="-1">
   <div class="head"><h2 id="title"></h2><button class="btn small" id="addBtn" hidden></button></div>
   <div class="seg full" id="subseg" hidden></div>
-  <input class="search" id="q" type="search" placeholder="Search" aria-label="Search">
-  <ul class="group" id="list"></ul>
+  <input class="search" id="q" type="search" placeholder="Search" aria-label="Search" aria-controls="list">
+  <ul class="group" id="list" aria-live="polite" aria-busy="false"></ul>
 </main>
 
 <!-- Create account sheet -->
 <div class="scrim" id="cScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cTitle">
-    <div class="grab"></div>
+    <div class="grab" aria-hidden="true"></div>
     <h3 id="cTitle">New account</h3>
     <form id="cForm" class="group form" style="margin-top:14px" novalidate>
       <label><span>Role</span><select name="role"><option value="student">Student</option><option value="teacher">Teacher</option></select></label>
@@ -56,7 +58,7 @@
     </form>
     <button class="link" id="genPw" type="button">Generate password</button>
     <button class="btn wide" id="cSave">Create account</button>
-    <p class="note center err" id="cErr" hidden></p>
+    <p class="note center err" id="cErr" hidden role="alert" aria-live="assertive"></p>
     <button class="link" data-close>Cancel</button>
   </div>
 </div>
@@ -64,7 +66,7 @@
 <!-- Done sheet -->
 <div class="scrim" id="dScrim" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
-    <div class="grab"></div>
+    <div class="grab" aria-hidden="true"></div>
     <h3 id="dTitle">Account created</h3>
     <ul class="group facts" style="margin-top:14px">
       <li><span>Login ID</span><b id="dId"></b></li>
@@ -80,14 +82,13 @@
 <div class="scrim" id="modal" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="defaults.js"></script>
-<script src="common.js"></script>
-<script src="admin.js"></script>
-<script src="portal-notices.js"></script>
-<script src="ripple.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+<script src="firebase-config.js" defer></script>
+<script src="defaults.js" defer></script>
+<script src="common.js" defer></script>
+<script src="admin.js" defer></script>
+<script src="portal-notices.js" defer></script>
 </body>
 </html>

@@ -2,7 +2,13 @@
    the correct manual install path on browsers without a prompt API. */
 (() => {
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("Service worker:", e)));
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+      reg.update().catch(() => {});   // check for a new worker on every load
+      reg.addEventListener("updatefound", () => {   // activate a newly installed worker promptly (no auto-reload; see sw 'skipWaiting')
+        const w = reg.installing; if (!w) return;
+        w.addEventListener("statechange", () => { if (w.state === "installed" && navigator.serviceWorker.controller) w.postMessage("skipWaiting"); });
+      });
+    }).catch(e => console.warn("Service worker:", e)));
   }
   const bar=document.getElementById("installBar"), action=document.getElementById("installAction"), dismiss=document.getElementById("installDismiss");
   if(!bar||!action||!dismiss)return;

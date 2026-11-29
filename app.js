@@ -24,7 +24,7 @@ const DAYS = {
 
 const T = {
   en: {
-    nav_about:"About", nav_programs:"Programs", nav_schedule:"Schedule", nav_verify:"Certificate check", nav_enrol:"Enrol", login:"Log in",
+    skip:"Skip to main content", nav_about:"About", nav_programs:"Programs", nav_schedule:"Schedule", nav_verify:"Certificate check", nav_enrol:"Enrol", login:"Log in",
     hero_title:"Learn together. Grow together.",
     hero_sub:"English and life-skills learning for youths in Myanmar, with volunteer teachers who care.",
     cta_enrol:"Enrol now", cta_programs:"See programs",
@@ -48,7 +48,7 @@ const T = {
     rev_h:"What our students say", rev_p:"Reviews from students who completed a CLC class.", rev_none:"Reviews from our students will appear here soon.", rev_more:"Read more",
     r_student:"Student", r_teacher:"Teacher", r_admin:"Admin",
     l_id:"ID", l_pw:"Password", l_signin:"Sign in", l_google:"Continue with Google",
-    l_soon:"Your ID and password are given by the CLC admin.", close:"Close", logout:"Log out",
+    l_soon:"Your ID and password are given by the CLC admin.", close:"Close", logout:"Log out", free:"Free", mmk:"MMK",
     l_bad:"Wrong ID or password.", l_notadmin:"This Google account is not the CLC admin.", l_in:"Signed in.", e_fail:"Could not send. Check your internet and try again.",
     f_sending:"Sending…",
     f_slow:"This is taking a while. Your form is still being sent, so please do not send it again.",
@@ -56,7 +56,7 @@ const T = {
     e_denied:"We could not accept this form. Please check your details and try again. If it keeps happening, message us on Facebook."
   },
   my: {
-    nav_about:"အကြောင်း", nav_programs:"သင်တန်းများ", nav_schedule:"အချိန်ဇယား", nav_verify:"လက်မှတ်စစ်ဆေးရန်", nav_enrol:"စာရင်းသွင်း", login:"ဝင်ရန်",
+    skip:"အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", nav_about:"အကြောင်း", nav_programs:"သင်တန်းများ", nav_schedule:"အချိန်ဇယား", nav_verify:"လက်မှတ်စစ်ဆေးရန်", nav_enrol:"စာရင်းသွင်း", login:"ဝင်ရန်",
     hero_title:"အတူလေ့လာသင်ယူရင်း အတူတိုးတက်ကြမယ်",
     hero_sub:"အင်္ဂလိပ်စာ သင်ယူလိုသော မြန်မာနိုင်ငံသားတိုင်း အဖိုးအခ အသက်သာဆုံးနည်းလမ်းဖြင့် အင်္ဂလိပ်စာတတ်ရမည်။",
     cta_enrol:"စာရင်းသွင်းမည်", cta_programs:"သင်တန်းများကြည့်မည်",
@@ -80,7 +80,7 @@ const T = {
     rev_h:"ကျောင်းသားများ၏ အမြင်", rev_p:"CLC အတန်းများ ပြီးဆုံးခဲ့သော ကျောင်းသားများ၏ အမြင်များ။", rev_none:"ကျောင်းသားများ၏ အမြင်များကို ဤနေရာတွင် မကြာမီ ပြသပါမည်။", rev_more:"ဆက်ဖတ်ရန်",
     r_student:"ကျောင်းသား", r_teacher:"ဆရာ", r_admin:"အက်ဒမင်",
     l_id:"ID", l_pw:"စကားဝှက်", l_signin:"ဝင်မည်", l_google:"Google ဖြင့် ဆက်လုပ်မည်",
-    l_soon:"ID နှင့် စကားဝှက်ကို CLC အက်ဒမင်က ပေးပါမည်။", close:"ပိတ်မည်", logout:"ထွက်မည်",
+    l_soon:"ID နှင့် စကားဝှက်ကို CLC အက်ဒမင်က ပေးပါမည်။", close:"ပိတ်မည်", logout:"ထွက်မည်", free:"အခမဲ့", mmk:"ကျပ်",
     l_bad:"ID သို့မဟုတ် စကားဝှက် မှားနေပါသည်။", l_notadmin:"ဤ Google အကောင့်သည် CLC အက်ဒမင် မဟုတ်ပါ။", l_in:"ဝင်ရောက်ပြီးပါပြီ။", e_fail:"ပို့မရပါ။ အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။",
     f_sending:"ပို့နေပါသည်…",
     f_slow:"အချိန်ကြာနေပါသည်။ သင့်လျှောက်လွှာကို ပို့နေဆဲဖြစ်သဖြင့် ထပ်မံမပို့ပါနှင့်။",
@@ -104,17 +104,17 @@ function renderLang() {
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
 
   $("#programList").innerHTML = DATA.programs.map((p, i) => `
-    <li class="prog" tabindex="0" role="button" data-course="${i}">
-      <span class="dot">${esc(p.icon)}</span>
+    <li class="prog-item"><button type="button" class="prog" data-course="${i}">
+      <span class="dot" aria-hidden="true">${esc(p.icon)}</span>
       <span class="t"><b>${esc(p[lang])}</b><small>${esc(p[lang + "_d"])}</small></span>
-    </li>`).join("");
+    </button></li>`).join("");
 
   $("#scheduleList").innerHTML = DATA.schedule.length ? DATA.schedule.slice().sort((x, y) => firstKey(x) - firstKey(y)).map(s => {
     const p = DATA.programs.find(y => y.id === s.programId), dur = durationText(s, lang);
     return `<li class="cls"><div class="c"><b>${esc((p ? p[lang] : "") + (s.label ? " - " + s.label : ""))}</b>
       <span class="when">${esc(whenText(s, DAYS[lang], lang))}</span>
       <small>${esc(s["venue_" + lang] || "")}${s.level ? (s["venue_" + lang] ? " · " : "") + esc(levelText(s.level, lang)) : ""}</small>
-      <small>${esc(tzLabel(s.tz || DEFAULT_TZ))}${dur ? " · " + esc(dur) : ""}</small><small>${Number(s.priceMMK || 0) === 0 ? "Free" : Number(s.priceMMK).toLocaleString() + " MMK"}</small></div></li>`; }).join("") : `<li class="empty">${T[lang].sched_none}</li>`;
+      <small>${esc(tzLabel(s.tz || DEFAULT_TZ))}${dur ? " · " + esc(dur) : ""}</small><small>${Number(s.priceMMK || 0) === 0 ? T[lang].free : Number(s.priceMMK).toLocaleString() + " " + T[lang].mmk}</small></div></li>`; }).join("") : `<li class="empty">${T[lang].sched_none}</li>`;
 
   const gl = [["guest", "g_guest"], ["student", "g_student"], ["teacher", "g_teacher"]].filter(([k]) => safeUrl(DATA.guides[k]));
   $("#guide").hidden = !gl.length;
@@ -165,12 +165,12 @@ $("#programList").addEventListener("click", e => {
   $("#courseSelect").value = li.dataset.course;
   $("#enrol").scrollIntoView({ behavior: "smooth" });
 });
-$("#programList").addEventListener("keydown", e => { if (e.key === "Enter") e.target.click(); });
 
 /* ---------- Enrol form ---------- */
 const enrolBtn = $("#enrolBtn");
 function setSending(on) {
   enrolBtn.disabled = on;
+  enrolBtn.setAttribute("aria-disabled", on ? "true" : "false");
   enrolBtn.dataset.i18n = on ? "f_sending" : "f_submit";   // keeps the right language if the page re-renders
   enrolBtn.textContent = T[lang][enrolBtn.dataset.i18n];
 }
@@ -181,6 +181,8 @@ $("#enrolForm").addEventListener("submit", async e => {
   const f = e.target;
   if (f.website && f.website.value) { f.reset(); $("#enrolOk").hidden = false; return; }   // honeypot: bots fill this hidden field
   const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contact.value.trim());
+  f.name.setAttribute("aria-invalid", f.name.value.trim() ? "false" : "true");
+  f.contact.setAttribute("aria-invalid", okEmail ? "false" : "true");
   if (!f.name.value.trim()) { f.name.focus(); return; }
   if (!okEmail) { f.contact.focus(); toast(T[lang].f_bad); return; }
   const schol = f.scholarship.value, essay = schol === "none" ? "" : f.essay.value.trim(), st = essayStats(essay);

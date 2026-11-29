@@ -180,11 +180,12 @@ function render() {
       <button class="btn small danger" data-act="delReview" data-id="${r.id}">Delete</button></div></li>`).join("");
   } else {
     empty = `No programs yet. <br><br><button class="btn small" data-act="seed">Load starter programs</button>`;
-    html = programs.filter(p => hit({ name: p.en + " " + p.my })).map(p => `<li class="item"><span class="dot">${esc(p.icon)}</span>
+    html = programs.filter(p => hit({ name: p.en + " " + p.my })).map(p => `<li class="item"><span class="dot" aria-hidden="true">${esc(p.icon)}</span>
       <div class="grow"><b>${esc(p.en)}</b><small>${esc(p.my)}</small><small>${esc(p.en_d)}</small></div>
       <div class="acts"><button class="btn small ghost" data-act="editProg" data-id="${p.id}">Edit</button>
       <button class="btn small danger" data-act="delProg" data-id="${p.id}">Delete</button></div></li>`).join("");
   }
+  const list = $("#list"); if (list) list.setAttribute("aria-busy", "false");
   $("#list").innerHTML = html || `<li class="empty"><div>${empty}</div></li>`;
 }
 addEventListener("hashchange", render);
@@ -201,25 +202,25 @@ $("#list").addEventListener("click", async e => {
     if (act === "approve") { await db.collection("enrolments").doc(id).update({ status: "approved" }); openCreate({ role: "student", name: en.name, email: en.email, enrolId: id }); }
     if (act === "create") openCreate({ role: "student", name: en.name, email: en.email, enrolId: id });
     if (act === "reject") await db.collection("enrolments").doc(id).update({ status: "rejected" });
-    if (act === "delEnrol" && confirm(`Delete the enrolment from ${en.name}?`)) await db.collection("enrolments").doc(id).delete();
+    if (act === "delEnrol" && await confirmSheet(`Delete the enrolment from ${en.name}?`)) await db.collection("enrolments").doc(id).delete();
     if (act === "toggle") await db.collection("users").doc(id).update({ status: us.status === "inactive" ? "active" : "inactive" });
     if (act === "seed") { const b = db.batch(); DEFAULT_PROGRAMS.forEach((p, i) => b.set(db.collection("programs").doc(), { ...p, order: i + 1 })); await b.commit(); }
     if (act === "editProg") openProgram(programs.find(x => x.id === id));
-    if (act === "delProg" && confirm("Delete this program? Existing classes keep working but will show “Program”.")) await db.collection("programs").doc(id).delete();
+    if (act === "delProg" && await confirmSheet("Delete this program? Existing classes keep working but will show “Program”.")) await db.collection("programs").doc(id).delete();
     if (act === "editClass") openClass(classes.find(x => x.id === id));
     if (act === "members") openMembers(classes.find(x => x.id === id));
     if (act === "records") openRecords(classes.find(x => x.id === id));
     if (act === "preview") openPreview(us);
     if (act === "reply") openReply(reports.find(x => x.id === id));
     if (act === "toggleReport") { const r = reports.find(x => x.id === id); await db.collection("reports").doc(id).update({ status: r.status === "resolved" ? "new" : "resolved" }); }
-    if (act === "delReport" && confirm("Delete this report?")) await db.collection("reports").doc(id).delete();
+    if (act === "delReport" && await confirmSheet("Delete this report?")) await db.collection("reports").doc(id).delete();
     if (act === "editAnn") openAnnouncement(anns.find(x => x.id === id));
-    if (act === "delAnn" && confirm("Delete this announcement?")) await db.collection("announcements").doc(id).delete();
+    if (act === "delAnn" && await confirmSheet("Delete this announcement?")) await db.collection("announcements").doc(id).delete();
     if (act === "essay") openEssay(en);
     if (act === "editGuides") openGuides();
     if (act === "publish") await publishReview(reviews.find(x => x.id === id));
     if (act === "unpublish") { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.update(db.collection("reviews").doc(id), { status: "pending" }); await b.commit(); toast("Unpublished"); }
-    if (act === "delReview" && confirm("Delete this review?")) { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.delete(db.collection("reviews").doc(id)); await b.commit(); }
+    if (act === "delReview" && await confirmSheet("Delete this review?")) { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.delete(db.collection("reviews").doc(id)); await b.commit(); }
     if (act === "delClass") await deleteClass(classes.find(x => x.id === id));
     if (act === "backfillCerts") await backfillCertificates();
   } catch (err) { console.error(err); toast("Something went wrong. Try again."); }
@@ -253,7 +254,7 @@ $$("[data-close]").forEach(b => b.onclick = () => { cScrim.hidden = true; dScrim
 addEventListener("keydown", e => { if (e.key === "Escape") { cScrim.hidden = true; dScrim.hidden = true; } });
 
 $("#cSave").onclick = async () => {
-  const err = m => { $("#cErr").textContent = m; $("#cErr").hidden = false; };
+  const err = m => { $("#cErr").textContent = m; $("#cErr").hidden = false; const s = $("#cSave"); if (s) s.setAttribute("aria-describedby", "cErr"); };
   const role = F("role").value, loginId = F("loginId").value.trim().toLowerCase(), name = F("name").value.trim(),
         email = F("email").value.trim(), password = F("password").value;
   if (!/^[a-z0-9]{3,20}$/.test(loginId)) return err("Login ID: 3–20 letters or numbers, no spaces.");
@@ -288,14 +289,14 @@ function showDone({ role, loginId, name, email, password }) {
 const modal = $("#modal");
 function sheet(title, body, closeLabel = "Cancel") {
   modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><h3>${esc(title)}</h3>${body}
-    <p class="note center err" id="mErr" hidden></p><button class="link" data-mclose>${closeLabel}</button></div>`;
+    <p class="note center err" id="mErr" hidden role="alert" aria-live="assertive"></p><button class="link" data-mclose>${closeLabel}</button></div>`;
   modal.hidden = false;
   $("[data-mclose]", modal).onclick = closeModal;
 }
 function closeModal() { modal.hidden = true; modal.innerHTML = ""; }
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-const mErr = m => { const p = $("#mErr"); p.textContent = m; p.hidden = false; };
+const mErr = m => { const p = $("#mErr"); p.textContent = m; p.hidden = false; const b = $("#mSave", $("#modal") || document); if (b) b.setAttribute("aria-describedby", "mErr"); };
 const opts = (arr, sel) => arr.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? "selected" : ""}>${esc(t)}</option>`).join("");
 
 /* ---------- Programs ---------- */
@@ -342,7 +343,7 @@ function openClass(c = {}) {
       <label><span>Zoom link</span><input name="zoomUrl" placeholder="https://zoom.us/j/…" autocapitalize="none" value="${esc(c.zoomUrl)}"></label>
       <label><span>Status</span><select name="status">${opts([["active", "Active"], ["completed", "Completed"]], c.status || "active")}</select></label>
       <label><span>On website</span><select name="public">${opts([["yes", "Show on public schedule"], ["no", "Keep private"]], c.public === false ? "no" : "yes")}</select></label>
-    </form><p class="note center" id="durNote"></p><button class="btn wide" id="mSave">Save</button>`);
+    </form><p class="note center" id="durNote" aria-live="polite"></p><button class="btn wide" id="mSave">Save</button>`);
   const updDur = () => {   // live preview of the end date and number of sessions
     const f = $("#mForm").elements, sr = readSessions(f, SESS_L);
     const i = courseInfo({ startDate: f.startDate.value, durationMonths: f.durationMonths.value, sessions: sr.list || [] });
@@ -369,7 +370,7 @@ function openClass(c = {}) {
 }
 
 async function deleteClass(c) {
-  if (!c || !confirm("Delete this class and remove its students from it?")) return;
+  if (!c || !await confirmSheet("Delete this class and remove its students from it?")) return;
   const b = db.batch();
   b.delete(db.collection("classes").doc(c.id)); b.delete(db.collection("publicSchedule").doc(c.id));
   members.filter(m => m.classId === c.id).forEach(m => b.delete(db.collection("memberships").doc(m.id)));
@@ -547,7 +548,7 @@ function openGuides() {
 /* ---------- Publish a student review as a testimonial (first name only) ---------- */
 async function publishReview(r) {
   if (!r) return;
-  const name = prompt("Name to show on the website (first name is best):", (r.studentName || "").split(" ")[0]);
+  const name = await promptSheet("Name to show on the website (first name is best):", (r.studentName || "").split(" ")[0]);
   if (name === null) return;
   const b = db.batch();
   b.set(db.collection("testimonials").doc(r.id), { name: name.trim() || "A CLC student", programId: r.programId || "", rating: r.rating, text: r.text, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
