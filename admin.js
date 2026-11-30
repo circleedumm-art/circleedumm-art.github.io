@@ -45,6 +45,9 @@ function start() {
 /* ---------- Views ---------- */
 const mail = (to, subject, body) => `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const when = x => x && x.toDate ? x.toDate().toLocaleDateString() : "";
+const payDate = x => { const d = new Date(x); return isNaN(d) ? "—" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+const payAmount = n => { const v = Number(n) || 0; return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2 })} MMK`; };
+const payBy = id => (users.find(u => u.id === id) || {}).name || "Admin";
 
 const SESS_L = { session: "Session", optional: "optional", none: "— none —", needTimes: "Each session needs a day, a start time and an end time.", sameTime: "Start and end time cannot be the same." };
 const VIEWS = { enrolments: "Enrolments", students: "Students", teachers: "Teachers", classes: "Classes", announcements: "Announcements", site: "Site", reports: "Reports", applications: "Class applications", settings: "Settings" };
@@ -143,7 +146,7 @@ function render() {
           <small>${safeUrl(c.zoomUrl) ? "Zoom ✓" : "Zoom –"} · ${safeUrl(c.telegramUrl) ? "Telegram ✓" : "Telegram –"}</small>
           <small>${n} student${n === 1 ? "" : "s"}${c.public ? " · shown on website" : " · not on website"}</small></div>
           <span class="pill s-${st === "completed" ? "enrolled" : "active"}">${esc(st)}</span>
-          <div class="acts">${btn("members", "Students")}${btn("records", "Exams & grades")}${btn("editClass", "Edit")}${btn("delClass", "Delete", "danger")}</div></li>`;
+          <div class="acts">${btn("members", "Students & payments")}${btn("records", "Exams & grades")}${btn("editClass", "Edit")}${btn("delClass", "Delete", "danger")}</div></li>`;
       }).join("") + (classes.length ? certBackfillRow() : "");
   } else if (v === "announcements") {
     empty = "No announcements yet. Tap “Add announcement” to write one.";
@@ -386,15 +389,24 @@ async function deleteClass(c) {
 function openMembers(c) {
   const cur = new Set(members.filter(m => m.classId === c.id).map(m => m.studentId));
   const stu = users.filter(u => u.role === "student" && (u.status !== "inactive" || cur.has(u.id))).sort((a, b) => (a.loginId || "").localeCompare(b.loginId || ""));
-  sheet(`Students · ${progName(c.programId)}`, `
-    <ul class="group" style="margin-top:14px">${stu.map(u => `<li><label class="chk"><input type="checkbox" value="${u.id}" ${cur.has(u.id) ? "checked" : ""}>
-      <span><b>${esc(u.name)}</b><small>ID: ${esc(u.loginId)}</small><small>Paid (MMK): <input type="number" min="0" step="1" data-paid="${u.id}" value="${Number(members.find(m=>m.classId===c.id&&m.studentId===u.id)?.paidMMK||0)}"></small></span></label></li>`).join("") || `<li class="empty"><div>No students yet. Create student accounts first.</div></li>`}</ul>
+  const memberOf = uid => members.find(m => m.classId === c.id && m.studentId === uid);
+  const historyFor = m => {
+    const h = Array.isArray(m?.paymentHistory) ? m.paymentHistory.slice().sort((a, b) => String(b.recordedAt || "").localeCompare(String(a.recordedAt || ""))) : [];
+    if (!h.length) return "";
+    return `<details class="pay-hist"><summary>Payment history · ${h.length} record${h.length === 1 ? "" : "s"}</summary><ul>${h.map(p => `<li><span>${esc(payDate(p.recordedAt))}</span><b>${esc(payAmount(p.amountMMK))}</b><small>${esc(payBy(p.recordedBy))}</small></li>`).join("")}</ul></details>`;
+  };
+  sheet(`Students & payments · ${progName(c.programId)}`, `
+    <ul class="group" style="margin-top:14px">${stu.map(u => {
+      const m = memberOf(u.id);
+      return `<li class="pay-row"><label class="chk"><input type="checkbox" value="${u.id}" ${cur.has(u.id) ? "checked" : ""}>
+      <span><b>${esc(u.name)}</b><small>ID: ${esc(u.loginId)}</small><small>Paid / payment total (MMK): <input type="number" min="0" step="1" data-paid="${u.id}" value="${Number(m?.paidMMK || 0)}"></small></span></label>${historyFor(m)}</li>`;
+    }).join("") || `<li class="empty"><div>No students yet. Create student accounts first.</div></li>`}</ul>
     <button class="btn wide" id="mSave">Save</button>`);
   $("#mSave").onclick = async () => {
     const now = new Set($$('#modal input[type=checkbox]:checked').map(i => i.value)), b = db.batch();
      for (const uid of now) { const paid = Number($(`#modal [data-paid="${uid}"]`)?.value || 0); if (!Number.isInteger(paid) || paid < 0) return mErr("Payment must be a non-negative whole number."); }
      now.forEach(uid => { const paidInput = $(`#modal [data-paid="${uid}"]`), paidMMK = Number(paidInput?.value || 0); if (!cur.has(uid)) { const u = stu.find(x => x.id === uid);
-      b.set(db.collection("memberships").doc(`${c.id}_${uid}`), { classId: c.id, studentId: uid, studentName: u.name, loginId: u.loginId, status: "enrolled", paidMMK, paymentHistory: paidMMK ? [{ amountMMK: paidMMK, recordedAt: new Date().toISOString(), recordedBy: auth.currentUser.uid }] : [], createdAt: firebase.firestore.FieldValue.serverTimestamp() }); } else { const m=members.find(x=>x.classId===c.id&&x.studentId===uid); if(m && paidMMK!==Number(m.paidMMK||0)) b.update(db.collection("memberships").doc(m.id),{paidMMK,paymentHistory:firebase.firestore.FieldValue.arrayUnion({amountMMK:paidMMK,recordedAt:new Date().toISOString(),recordedBy:auth.currentUser.uid})}); } });
+      b.set(db.collection("memberships").doc(`${c.id}_${uid}`), { classId: c.id, studentId: uid, studentName: u.name, loginId: u.loginId, status: "enrolled", paidMMK, paymentHistory: paidMMK ? [{ amountMMK: paidMMK, recordedAt: new Date().toISOString(), recordedBy: auth.currentUser.uid }] : [], createdAt: firebase.firestore.FieldValue.serverTimestamp() }); } else { const m=members.find(x=>x.classId===c.id&&x.studentId===uid); if(m && paidMMK!==Number(m.paidMMK||0)) b.update(db.collection("memberships").doc(m.id),{paidMMK,paymentHistory:firebase.firestore.FieldValue.arrayUnion({amountMMK:paidMMK-Number(m.paidMMK||0),recordedAt:new Date().toISOString(),recordedBy:auth.currentUser.uid})}); } });
     cur.forEach(uid => { if (!now.has(uid)) b.delete(db.collection("memberships").doc(`${c.id}_${uid}`)); });
     try { await b.commit(); closeModal(); toast("Class students updated"); } catch (e) { console.error(e); mErr("Could not save. Try again."); }
   };

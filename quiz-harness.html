@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Quiz harness</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<a data-quiz-nav></a><main class="wrap top"><div id="view"></div></main>
+<section id="teacher"></section>
+<script>
+const lang = "en";
+const me = { id: "stu1", name: "Aung Naing" };
+const members = [{ studentId: "stu1", studentName: "Aung Naing", loginId: "S1" }];
+const rows = [{ c: { id: "c1", programId: "p1" }, m: { status: "active" } }];
+const ready = true;
+const SUBS = ["att"];
+const BODY = {}, BIND = {}, VIEW = {};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = d => d || "";
+const opts = (arr, sel) => arr.map(([v, x]) => `<option value="${esc(v)}"${String(v) === String(sel) ? " selected" : ""}>${esc(x)}</option>`).join("");
+const guard = fn => fn;
+const render = () => {};
+const toast = m => { window.__lastToast = m; };
+const cTitle = () => "English A1";
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const FV = { serverTimestamp: () => ({}) };
+const quiz = { id: "q1", classId: "c1", title: "Unit 1 check", instructions: "Write in full sentences.", dueDate: "2026-12-05", questions: ["What is your name?", "Where do you live?"] };
+const quiz2 = { id: "q2", classId: "c1", title: "Unit 2 check", instructions: "", dueDate: "2026-12-12", questions: ["What did you learn today?"] };
+const attempt = { id: "q1_stu1", quizId: "q1", classId: "c1", studentId: "stu1", answers: ["Aung", "Yangon"], score: 80, status: "reviewed" };
+const db = { collection: n => ({ where: () => ({ get: async () => ({ docs: n === "quizzes" ? [{ id: quiz.id, data: () => quiz }, { id: quiz2.id, data: () => quiz2 }] : [{ id: attempt.id, data: () => attempt }] }) }), add: async data => { window.__quizAdded = data; return { id: "q3" }; }, doc: id => ({ set: async data => { window.__saved = { id, data }; } }) }) };
+</script>
+<script src="teacher-quiz.js"></script>
+<script src="student-quiz.js"></script>
+<script>
+setTimeout(() => {
+  document.getElementById("teacher").innerHTML = BODY.quiz({ id: "c1" }, { quizLoaded: true, quizzes: [quiz, quiz2], quizAttempts: [attempt] });
+  document.getElementById("view").innerHTML = VIEW.quizzes();
+  setTimeout(() => { document.getElementById("view").innerHTML = VIEW.quizzes(); }, 40);
+}, 20);
+</script>
+</body>
+</html>

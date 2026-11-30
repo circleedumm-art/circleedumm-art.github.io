@@ -18,7 +18,7 @@ const DAYS = {
   my: ["တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ", "တနင်္ဂနွေ"]
 };
 const T = {
-  en: { skip: "Skip to main content", classes: "Classes", schedule: "Schedule", progress: "Progress", messages: "Messages", profile: "Profile", site: "Site", logout: "Log out",
+  en: { skip: "Skip to main content", classes: "Classes", schedule: "Schedule", progress: "Progress", messages: "Messages", profile: "Profile", quizzes: "Quizzes", site: "Site", logout: "Log out",
     hi: "Hello", enrolled: "Enrolled", completed: "Completed", noClass: "No classes yet. The admin will add you to a class.",
     week: "Weekly timetable", exams: "Exams", noExam: "No exams scheduled.", grades: "Grades", certs: "Certificates", noGrade: "No grades yet.",
     noCert: "No certificates yet. They appear here when you complete a class.", view: "View certificate", print: "Download / Print as PDF",
@@ -35,7 +35,7 @@ const T = {
     sa_sched: "Schedule to be confirmed", sa_free: "Free", sa_mmk: "MMK",
     classFee: "Class fee", paid: "Paid", balance: "Balance", free: "Free", mmk: "MMK",
     today: "Today / Next", next: "Next", deadlines: "Deadlines", streak: "Attendance", noDeadlines: "No upcoming exams or deadlines." },
-  my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
+  my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", profile: "ကိုယ်ရေး", quizzes: "ဉာဏ်စမ်းများ", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
     hi: "မင်္ဂလာပါ", enrolled: "တက်ရောက်နေသော", completed: "ပြီးဆုံးသော", noClass: "အတန်း မရှိသေးပါ။ အက်ဒမင်က အတန်းထဲ ထည့်ပေးပါမည်။",
     week: "အပတ်စဉ် အချိန်ဇယား", exams: "စာမေးပွဲများ", noExam: "စာမေးပွဲ မရှိသေးပါ။", grades: "အမှတ်များ", certs: "လက်မှတ်များ", noGrade: "အမှတ် မရှိသေးပါ။",
     noCert: "လက်မှတ် မရှိသေးပါ။ အတန်းပြီးဆုံးသောအခါ ဤနေရာတွင် ပေါ်ပါမည်။", view: "လက်မှတ်ကြည့်မည်", print: "PDF သိမ်းရန် / ပရင့်ထုတ်ရန်",

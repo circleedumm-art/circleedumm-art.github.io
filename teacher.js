@@ -17,7 +17,7 @@ const DAYS = {
 };
 const T = {
   en: { skip: "Skip to main content", classes: "Classes", profile: "Profile", site: "Site", logout: "Log out", hi: "Hello", noClass: "No classes assigned to you yet.", students: "students",
-    att: "Attendance", grades: "Grades", exams: "Exams", info: "Class", date: "Date", present: "Present", late: "Late", absent: "Absent", excused: "Excused",
+    att: "Attendance", grades: "Grades", exams: "Exams", quiz: "Quizzes", info: "Class", date: "Date", present: "Present", late: "Late", absent: "Absent", excused: "Excused",
     markAll: "Mark all present", saveAtt: "Save attendance", savedAtt: "Attendance saved", noMarks: "Mark at least one student first.", noStudents: "No students in this class yet.",
     student: "Student", title: "Title", score: "Score", outOf: "Out of", comment: "Comment", addGrade: "Add grade", noGrades: "No grades yet.", badScore: "Enter a title and a score between 0 and the maximum.",
     addExam: "Add exam", place: "Place", time: "Time", noExams: "No exams yet.", needExam: "An exam needs a title and a date.", day: "Day", placeEn: "Place (English)", placeMy: "Place (မြန်မာ)",
@@ -27,7 +27,7 @@ const T = {
     name: "Name", id: "Login ID", email: "Email", phone: "Phone", location: "Location", about: "About me", mine: "My details", save: "Save", saved: "Saved",
     pw: "Change password", cur: "Current password", nw: "New password", change: "Change password", pwOk: "Password changed", pwBad: "Current password is wrong, or the new one is too short (minimum 6)." },
   my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", classes: "အတန်းများ", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်", hi: "မင်္ဂလာပါ", noClass: "သင့်ထံ အတန်း မပေးရသေးပါ။", students: "ဦး",
-    att: "တက်ရောက်မှု", grades: "အမှတ်", exams: "စာမေးပွဲ", info: "အတန်း", date: "ရက်စွဲ", present: "တက်ရောက်", late: "နောက်ကျ", absent: "ပျက်ကွက်", excused: "ခွင့်ယူ",
+    att: "တက်ရောက်မှု", grades: "အမှတ်", exams: "စာမေးပွဲ", quiz: "ဉာဏ်စမ်း", info: "အတန်း", date: "ရက်စွဲ", present: "တက်ရောက်", late: "နောက်ကျ", absent: "ပျက်ကွက်", excused: "ခွင့်ယူ",
     markAll: "အားလုံး တက်ရောက်", saveAtt: "တက်ရောက်မှု သိမ်းမည်", savedAtt: "တက်ရောက်မှု သိမ်းပြီးပါပြီ", noMarks: "ကျောင်းသား တစ်ဦးအနည်းဆုံး မှတ်ပါ။", noStudents: "ဤအတန်းတွင် ကျောင်းသား မရှိသေးပါ။",
     student: "ကျောင်းသား", title: "ခေါင်းစဉ်", score: "ရမှတ်", outOf: "အမြင့်ဆုံး", comment: "မှတ်ချက်", addGrade: "အမှတ် ထည့်မည်", noGrades: "အမှတ် မရှိသေးပါ။", badScore: "ခေါင်းစဉ်ထည့်ပြီး ရမှတ်ကို ၀ နှင့် အမြင့်ဆုံးကြား ထည့်ပါ။",
     addExam: "စာမေးပွဲ ထည့်မည်", place: "နေရာ", time: "အချိန်", noExams: "စာမေးပွဲ မရှိသေးပါ။", needExam: "စာမေးပွဲတွင် ခေါင်းစဉ်နှင့် ရက်စွဲ လိုအပ်ပါသည်။", day: "နေ့", placeEn: "နေရာ (English)", placeMy: "နေရာ (မြန်မာ)",
