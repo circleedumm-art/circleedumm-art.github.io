@@ -80,7 +80,7 @@
     const prior = submissions.find(s => s.homeworkId === hw.id);
     const data = {
       homeworkId: hw.id, classId: hw.classId, studentId: me.id, studentName: me.name,
-      response: response, url: url, status: "submitted", submittedAt: FV.serverTimestamp()
+      response: response, url: url, urls: url ? [url] : [], status: "submitted", submittedAt: FV.serverTimestamp()
     };
     button.disabled = true;
     try {

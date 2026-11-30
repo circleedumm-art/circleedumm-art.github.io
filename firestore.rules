@@ -144,7 +144,7 @@ service cloud.firestore {
         && ((resource.data.studentId == request.auth.uid && inClass(resource.data.classId))
           || teaches(resource.data.classId));
       allow create: if signedIn() && active()
-        && request.resource.data.keys().hasOnly(['homeworkId','classId','studentId','studentName','response','url','status','submittedAt'])
+        && request.resource.data.keys().hasOnly(['homeworkId','classId','studentId','studentName','response','url','urls','status','submittedAt'])
         && request.resource.data.studentId == request.auth.uid
         && id == request.resource.data.homeworkId + '_' + request.auth.uid
         && inClass(request.resource.data.classId)
@@ -152,6 +152,7 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/homework/$(request.resource.data.homeworkId)).data.classId == request.resource.data.classId
         && request.resource.data.response is string && request.resource.data.response.size() <= 3000
         && httpsOrEmpty(request.resource.data.get('url', ''))
+        && request.resource.data.get('urls', []) is list && request.resource.data.get('urls', []).size() <= 20
         && request.resource.data.status == 'submitted'
         && request.resource.data.submittedAt == request.time;
       allow create: if signedIn() && active()
@@ -170,7 +171,7 @@ service cloud.firestore {
         && request.resource.data.completedAt == request.time;
       allow update: if signedIn() && active() && (
         (resource.data.studentId == request.auth.uid && inClass(resource.data.classId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['response','url','status','submittedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['response','url','urls','status','submittedAt'])
           && request.resource.data.response is string && request.resource.data.response.size() <= 3000
           && httpsOrEmpty(request.resource.data.get('url', ''))
           && request.resource.data.status == 'submitted'
@@ -320,6 +321,44 @@ service cloud.firestore {
         && resource.data.status == 'rejected' && request.resource.data.status == 'pending'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']);
       allow update, delete: if isAdmin();
+    }
+
+    // ---- Phase 7c: assessments (quizzes + attempts). ADDITIVE; NOT weakening. No Cloud Functions. ----
+    match /quizzes/{id} {
+      allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
+      allow create: if signedIn() && active() && teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','teacherId','title','instructions','dueDate','questions','createdAt'])
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.instructions is string && request.resource.data.instructions.size() <= 3000
+        && request.resource.data.dueDate is string && request.resource.data.dueDate.size() == 10
+        && request.resource.data.questions is list && request.resource.data.questions.size() <= 100
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && active() && teaches(resource.data.classId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','instructions','dueDate','questions','updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.dueDate is string && request.resource.data.dueDate.size() == 10
+        && request.resource.data.questions is list && request.resource.data.questions.size() <= 100;
+      allow delete: if signedIn() && active() && teaches(resource.data.classId);
+    }
+    match /attempts/{id} {
+      allow read: if signedIn() && active()
+        && (resource.data.studentId == request.auth.uid || teaches(resource.data.classId));
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['quizId','classId','studentId','answers','score','status','submittedAt'])
+        && request.resource.data.studentId == request.auth.uid
+        && id == request.resource.data.quizId + '_' + request.auth.uid
+        && inClass(request.resource.data.classId)
+        && exists(/databases/$(database)/documents/quizzes/$(request.resource.data.quizId))
+        && get(/databases/$(database)/documents/quizzes/$(request.resource.data.quizId)).data.classId == request.resource.data.classId
+        && request.resource.data.answers is list
+        && request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100
+        && request.resource.data.status in ['submitted','needs_revision','reviewed']
+        && request.resource.data.submittedAt == request.time;
+      allow update: if signedIn() && active() && teaches(resource.data.classId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','score','reviewedAt'])
+        && request.resource.data.status in ['reviewed','needs_revision'] && request.resource.data.reviewedAt == request.time;
+      allow delete: if signedIn() && active() && teaches(resource.data.classId);
     }
 
     // ---- Everything else: admin only -------------------------------------
