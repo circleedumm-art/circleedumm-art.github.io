@@ -192,7 +192,14 @@ const VIEW = {
     const certs = rows.filter(r => r.m.status === "completed").map(r => { const rv = reviews.some(x => x.classId === r.c.id);
       return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b><small>${fmt(r.m.completedAt)}</small>${rv ? "" : `<small>${t("reviewNeed")}</small>`}</div>
         ${rv ? `<button class="btn small" data-cert="${r.m.id}">${t("view")}</button>` : `<button class="btn small" data-review="${r.c.id}">${t("reviewBtn")}</button>`}`); });
-    return `<h3 class="sec">${t("attendance")}</h3>${group("", att, t("noClass"))}<h3 class="sec">${t("grades")}</h3>${gb || group("", [], t("noGrade"))}<h3 class="sec">${t("certs")}</h3>${group("", certs, t("noCert"))}`;
+    // Phase 7e: attendance history + progress trend (existing attendanceEntries; no new collection; no rules)
+    const hist = entries.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(e => {
+      const r = rows.find(x => x.c.id === e.classId); return li(`<div class="grow"><b>${fmt(e.date)}</b><small>${esc(r ? cTitle(r.c) : "")}</small></div><span class="pill att-s-${esc(e.status)}">${esc(t(e.status))}</span>`); });
+    const overall = attStats(entries.map(e => e.status));
+    return `<h3 class="sec">${t("attendance")}</h3>${group("", att, t("noClass"))}
+      <p class="sub">${t("streak")}</p><ul class="group"><li class="item"><div class="grow"><b>${t("overall")}</b>${pctBar(overall.pct)}</div><b>${overall.pct === null ? "–" : overall.pct + "%"}</b></li></ul>
+      <p class="sub">${t("history")}</p>${group("", hist, t("noAtt"))}
+      <h3 class="sec">${t("grades")}</h3>${gb || group("", [], t("noGrade"))}<h3 class="sec">${t("certs")}</h3>${group("", certs, t("noCert"))}`;
   },
   announcements() {
     const live = ann.filter(a => annIsLive(a));

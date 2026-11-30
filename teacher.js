@@ -167,7 +167,8 @@ const BODY = {
         <label><span>${t("score")}</span><input name="score" type="number" step="any" inputmode="decimal"></label>
         <label><span>${t("outOf")}</span><input name="max" type="number" step="any" value="100"></label>
         <label><span>${t("comment")}</span><input name="comment"></label></form>
-      <button class="btn wide" id="gadd">${t("addGrade")}</button>` : ""}`;
+      <button class="btn wide" id="gadd">${t("addGrade")}</button>` : ""}
+      ${m.length ? `<p class="sub">${t("gradebook")}</p><button type="button" class="btn small ghost wide" id="gbcsv">${t("csvExport")}</button>` : ""}`;
   },
   exams(c, d) {
     const list = d.exams.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map(e => `<li class="item"><div class="grow"><b>${esc(e.title)}</b>
@@ -233,6 +234,7 @@ const BIND = {
       if (!await confirmSheet(t("confirmDel"))) return;
       await db.collection("grades").doc(b.dataset.delg).delete(); d.grades = d.grades.filter(g => g.id !== b.dataset.delg); render();
     }));
+    const gbcsv = $("#gbcsv"); if (gbcsv) gbcsv.onclick = () => downloadCSV("gradebook.csv", gradebookCSV(mem(c), d.grades));
     const add = $("#gadd"); if (!add) return;
     add.onclick = guard(async () => {
       const f = $("#gf").elements, m = mem(c).find(x => x.studentId === f.student.value), score = parseFloat(f.score.value), max = parseFloat(f.max.value);
@@ -295,6 +297,20 @@ function subscribeMessages() {   // Phase 7b: real-time messages via onSnapshot
   if (_unsubMsgs) _unsubMsgs();
   _unsubMsgs = db.collection("messages").where("teacherId", "==", me.id).onSnapshot(s => { msgs = docs(s); if (ready) render(); }, e => console.error(e));
 }
+/* Phase 7c: gradebook + CSV export (read-only grades; no new collection; no Cloud Functions) */
+function csvCell(v) { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function gradebookCSV(mem, grades) {
+  const titles = [...new Set(grades.map(g => g.title))].sort((a, b) => String(a).localeCompare(String(b)));
+  const lines = [["Student", "ID", "Overall %"].concat(titles).map(csvCell).join(",")];
+  for (const m of mem) {
+    const g = grades.filter(x => x.studentId === m.studentId), pct = gradePct(g), row = [m.studentName, m.loginId, pct === null ? "" : pct];
+    for (const ti of titles) { const x = g.filter(y => y.title === ti), last = x[x.length - 1]; row.push(last ? last.score + "/" + last.max : ""); }
+    lines.push(row.map(csvCell).join(","));
+  }
+  return lines.join("\r\n");
+}
+function downloadCSV(filename, csv) { const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); }
+
 /* ---------- Messages to students and report to admin (real-time via onSnapshot; 7b) ---------- */
 function threadList(c, sid) { return msgs.filter(m => m.classId === c.id && m.studentId === sid).sort((a, b) => ts(a.createdAt) - ts(b.createdAt)); }
 function messagesHtml() {

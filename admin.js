@@ -47,7 +47,7 @@ const mail = (to, subject, body) => `mailto:${encodeURIComponent(to)}?subject=${
 const when = x => x && x.toDate ? x.toDate().toLocaleDateString() : "";
 
 const SESS_L = { session: "Session", optional: "optional", none: "— none —", needTimes: "Each session needs a day, a start time and an end time.", sameTime: "Start and end time cannot be the same." };
-const VIEWS = { enrolments: "Enrolments", students: "Students", teachers: "Teachers", classes: "Classes", announcements: "Announcements", site: "Site", reports: "Reports", applications: "Class applications" };
+const VIEWS = { enrolments: "Enrolments", students: "Students", teachers: "Teachers", classes: "Classes", announcements: "Announcements", site: "Site", reports: "Reports", applications: "Class applications", settings: "Settings" };
 const ADD = { students: "Add student", teachers: "Add teacher", classes: "Add class", announcements: "Add announcement", site: "Add program" };
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 let siteTab = "programs", guides = {}, reviews = [];
@@ -101,6 +101,7 @@ function render() {
   const hit = o => !q || [o.name, o.email, o.course, o.loginId].join(" ").toLowerCase().includes(q);
   let html = "", empty = "";
 
+  if (v === "settings") { openSettings(); return; }
   if (v === "enrolments") {
     empty = "No enrolments yet. New ones from the website appear here instantly.";
     html = enrols.filter(hit).map(e => {
@@ -508,6 +509,31 @@ function openReply(r) {
     const reply = $("#rpf").elements.reply.value.trim(); if (!reply) return mErr("Write a reply first.");
     try { await db.collection("reports").doc(r.id).update({ adminReply: reply, status: "resolved", repliedAt: firebase.firestore.FieldValue.serverTimestamp() }); closeModal(); toast("Reply saved"); }
     catch (e) { console.error(e); mErr("Could not save. Try again."); }
+  };
+}
+
+/* ---------- Step 8: Admin Settings + website maintenance mode (additive siteContent/settings; CLIENT-SIDE ONLY) ---------- */
+async function openSettings() {
+  const ref = db.collection("siteContent").doc("settings");
+  let cur = {}; try { const d = await ref.get(); cur = d.exists ? d.data() : {}; } catch {}
+  $("#list").innerHTML = `<li class="item"><div class="grow" style="width:100%">
+    <p class="sub">Website maintenance</p>
+    <form id="setForm" class="group form" novalidate>
+      <label class="chk top"><input type="checkbox" name="maintenance" ${cur.maintenance ? "checked" : ""}><span><b>Maintenance mode</b><small>Show maintenance page to visitors. Admin can still bypass. Client-side only; data still protected by firestore.rules; not a security boundary.</small></span></label>
+      <label><span>Message</span><input name="maintenanceMessage" maxlength="500" value="${esc(cur.maintenanceMessage || "")}" placeholder="We'll be back soon"></label>
+      <label><span>Expected back</span><input name="maintenanceUntil" maxlength="100" value="${esc(cur.maintenanceUntil || "")}" placeholder="e.g. 2026-12-01 09:00"></label>
+      <label><span>Scope</span><select name="maintenanceScope"><option value="public" ${cur.maintenanceScope !== "all" ? "selected" : ""}>Public site</option><option value="all" ${cur.maintenanceScope === "all" ? "selected" : ""}>Everything (public + portals)</option></select></label>
+      <label class="chk top"><input type="checkbox" name="allowAdminBypass" ${cur.allowAdminBypass !== false ? "checked" : ""}><span><b>Allow admin bypass</b><small>Admin can still access to turn it off.</small></span></label>
+    </form>
+    <button class="btn wide" id="setSave" style="margin-top:12px">Save settings</button>
+    <p class="note" id="setMsg" aria-live="polite" hidden></p>
+  </div></li>`;
+  $("#setSave").onclick = async () => {
+    const f = $("#setForm").elements, b = $("#setSave"); b.disabled = true;
+    const d = { maintenance: !!f.maintenance.checked, maintenanceMessage: f.maintenanceMessage.value.trim(), maintenanceUntil: f.maintenanceUntil.value.trim(), maintenanceScope: f.maintenanceScope.value, allowAdminBypass: !!f.allowAdminBypass.checked, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+    try { await ref.set(d, { merge: true }); const m = $("#setMsg"); m.textContent = "Saved"; m.hidden = false; }
+    catch (e) { console.error(e); const m = $("#setMsg"); m.textContent = "Could not save. Try again."; m.hidden = false; }
+    finally { b.disabled = false; }
   };
 }
 

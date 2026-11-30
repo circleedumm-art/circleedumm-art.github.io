@@ -245,11 +245,12 @@ if (live) { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db =
 async function loadContent() {
   if (!db) return;
   try {
-    const [pr, sc, gd, tm] = await Promise.all([db.collection("programs").orderBy("order").get(), db.collection("publicSchedule").get(),
-      db.collection("siteContent").doc("guides").get().catch(() => null), db.collection("testimonials").orderBy("createdAt", "desc").limit(12).get().catch(() => null)]);
+    const [pr, sc, gd, tm, settings] = await Promise.all([db.collection("programs").orderBy("order").get(), db.collection("publicSchedule").get(),
+      db.collection("siteContent").doc("guides").get().catch(() => null), db.collection("testimonials").orderBy("createdAt", "desc").limit(12).get().catch(() => null), db.collection("siteContent").doc("settings").get().catch(() => null)]);
     if (!pr.empty) DATA.programs = pr.docs.map(d => ({ id: d.id, ...d.data() }));
     DATA.schedule = sc.docs.map(d => d.data());
     DATA.guides = gd && gd.exists ? gd.data() : {}; DATA.quotes = tm ? tm.docs.map(d => d.data()) : [];
+    await applyMaintenance(settings && settings.exists ? settings.data() : {});
     renderLang();
   } catch (e) { console.warn("Could not load site content:", e); }
 }
@@ -296,6 +297,16 @@ $("#logoutLink").onclick = e => { e.preventDefault(); if (auth) auth.signOut(); 
 });
 $("#yr").textContent = new Date().getFullYear();
 renderLang();
+
+/* ---------- Step 8: website maintenance mode (additive siteContent/settings; CLIENT-SIDE ONLY, not a security boundary) ---------- */
+async function applyMaintenance(s) {
+  if (!s || !s.maintenance) return;
+  if (s.maintenanceScope && s.maintenanceScope !== "public" && s.maintenanceScope !== "all") return;
+  let admin = false; try { admin = !!(auth && auth.currentUser && auth.currentUser.email === ADMIN_EMAIL); } catch {}
+  if (admin && s.allowAdminBypass !== false) return;   // admin can still see + turn it off
+  try { sessionStorage.setItem("clc_maint_msg", s.maintenanceMessage || ""); sessionStorage.setItem("clc_maint_until", s.maintenanceUntil || ""); } catch {}
+  location.replace("maintenance.html");
+}
 
 /* ---------- Gentle reveal as sections scroll into view ---------- */
 (function () {

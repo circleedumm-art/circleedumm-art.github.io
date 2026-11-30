@@ -15,10 +15,14 @@ const levelText = (code, lang) => code && LEVEL_NAME[lang][code] ? `${code} · $
 const safeUrl = u => { u = String(u || "").trim(); return /^https:\/\/[^\s"'<>]{3,500}$/i.test(u) ? u : ""; };
 const linkBtn = (url, label, cls = "ghost") => { const u = safeUrl(url); return u ? `<a class="btn small ${cls}" href="${_esc(u)}" target="_blank" rel="noopener noreferrer">${_esc(label)}</a>` : ""; };
 const ytId = u => { const m = String(u).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/); return m ? m[1] : ""; };
-function videoBlock(url, label) {
+function videoBlock(url, label, opts = {}) {   // Phase 7d: restrained, captioned, privacy; safe https only; no Storage
   const u = safeUrl(url); if (!u) return "";
   const id = ytId(u);
-  return (id ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="video" loading="lazy" allowfullscreen></iframe></div>` : "") + linkBtn(u, label);
+  const title = _esc(opts.title || label || "video");
+  // YouTube no-cookie + ask player to show captions; no invented <track> file (captions from YouTube if present)
+  const params = "cc_load_policy=1&rel=0" + (opts.lang === "my" ? "&cc_lang_pref=my&hl=my" : opts.lang ? "&cc_lang_pref=" + encodeURIComponent(opts.lang) : "");
+  const vid = id ? `<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/${id}?${params}" title="${title}" loading="lazy" allowfullscreen allow="accelerometer; clipboard-write; encrypted-media; picture-in-picture"></iframe></div>` : "";
+  return vid + linkBtn(u, label);
 }
 
 /* ---------- Attendance maths and charts ---------- */
