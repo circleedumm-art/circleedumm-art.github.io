@@ -189,3 +189,14 @@ test("7b read receipts: participant may only set readAt; cannot change other fie
   await assertFails(as("stu1").collection("messages").doc("m1").update({ readAt: TS(), from: "student" }));
   await assertFails(as("stu2").collection("messages").doc("m1").update({ readAt: TS() }));
 });
+
+// Phase 7c: quizzes + attempts additive (no weakening)
+test("7c quizzes+attempts additive rules", async () => {
+  const quiz = { classId: "c1", teacherId: "tea1", title: "Quiz", instructions: "", dueDate: "2026-12-01", questions: [], createdAt: TS() };
+  await assertSucceeds(as("tea1").collection("quizzes").doc("q1").set(quiz));
+  await assertFails(as("stu1").collection("quizzes").doc("q2").set({ ...quiz, teacherId: "stu1", createdAt: TS() }));
+  await assertSucceeds(as("stu1").collection("quizzes").doc("q1").get());
+  await assertSucceeds(as("stu1").collection("attempts").doc("q1_stu1").set({ quizId: "q1", classId: "c1", studentId: "stu1", answers: [], score: 50, status: "submitted", submittedAt: TS() }));
+  await assertFails(as("stu1").collection("attempts").doc("q1_stu2").set({ quizId: "q1", classId: "c1", studentId: "stu2", answers: [], score: 50, status: "submitted", submittedAt: TS() }));
+  await assertFails(as("stu1").collection("attempts").doc("q1_stu1").update({ score: 100 }));   // student cannot grade self
+});
