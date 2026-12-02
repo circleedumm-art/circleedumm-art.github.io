@@ -263,22 +263,34 @@ const signatureBlock = lang => `<div class="sign"><img src="signature.png" alt="
 
 /* ---------- Strings used by more than one page ---------- */
 const COMMON_T = {
-  en: { noMsgs: "No messages yet.", typeMsg: "Write a message…", send: "Send", close: "Close", cancel: "Cancel", ok: "OK", confirm: "Confirm", fail: "Something went wrong. Try again.",
+  en: { noMsgs: "No messages yet.", typeMsg: "Write a message…", send: "Send", close: "Close", cancel: "Cancel", ok: "OK", confirm: "Confirm", fail: "Something went wrong. Try again.", refresh: "Refresh",
     reportTitle: "Report to admin", reportHelp: "Send a problem, suggestion or question to the CLC admin. This is not instant chat – the admin replies when available.",
     subject: "Subject", message: "Message", sendReport: "Send report", noReports: "No reports yet.", reportSent: "Report sent", adminReply: "Admin reply", resolved: "Resolved", open: "Open",
     session: "Session", optional: "optional", none: "— none —", needTimes: "Each session needs a day, a start time and an end time.", sameTime: "Start and end time cannot be the same.",
     help: "How to use this website", watch: "Watch video", duration: "Course length", tz: "Time zone", yourTime: "Your time", overall: "Overall", gradeLbl: "Grade", tg: "Telegram group", zoom: "Join Zoom", materials: "Class materials", level: "Level", present: "Present", late: "Late", absent: "Absent", excused: "Excused", attendance: "Attendance", teacher: "Teacher",
     announcements: "Announcements", annNone: "No announcements yet.", annNew: "New", annAdmin: "CLC Admin", annTeacher: "Teacher", annTitleLbl: "Title", annMsgLbl: "Message",
     annWrite: "Write an announcement", annHelp: "Every CLC student will see announcements you send here.", annSend: "Send to all students", annSent: "Announcement sent",
-    annMine: "Announcements I sent", annReceived: "From CLC", annDelete: "Delete", annConfirmDel: "Delete this announcement?", annNeed: "Please write a title and a message." },
-  my: { noMsgs: "မက်ဆေ့ချ် မရှိသေးပါ။", typeMsg: "မက်ဆေ့ချ် ရေးပါ…", send: "ပို့မည်", close: "ပိတ်မည်", cancel: "မလုပ်တော့ပါ", ok: "အိုကေ", confirm: "အတည်ပြုမည်", fail: "တစ်ခုခု မှားသွားပါသည်။ ပြန်ကြိုးစားပါ။",
+    annMine: "Announcements I sent", annReceived: "From CLC", annDelete: "Delete", annConfirmDel: "Delete this announcement?", annNeed: "Please write a title and a message.",
+    setupTitle: "Complete your profile", setupHelp: "Please fill in these details once. You can change them later in Settings.", setupNeed: "Please fill in the required details.", setupSave: "Save and continue", setupDone: "Profile saved.", requiredField: "Required",
+    history: "History", gradebook: "Gradebook", csvExport: "Download CSV", addGcal: "Add to Google Calendar", downloadIcs: "Download timetable (.ics)",
+    noComments: "No comments yet.", comment: "Comment", addComment: "Post comment", comments: "Comments", markDone: "Mark done", done: "Done", taskDone: "Marked as done.",
+    overview: "Overview", lessons: "Lessons", work: "Assignments", submitWork: "Your answer or notes", workLink: "Link to your work", submit: "Submit", resubmit: "Resubmit", submitted: "Submitted",
+    score: "Score", feedback: "Teacher feedback", dueDate: "Due", noWork: "No assignments yet.", noLessons: "No lesson files yet.", attendance: "Attendance", scores: "Scores",
+    classResources: "Class resources", sessionResources: "Lesson resources", thisWeek: "This week", today: "Today", allStudents: "All my students", chooseClass: "Choose a class", linksTitle: "Class links", place: "Place", months: "months", del: "Delete", confirmDel: "Delete this?", badUrl: "Links must start with https://", video: "Video", kind: "Type", paid: "Paid", edit: "Edit", instructions: "Instructions", schedTitle: "Class time changed", annAll: "All students", annClass: "One class", joinClass: "Join class", prevWeek: "Previous week", nextWeek: "Next week", reschedule: "Reschedule", meetingLink: "Class meeting link (Zoom or Google Meet)" },
+  my: { noMsgs: "မက်ဆေ့ချ် မရှိသေးပါ။", typeMsg: "မက်ဆေ့ချ် ရေးပါ…", send: "ပို့မည်", close: "ပိတ်မည်", cancel: "မလုပ်တော့ပါ", ok: "အိုကေ", confirm: "အတည်ပြုမည်", fail: "တစ်ခုခု မှားသွားပါသည်။ ပြန်ကြိုးစားပါ။", refresh: "ပြန်လည်ရယူရန်",
     reportTitle: "အက်ဒမင်သို့ အစီရင်ခံရန်", reportHelp: "ပြဿနာ၊ အကြံပြုချက် သို့မဟုတ် မေးခွန်းကို CLC အက်ဒမင်ထံ ပို့ပါ။ ချက်ချင်း စကားပြောခြင်း မဟုတ်ပါ၊ အက်ဒမင် အားလပ်သည့်အခါ ပြန်ကြားပါမည်။",
     subject: "ခေါင်းစဉ်", message: "စာသား", sendReport: "ပို့မည်", noReports: "ပို့ထားသော အစီရင်ခံစာ မရှိသေးပါ။", reportSent: "ပို့ပြီးပါပြီ", adminReply: "အက်ဒမင် အဖြေ", resolved: "ဖြေရှင်းပြီး", open: "စောင့်ဆိုင်းနေ",
     session: "အတန်းချိန်", optional: "ရွေးချယ်ခွင့်", none: "— မရှိ —", needTimes: "အတန်းချိန်တိုင်းတွင် နေ့၊ စတင်ချိန်နှင့် ပြီးဆုံးချိန် လိုအပ်ပါသည်။", sameTime: "စတင်ချိန်နှင့် ပြီးဆုံးချိန် မတူရပါ။",
     help: "ဝက်ဘ်ဆိုက် အသုံးပြုပုံ", watch: "ဗီဒီယို ကြည့်မည်", duration: "သင်တန်းကာလ", tz: "အချိန်ဇုန်", yourTime: "သင့်ဒေသအချိန်", overall: "စုစုပေါင်း", gradeLbl: "အမှတ်", tg: "Telegram အဖွဲ့", zoom: "Zoom ဝင်ရန်", materials: "သင်ခန်းစာ ဖိုင်များ", level: "အဆင့်", present: "တက်ရောက်", late: "နောက်ကျ", absent: "ပျက်ကွက်", excused: "ခွင့်ယူ", attendance: "တက်ရောက်မှု", teacher: "ဆရာ",
     announcements: "ကြေညာချက်များ", annNone: "ကြေညာချက် မရှိသေးပါ။", annNew: "အသစ်", annAdmin: "CLC အက်ဒမင်", annTeacher: "ဆရာ", annTitleLbl: "ခေါင်းစဉ်", annMsgLbl: "စာသား",
     annWrite: "ကြေညာချက် ရေးရန်", annHelp: "ဤနေရာမှ ပို့သော ကြေညာချက်ကို CLC ကျောင်းသားအားလုံး မြင်ရပါမည်။", annSend: "ကျောင်းသားအားလုံးသို့ ပို့မည်", annSent: "ပို့ပြီးပါပြီ",
-    annMine: "ကျွန်ုပ်ပို့ထားသော ကြေညာချက်များ", annReceived: "CLC မှ", annDelete: "ဖျက်မည်", annConfirmDel: "ဤကြေညာချက်ကို ဖျက်မလား။", annNeed: "ခေါင်းစဉ်နှင့် စာသား ရေးပါ။" }
+    annMine: "ကျွန်ုပ်ပို့ထားသော ကြေညာချက်များ", annReceived: "CLC မှ", annDelete: "ဖျက်မည်", annConfirmDel: "ဤကြေညာချက်ကို ဖျက်မလား။", annNeed: "ခေါင်းစဉ်နှင့် စာသား ရေးပါ။",
+    setupTitle: "သင့်ကိုယ်ရေးအချက်အလက် ဖြည့်ပါ", setupHelp: "ဤအချက်အလက်များကို တစ်ကြိမ် ဖြည့်ပေးပါ။ နောက်ပိုင်း ဆက်တင်တွင် ပြင်နိုင်ပါသည်။", setupNeed: "လိုအပ်သော အချက်အလက်များကို ဖြည့်ပါ။", setupSave: "သိမ်းပြီး ဆက်လုပ်မည်", setupDone: "ကိုယ်ရေးအချက်အလက် သိမ်းပြီးပါပြီ။", requiredField: "လိုအပ်သည်",
+    history: "မှတ်တမ်း", gradebook: "အမှတ်စာအုပ်", csvExport: "CSV ရယူရန်", addGcal: "Google Calendar သို့ ထည့်ရန်", downloadIcs: "အချိန်ဇယား (.ics) ရယူရန်",
+    noComments: "မှတ်ချက် မရှိသေးပါ။", comment: "မှတ်ချက်", addComment: "မှတ်ချက် ရေးမည်", comments: "မှတ်ချက်များ", markDone: "ပြီးစီးကြောင်း မှတ်မည်", done: "ပြီးစီး", taskDone: "ပြီးစီးကြောင်း မှတ်ပြီးပါပြီ။",
+    overview: "ခြုံငုံ", lessons: "သင်ခန်းစာများ", work: "အလုပ်များ", submitWork: "သင့်အဖြေ သို့မဟုတ် မှတ်ချက်", workLink: "သင့်အလုပ် လင့်ခ်", submit: "ပို့မည်", resubmit: "ပြန်ပို့မည်", submitted: "ပို့ပြီး",
+    score: "ရမှတ်", feedback: "ဆရာ၏ အကြံပြုချက်", dueDate: "နောက်ဆုံးရက်", noWork: "အလုပ် မရှိသေးပါ။", noLessons: "သင်ခန်းစာ ဖိုင် မရှိသေးပါ။", attendance: "တက်ရောက်မှု", scores: "ရမှတ်များ",
+    classResources: "အတန်း ဖိုင်များ", sessionResources: "သင်ခန်းစာ ဖိုင်များ", thisWeek: "ဤအပတ်", today: "ယနေ့", allStudents: "ကျောင်းသားအားလုံး", chooseClass: "အတန်း ရွေးပါ", linksTitle: "အတန်း လင့်ခ်များ", place: "နေရာ", months: "လ", del: "ဖျက်မည်", confirmDel: "ဖျက်မလား။", badUrl: "လင့်ခ်သည် https:// ဖြင့် စရပါမည်။", video: "ဗီဒီယို", kind: "အမျိုးအစား", paid: "ပေးချေပြီး", edit: "ပြင်မည်", instructions: "ညွှန်ကြားချက်များ", schedTitle: "အတန်းချိန် ပြောင်းလဲခြင်း", annAll: "ကျောင်းသားအားလုံး", annClass: "အတန်းတစ်ခု", joinClass: "အတန်း ဝင်ရန်", prevWeek: "ပြီးခဲ့သည့် အပတ်", nextWeek: "လာမည့် အပတ်", reschedule: "အချိန် ပြန်ပြင်", meetingLink: "အတန်း အစည်းအဝေး လင့်ခ် (Zoom သို့မဟုတ် Google Meet)" }
 };
 
 /* ---------- Accessible, non-blocking confirmation / prompt sheets (replace native confirm()/prompt()) ---------- */
@@ -328,3 +340,75 @@ function _clcSheetDialog(inner, opts, resolve, kind) {
 }
 function confirmSheet(message, opts = {}) { return new Promise(resolve => _clcSheetDialog(String(message ?? ""), { danger: opts.danger !== false, ...opts }, resolve, "confirm")); }
 function promptSheet(message, value = "", opts = {}) { return new Promise(resolve => _clcSheetDialog(String(message ?? ""), { value, ok: opts.ok, title: opts.title }, resolve, "prompt")); }
+
+/* ---------- Weekly calendar, Google Calendar and .ics export (one-way, no OAuth) ---------- */
+function weekStart(d = new Date()) {
+  const x = new Date(d); x.setHours(0, 0, 0, 0);
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));   // Monday
+  return x;
+}
+function weekDates(d = new Date()) {
+  const s = weekStart(d);
+  return [0, 1, 2, 3, 4, 5, 6].map(i => new Date(s.getTime() + i * 864e5));
+}
+const isoDay = d => d.toLocaleDateString("en-CA");
+const sameDay = (a, b) => isoDay(a) === isoDay(b);
+const icsDate = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const icsEsc = s => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;");
+function icsEvent({ uid, title, description, location, start, end }) {
+  return ["BEGIN:VEVENT", `UID:${icsEsc(uid)}`, `DTSTAMP:${icsDate(new Date())}`, `DTSTART:${icsDate(start)}`, `DTEND:${icsDate(end)}`,
+    `SUMMARY:${icsEsc(title)}`, description ? `DESCRIPTION:${icsEsc(description)}` : "", location ? `LOCATION:${icsEsc(location)}` : "", "END:VEVENT"].filter(Boolean).join("\r\n");
+}
+function icsCalendar(events, name = "CLC timetable") { return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CLC//Timetable//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${icsEsc(name)}`, ...events, "END:VCALENDAR"].join("\r\n"); }
+function downloadText(filename, text, type = "text/calendar;charset=utf-8") { const blob = new Blob([text], { type }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url); }
+// One "Add to Google Calendar" link for the next occurrence of a weekly session.
+function gcalSessionUrl(c, s, lang) {
+  const start = instantFor(c.tz || DEFAULT_TZ, s.day, s.start || "00:00");
+  if (!start) return "";
+  const [h1, m1] = String(s.start || "0:0").split(":").map(Number), [h2, m2] = String(s.end || s.start || "0:0").split(":").map(Number);
+  let dur = (h2 * 60 + m2) - (h1 * 60 + m1); if (!(dur > 0)) dur = 60;
+  const end = new Date(start.getTime() + dur * 60000);
+  const title = `${cTitleSafe(c, lang)} · CLC`;
+  const p = new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${icsDate(start)}/${icsDate(end)}`, details: "Circle Learning Centre", recur: "RRULE:FREQ=WEEKLY" });
+  if (c["venue_" + lang]) p.set("location", c["venue_" + lang]);
+  return "https://calendar.google.com/calendar/render?" + p.toString();
+}
+const cTitleSafe = (c, lang) => (c.programName || c.label || c.title || "CLC class");
+
+/* Google-Calendar-style weekly grid. Weekly classes repeat; exams land on their real date.
+   Reuses sessionsOf/instantFor/localSession. `classes` are class docs; `exams` have {date,time,title,link,venue}. */
+function weekCalendar(classes, exams, opts = {}) {
+  const lang = opts.lang || "en", days = opts.days || WD;
+  const titleFn = opts.title || (c => cTitleSafe(c, lang));
+  const joinLabel = opts.joinLabel || "Join class", gcalLabel = opts.gcalLabel || "Add to Google Calendar";
+  const examLinkLabel = opts.examLinkLabel || "Exam link", noEvents = opts.noEvents || "No classes this week.";
+  const prevLabel = opts.prevLabel || "Previous week", nextLabel = opts.nextLabel || "Next week", todayLabel = opts.todayLabel || "Today";
+  const rescheduleLabel = opts.rescheduleLabel || "", canReschedule = !!opts.canReschedule;
+  const weekOffset = opts.weekOffset || 0, base = new Date(); base.setDate(base.getDate() + weekOffset * 7);
+  const wk = weekDates(base), todayISO = isoDay(new Date()), firstISO = isoDay(wk[0]), lastISO = isoDay(wk[6]);
+  const cells = wk.map(() => []);
+  (classes || []).forEach(c => {
+    const tz = c.tz || DEFAULT_TZ, title = titleFn(c);
+    sessionsOf(c).forEach(s => {
+      if (s.day == null) return;
+      const tm = sessionTime(s, lang), loc = s.start ? localSession(s, tz) : null, venue = c["venue_" + lang] || "";
+      const gcal = s.start ? gcalSessionUrl({ ...c, programName: title }, s, lang) : "";
+      cells[s.day].push(`<div class="cal-ev"><b>${_esc(title)}</b>${tm ? `<span class="cal-time">${_esc(tm)}</span>` : ""}${venue ? `<small>${_esc(venue)}</small>` : ""}<small>${_esc(tzLabel(tz))}</small>
+        ${loc ? `<small>${_esc(COMMON_T[lang === "my" ? "my" : "en"].yourTime)}: ${_esc(days[loc.day] || "")} ${_esc(fmt12(loc.start))} – ${_esc(fmt12(loc.end))}</small>` : ""}
+        <div class="cal-acts">${safeUrl(c.zoomUrl) ? linkBtn(c.zoomUrl, "🎥 " + joinLabel, "") : ""}${gcal ? `<a class="btn small ghost" href="${_esc(gcal)}" target="_blank" rel="noopener">${_esc(gcalLabel)}</a>` : ""}${canReschedule && c.id ? `<a class="btn small ghost" href="#classes/${_esc(c.id)}/info">${_esc(rescheduleLabel)}</a>` : ""}</div></div>`);
+    });
+  });
+  (exams || []).forEach(e => {
+    const iso = String(e.date || "").slice(0, 10); if (!iso || iso < firstISO || iso > lastISO) return;
+    const idx = wk.findIndex(d => isoDay(d) === iso); if (idx < 0) return;
+    cells[idx].push(`<div class="cal-ev cal-exam"><b>📝 ${_esc(e.title || "")}</b>${e.time ? `<span class="cal-time">${_esc(e.time)}</span>` : ""}${e.venue ? `<small>${_esc(e.venue)}</small>` : ""}
+      <div class="cal-acts">${safeUrl(e.link) ? linkBtn(e.link, "🔗 " + examLinkLabel, "") : ""}</div></div>`);
+  });
+  const head = wk.map((d, i) => `<div class="cal-day${isoDay(d) === todayISO ? " today" : ""}"><div class="cal-dh"><b>${_esc(days[i])}</b><small>${_esc(d.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short" }))}</small></div>
+    <div class="cal-cell">${cells[i].join("") || `<span class="cal-empty">·</span>`}</div></div>`).join("");
+  return `<div class="cal"><div class="cal-nav"><button type="button" class="btn small ghost" data-week="-1" aria-label="${_esc(prevLabel)}">‹</button>
+      <button type="button" class="btn small ghost" data-week="0">${_esc(todayLabel)}</button><span class="cal-range">${_esc(wk[0].toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short" }))} – ${_esc(wk[6].toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short", year: "numeric" }))}</span>
+      <button type="button" class="btn small ghost" data-week="1" aria-label="${_esc(nextLabel)}">›</button></div>
+    <div class="cal-grid" data-empty="${_esc(noEvents)}">${head}</div></div>`;
+}
+
