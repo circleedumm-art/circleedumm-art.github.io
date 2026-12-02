@@ -7,8 +7,8 @@ English and life-skills learning for youths in Myanmar. This repository contains
 ## Features
 
 - **Public site:** programs, class schedule, enrolment form (with optional scholarship essay), student reviews, how-to videos.
-- **Student portal** (`student.html`): classes, weekly timetable, homework assignments and submissions, attendance, grades, exams, certificates, announcements, messages to the teacher, profile.
-- **Teacher portal** (`teacher.html`): homework assignment, editing, progress tracking, in-person completion records and feedback, attendance, grades, exams, class materials, class time and links, announcements, messages, profile.
+- **Student portal** (`student.html`, 5 tabs: Dashboard / Schedule / Classes / Progress / Settings): iOS-style dashboard (profile, enrolled + completed classes with progress, payment, exam/homework notifications, announcements), Google-Calendar-style weekly schedule with join-meeting (Zoom/Google Meet) + add-to-Google-Calendar/.ics, choose-a-class detail (resources per class + per session, teacher profile, assignments + homework + exams to submit, score/feedback, message teacher, comments on lesson files, video links), progress per class (attendance, scores, certificate after review), settings (mandatory profile first login, edit info, password, payment read-only, report to admin). Homework lives inside Classes.
+- **Teacher portal** (`teacher.html`, 6 tabs: Dashboard / Schedule / Classes / Messages / Progress / Settings): iOS-style dashboard, weekly calendar + reschedule (notifies students) + Google Calendar, choose-a-class edit (schedule, meeting link, class + per-session resources as https buttons, enrolled student profiles, assignments + homework + exams add/edit), messages + per-student threads + announcements to classes, progress per class (attendance, grades + homework feedback, CSV gradebook), settings (mandatory profile first login, edit info + teaching profile, password, report to admin; payment read-only, recorded by admin).
 - **Admin dashboard** (`admin.html`): enrolments, accounts, classes, announcements, site content, reviews, reports.
 - **Bilingual:** English and Burmese (EN / မြန်မာ), light and dark themes.
 - **Installable PWA:** service worker, offline page, "Add to Home Screen".
@@ -57,8 +57,8 @@ Plain HTML, CSS and JavaScript (no build step), Firebase Authentication and Clou
 | File | Purpose |
 |---|---|
 | `index.html`, `app.js` | Public website |
-| `student.html`, `student.js`, `student-homework.js` | Student portal |
-| `teacher.html`, `teacher.js`, `teacher-homework.js` | Teacher portal |
+| `student.html`, `student.js` | Student portal (5 tabs) |
+| `teacher.html`, `teacher.js`, `teacher-homework.js` | Teacher portal (6 tabs) |
 | `admin.html`, `admin.js` | Admin dashboard |
 | `common.js` | Shared helpers (schedule, attendance, messages, announcements) |
 | `defaults.js` | Starter programs |

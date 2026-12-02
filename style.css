@@ -51,6 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .seg button{border:0;background:none;padding:5px 11px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;color:var(--sub)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(15,35,70,.16)}
 .seg.full{display:flex;margin:14px 0}.seg.full button{flex:1;padding:8px}
+@media(max-width:720px){.seg.full{flex-wrap:wrap}.seg.full button{flex:1 1 auto;min-width:56px;padding:8px 4px;font-size:13px}}
 .icon-btn{width:34px;height:34px;border:0;border-radius:50%;background:var(--fill);cursor:pointer;font-size:16px}
 .icon-btn::before{content:"☾"}:root[data-theme=dark] .icon-btn::before{content:"☀"}
 
@@ -339,7 +340,7 @@ h3{font-size:20px;text-align:center}
 @media(max-width:720px){.tabs.eight a{font-size:11px;padding:8px 0}}
 .tabs.nine a{white-space:nowrap}
 @media(max-width:720px){.tabs.nine a{font-size:11px;padding:8px 0}}
-@media(min-width:901px){.tabs.nine{overflow-x:auto;scrollbar-width:none}.tabs.nine::-webkit-scrollbar{display:none}.tabs.nine a{padding-inline:10px;font-size:14px}}
+@media(min-width:901px){.tabs.nine{overflow-x:auto;scrollbar-width:none;gap:2px}.tabs.nine::-webkit-scrollbar{display:none}.tabs.nine a{padding-inline:9px;font-size:14px}}
 
 /* ---------- Unified section & card alignment ---------- */
 .wrap,
@@ -488,32 +489,21 @@ body.install-open{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .hw-st-reviewed{background:rgba(47,143,107,.16);color:var(--ok-text)}
 .hw-late{background:rgba(181,71,63,.13);color:var(--bad-text)}
 
-/* ---------- Quizzes ---------- */
-.qz-card{margin-top:14px;background:var(--card);border:.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
-.qz-card>summary,.qz-stu>summary{list-style:none;cursor:pointer}
-.qz-card>summary::-webkit-details-marker,.qz-stu>summary::-webkit-details-marker{display:none}
-.qz-card>summary{display:grid;gap:4px;padding:13px 16px}
-.qz-card>summary:hover{background:var(--fill)}
-.qz-title{font-weight:600;overflow-wrap:anywhere}
-.qz-meta{font-size:13px;color:var(--sub)}
-.qz-body{padding:2px 16px 16px}
-.qz-copy{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--sub);font-size:14px;margin:6px 0}
-.qz-q,.qz-answers{margin:8px 0;padding-left:1.4em}
-.qz-q li{margin:4px 0}
-.qz-answers li{margin:6px 0;font-size:14px}
-.qz-answers small{display:block;color:var(--sub);font-size:13px}
-.qz-answers span{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
-.qz-attempt{margin-top:8px}
-.qz-attempt>summary{min-height:44px;display:flex;align-items:center;color:var(--link);font-size:14px;font-weight:600;cursor:pointer}
-.qz-students{margin-top:8px;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
-.qz-stu+.qz-stu{border-top:.5px solid var(--line)}
-.qz-stu>summary{display:flex;align-items:center;gap:8px;padding:10px 12px}
-.qz-stu>summary b{flex:1;min-width:0;overflow-wrap:anywhere}
-.qz-score{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
-.qz-stu-body{padding:0 12px 14px}
-.qz-take{flex:1 1 100%;margin-top:8px}
-.qz-take .note{margin:8px 0 0 2px}
-.qz-stu-body .group{margin-bottom:8px}
+/* ---------- Profile setup + iOS dashboard ---------- */
+.setup-card{max-width:560px;margin:8px auto;background:var(--card);border:.5px solid var(--line);border-radius:24px;box-shadow:inset 0 1px 0 var(--card-edge),var(--shadow-2);padding:24px}
+.setup-kicker{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--sub);text-transform:uppercase;margin-bottom:6px}
+.setup-card h2{font-size:30px;letter-spacing:-.03em;line-height:1.15;margin-bottom:8px}
+.setup-card .note{max-width:46ch}
+.setup-card .form{margin-top:16px}
+.req{color:var(--bad-text);font-weight:700}
+.ios-hero{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-t);border-radius:24px;padding:20px;box-shadow:var(--shadow-2);margin-bottom:6px;position:relative;overflow:hidden}
+.ios-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.ios-hero .note{color:rgba(255,255,255,.84);margin-bottom:12px}
+.ios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ios-metric{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px 14px}
+.ios-metric b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.ios-metric small{display:block;font-size:12px;color:rgba(255,255,255,.82)}
+:root[lang=my] .setup-card h2{line-height:1.4}
 
 /* ---------- Attendance chart ---------- */
 .att-s-present{background:var(--ok)}.att-s-late{background:var(--warn)}.att-s-absent{background:var(--bad)}.att-s-excused{background:var(--sub)}
@@ -750,3 +740,32 @@ main[tabindex="-1"]:focus{outline:none}
 
 /* notifications bell count (Step 7a) */
 .bell-count{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;border-radius:999px;background:var(--bad-text);color:#fff;font-size:11px;font-weight:700;line-height:1}
+
+/* ---------- Weekly calendar (Google-Calendar-style) ---------- */
+.cal{background:var(--card);border:.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-top:8px}
+.cal-nav{display:flex;align-items:center;gap:8px;justify-content:center;padding:10px;border-bottom:.5px solid var(--line);flex-wrap:wrap}
+.cal-range{font-size:13px;color:var(--sub);font-weight:600;min-width:120px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-day{border-right:.5px solid var(--line);min-width:0}
+.cal-day:last-child{border-right:none}
+.cal-dh{padding:8px 6px;text-align:center;border-bottom:.5px solid var(--line);background:var(--fill)}
+.cal-dh b{display:block;font-size:12px;letter-spacing:.02em}
+.cal-dh small{color:var(--sub);font-size:11px}
+.cal-day.today .cal-dh{background:var(--accent);color:var(--accent-t)}
+.cal-day.today .cal-dh small{color:var(--accent-t);opacity:.85}
+.cal-cell{padding:6px;min-height:84px;display:flex;flex-direction:column;gap:6px}
+.cal-ev{background:var(--fill);border:.5px solid var(--line);border-radius:10px;padding:7px 8px;font-size:12px;overflow-wrap:anywhere}
+.cal-ev b{display:block;font-size:12px;line-height:1.25}
+.cal-ev small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+.cal-time{display:block;color:var(--link);font-size:11px;font-weight:600;margin-top:2px}
+.cal-exam{background:rgba(255,149,0,.12);border-color:rgba(255,149,0,.3)}
+.cal-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.cal-acts .btn{font-size:10px!important;padding:4px 8px!important;min-height:0!important}
+.cal-empty{color:var(--sub);opacity:.5;text-align:center;margin:auto}
+@media(max-width:720px){
+  .cal-grid{grid-template-columns:1fr}
+  .cal-day{border-right:none;border-bottom:.5px solid var(--line)}
+  .cal-day:last-child{border-bottom:none}
+  .cal-dh{display:flex;justify-content:space-between;text-align:left;padding:8px 12px}
+  .cal-cell{min-height:0;padding:8px 10px}
+}

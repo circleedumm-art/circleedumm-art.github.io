@@ -10,15 +10,16 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-let lang = store.get("clc_lang") || "en", me = null, ready = false;
+let lang = store.get("clc_lang") || "en", me = null, ready = false, weekOff = 0;
 let ann = [], annSeenAt = 0, programs = [], rows = [], exams = [], grades = [], entries = [], materials = [], tprof = {}, msgs = [], reports = [], reviews = [], guides = {};
+let hw = [], hwSubs = [], tasks = [], clsComments = {};
 
 const DAYS = {
   en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
   my: ["တနင်္လာ", "အင်္ဂါ", "ဗုဒ္ဓဟူး", "ကြာသပတေး", "သောကြာ", "စနေ", "တနင်္ဂနွေ"]
 };
 const T = {
-  en: { skip: "Skip to main content", classes: "Classes", schedule: "Schedule", progress: "Progress", messages: "Messages", profile: "Profile", quizzes: "Quizzes", site: "Site", logout: "Log out",
+  en: { skip: "Skip to main content", dashboard: "Dashboard", classes: "Classes", schedule: "Schedule", progress: "Progress", messages: "Messages", settings: "Settings", profile: "Profile", site: "Site", logout: "Log out",
     hi: "Hello", enrolled: "Enrolled", completed: "Completed", noClass: "No classes yet. The admin will add you to a class.",
     week: "Weekly timetable", exams: "Exams", noExam: "No exams scheduled.", grades: "Grades", certs: "Certificates", noGrade: "No grades yet.",
     noCert: "No certificates yet. They appear here when you complete a class.", view: "View certificate", print: "Download / Print as PDF",
@@ -34,8 +35,9 @@ const T = {
     sa_sent: "Application sent to CLC for review.", sa_loadFail: "Could not load classes. Please try again.", sa_subFail: "Could not submit application. Please try again.",
     sa_sched: "Schedule to be confirmed", sa_free: "Free", sa_mmk: "MMK",
     classFee: "Class fee", paid: "Paid", balance: "Balance", free: "Free", mmk: "MMK",
-    today: "Today / Next", next: "Next", deadlines: "Deadlines", streak: "Attendance", noDeadlines: "No upcoming exams or deadlines." },
-  my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", profile: "ကိုယ်ရေး", quizzes: "ဉာဏ်စမ်းများ", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
+    today: "Today / Next", next: "Next", deadlines: "Deadlines", streak: "Attendance", noDeadlines: "No upcoming exams or deadlines.",
+    notSubmitted: "Not submitted", reviewed: "Reviewed", needs_revision: "Needs revision", completed_in_person: "Completed in person", homework: "Homework", payAdmin: "Payments are recorded by the CLC admin." },
+  my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", dashboard: "ဒက်ရှ်ဘုတ်", classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", settings: "ဆက်တင်", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
     hi: "မင်္ဂလာပါ", enrolled: "တက်ရောက်နေသော", completed: "ပြီးဆုံးသော", noClass: "အတန်း မရှိသေးပါ။ အက်ဒမင်က အတန်းထဲ ထည့်ပေးပါမည်။",
     week: "အပတ်စဉ် အချိန်ဇယား", exams: "စာမေးပွဲများ", noExam: "စာမေးပွဲ မရှိသေးပါ။", grades: "အမှတ်များ", certs: "လက်မှတ်များ", noGrade: "အမှတ် မရှိသေးပါ။",
     noCert: "လက်မှတ် မရှိသေးပါ။ အတန်းပြီးဆုံးသောအခါ ဤနေရာတွင် ပေါ်ပါမည်။", view: "လက်မှတ်ကြည့်မည်", print: "PDF သိမ်းရန် / ပရင့်ထုတ်ရန်",
@@ -51,7 +53,8 @@ const T = {
     sa_sent: "လျှောက်လွှာ CLC သို့ ပို့ပြီးပါပြီ၊ စစ်ဆေးနေပါသည်။", sa_loadFail: "အတန်းများ ဖွင့်မရပါ။ ပြန်ကြိုးစားပါ။", sa_subFail: "လျှောက်ထားမရပါ။ ပြန်ကြိုးစားပါ။",
     sa_sched: "အချိန်ဇယား မသတ်မှတ်ရသေးပါ", sa_free: "အခမဲ့", sa_mmk: "ကျပ်",
     classFee: "အတန်းကြေး", paid: "ပေးချေပြီး", balance: "ကျန်ရှိ", free: "အခမဲ့", mmk: "ကျပ်",
-    today: "ယနေ့ / နောက်တစ်ခု", next: "နောက်", deadlines: "သတ်မှတ်ရက်များ", streak: "တက်ရောက်မှု", noDeadlines: "လာမည့် စာမေးပွဲ/သတ်မှတ်ရက် မရှိပါ။" }
+    today: "ယနေ့ / နောက်တစ်ခု", next: "နောက်", deadlines: "သတ်မှတ်ရက်များ", streak: "တက်ရောက်မှု", noDeadlines: "လာမည့် စာမေးပွဲ/သတ်မှတ်ရက် မရှိပါ။",
+    notSubmitted: "မပို့ရသေး", reviewed: "စစ်ဆေးပြီး", needs_revision: "ပြင်ဆင်ရန် လိုအပ်", completed_in_person: "လူကိုယ်တိုင် ပြီးစီး", homework: "အိမ်စာ", payAdmin: "ငွေပေးချေမှုများကို CLC အက်ဒမင်က မှတ်တမ်းတင်ပါသည်။" }
 };
 Object.assign(T.en, COMMON_T.en, {
   reviewNeed: "Write a short review of this class to unlock your certificate.", reviewBtn: "Write review", reviewTitle: "Review this class", reviewText: "Your review",
@@ -78,8 +81,43 @@ auth.onAuthStateChanged(async u => {
   if (!me || me.role !== "student") { location.replace(u.email === ADMIN_EMAIL ? "admin.html" : me && me.role === "teacher" ? "teacher.html" : "index.html"); return; }
   document.body.hidden = false; render();
   if (me.status === "inactive") { $("#view").innerHTML = `<ul class="group"><li class="empty"><div>${t("inactive")}</div></li></ul>`; return; }
+  if (missingProfile().length) return;   // profile setup is showing
   await load(); ready = true; render();
 });
+
+const REQUIRED_FIELDS = ["phone", "location"];
+function missingProfile() { return REQUIRED_FIELDS.filter(k => !String(me[k] || "").trim()); }
+
+function setupHtml() {
+  const f = (n, tag = "input", ac = "") => {
+    const need = REQUIRED_FIELDS.includes(n);
+    return `<label><span>${t(n)}${need ? ` <b class="req" aria-hidden="true">*</b>` : ""}</span>${tag === "input"
+      ? `<input name="${n}" value="${esc(me[n])}" ${need ? 'required aria-required="true"' : ""} autocomplete="${ac}">`
+      : `<textarea name="${n}" rows="3">${esc(me[n])}</textarea>`}</label>`;
+  };
+  return `<section class="setup-card"><p class="setup-kicker">CLC</p><h2>${t("setupTitle")}</h2><p class="note">${t("setupHelp")}</p>
+    <form id="setupForm" class="group form" novalidate>${f("phone", "input", "tel")}${f("location", "input", "address-level2")}${f("about", "area")}</form>
+    <p class="note err" id="setupErr" hidden role="alert"></p>
+    <button class="btn wide" id="setupSave">${t("setupSave")}</button></section>`;
+}
+function renderSetup() {
+  const tabs = $(".tabs"); if (tabs) tabs.hidden = true;
+  $("#title").textContent = t("setupTitle");
+  $("#view").innerHTML = setupHtml();
+  $("#setupSave").onclick = async () => {
+    const f = $("#setupForm").elements, d = { phone: f.phone.value.trim(), location: f.location.value.trim(), about: f.about.value.trim() };
+    const err = $("#setupErr");
+    if (!d.phone || !d.location) { err.textContent = t("setupNeed"); err.hidden = false; (d.phone ? f.location : f.phone).focus(); return; }
+    err.hidden = true;
+    const b = $("#setupSave"); b.disabled = true;
+    try {
+      await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() });
+      await db.collection("studentProfiles").doc(me.id).set({ name: me.name, ...d, updatedAt: FV.serverTimestamp() });
+      Object.assign(me, d); toast(t("setupDone")); ready = false;
+      await load(); ready = true; render();
+    } catch (e) { console.error(e); err.textContent = t("fail"); err.hidden = false; b.disabled = false; }
+  };
+}
 
 const docs = s => s ? s.docs.map(d => ({ id: d.id, ...d.data() })) : [];
 const safe = p => p.catch(e => { console.error(e); return null; });
@@ -89,8 +127,9 @@ async function load() {
     safe(db.collection("attendanceEntries").where("studentId", "==", me.id).get()), Promise.resolve(null),
     safe(db.collection("reports").where("fromUid", "==", me.id).get())
   ]);
-  programs = docs(pr); entries = docs(en); msgs = []; reports = docs(rp);
-  subscribeMessages();
+  programs = docs(pr); entries = docs(en); reports = docs(rp);
+  const mq = await safe(db.collection("messages").where("studentId", "==", me.id).get());
+  msgs = docs(mq);
   const [rv, gd] = await Promise.all([safe(db.collection("reviews").where("studentId", "==", me.id).get()), safe(db.collection("siteContent").doc("guides").get())]);
   reviews = docs(rv); guides = gd && gd.exists ? gd.data() : {};
   const mem = docs(mm);
@@ -102,20 +141,24 @@ async function load() {
     safe(db.collection("grades").where("studentId", "==", me.id).get())
   ]);
   exams = ex.flatMap(docs); materials = mt.flatMap(docs); grades = docs(gr);
+  const [hwq, subq, tq] = await Promise.all([
+    Promise.all(rows.map(r => safe(db.collection("homework").where("classId", "==", r.c.id).get()))),
+    safe(db.collection("homeworkSubmissions").where("studentId", "==", me.id).get()),
+    safe(db.collection("taskCompletions").where("studentId", "==", me.id).get())
+  ]);
+  hw = hwq.flatMap(docs); hwSubs = docs(subq); tasks = docs(tq);
   ann = await loadAnnouncements(db, me, rows.map(r => r.c.id)); annSeenAt = annLast(me.id);
   const tids = [...new Set(rows.map(r => r.c.teacherId).filter(Boolean))];
   await Promise.all(tids.map(async id => { const d = await safe(db.collection("teacherProfiles").doc(id).get()); if (d && d.exists) tprof[id] = d.data(); }));
+  // Backfill the teacher-visible contact profile for students who joined before it existed.
+  const sp = await safe(db.collection("studentProfiles").doc(me.id).get());
+  if (sp && !sp.exists) await safe(db.collection("studentProfiles").doc(me.id).set({ name: me.name, phone: me.phone || "", location: me.location || "", about: me.about || "", updatedAt: FV.serverTimestamp() }));
 }
 
-let _unsubMsgs = null;
-function subscribeMessages() {   // Phase 7b: real-time messages via onSnapshot
-  if (_unsubMsgs) _unsubMsgs();
-  _unsubMsgs = db.collection("messages").where("studentId", "==", me.id).onSnapshot(s => { msgs = docs(s); if (ready) render(); }, e => console.error(e));
-  // read receipts: mark messages from teacher as read (additive readAt)
-  _unsubMsgsRead = db.collection("messages").where("studentId", "==", me.id).where("from", "==", "teacher").onSnapshot(s => {
-    s.docs.forEach(d => { const m = d.data(); if (!m.readAt) d.ref.update({ readAt: FV.serverTimestamp() }).catch(() => {}); }); }, e => console.error(e));
+async function refreshMessages() {   // load once; new replies appear with Refresh or when the tab reopens
+  const s = await safe(db.collection("messages").where("studentId", "==", me.id).get());
+  if (s) msgs = docs(s);
 }
-let _unsubMsgsRead = null;
 
 /* ---------- Helpers ---------- */
 const cTitle = c => { const p = programs.find(x => x.id === c.programId); return (p ? p[lang] : "") + (c.label ? " - " + c.label : ""); };
@@ -141,66 +184,54 @@ function nextSession(list) {   // soonest upcoming session across active classes
   return best;
 }
 /* ---------- Views ---------- */
+function notifications(todayStr) {   // upcoming exams + homework due + (announcements are separate); reuse existing data
+  const out = [];
+  exams.filter(e => String(e.date) >= todayStr).forEach(e => {
+    const r = rows.find(x => x.c.id === e.classId), kind = e.kind === "assignment" ? t("work") : t("exams");
+    out.push({ when: String(e.date), html: li(`<div class="grow"><b>${esc(e.title)}</b><small>${esc(kind)} · ${esc(r ? cTitle(r.c) : "")} · ${fmt(e.date)} ${esc(e.time || "")}</small></div>${safeUrl(e.link) ? `<a class="btn small ghost" href="${esc(e.link)}" target="_blank" rel="noopener">🔗</a>` : ""}`) });
+  });
+  hw.filter(h => String(h.dueDate) >= todayStr).forEach(h => {
+    const r = rows.find(x => x.c.id === h.classId), sub = hwSubs.find(s => s.homeworkId === h.id), done = !!sub;
+    out.push({ when: String(h.dueDate), html: li(`<div class="grow"><b>${esc(h.title)}</b><small>${t("homework")} · ${esc(r ? cTitle(r.c) : "")} · ${t("dueDate")} ${fmt(h.dueDate)}</small></div><span class="pill s-${done ? "active" : "pending"}">${done ? t("submitted") : t("notSubmitted")}</span>`) });
+  });
+  return out.sort((a, b) => a.when.localeCompare(b.when)).slice(0, 8).map(x => x.html);
+}
 const VIEW = {
-  today() {   // "Today / Next" home
+  dashboard() {
     const active = rows.filter(r => r.m.status !== "completed" && r.c.status !== "completed");
-    const next = nextSession(active), todayStr = new Date().toLocaleDateString("en-CA");
-    const nextRow = next ? [li(`<div class="grow"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>`)] : [];
-    const due = exams.slice().filter(e => String(e.date) >= todayStr).sort((a, b) => String(a.date).localeCompare(String(b.date))).map(e =>
-      li(`<div class="grow"><b>${esc(e.title)}</b><small>${fmt(e.date)} ${esc(e.time || "")}</small></div>`));
-    return `<h3 class="sec">${t("next")}</h3>` + group("", nextRow, t("noClass")) +
-      `<h3 class="sec">${t("deadlines")}</h3>` + group("", due, t("noDeadlines")) +
-      `<h3 class="sec">${t("streak")}</h3><ul class="group">${active.map(r => { const st = statsFor(r.c.id);
-        return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(st.pct)}</div><b>${st.pct === null ? "–" : st.pct + "%"}</b>`); }).join("") || `<li class="empty"><div>${t("noClass")}</div></li>`}</ul>`;
+    const next = nextSession(active), live = ann.filter(a => annIsLive(a));
+    const todayStr = new Date().toLocaleDateString("en-CA");
+    const due = notifications(todayStr);
+    const completed = rows.filter(r => r.m.status === "completed");
+    const cards = active.map(r => {
+      const ci = courseInfo(r.c), st = statsFor(r.c.id), gp = gradePct(grades.filter(g => g.classId === r.c.id));
+      const pct = ci && ci.total ? Math.min(100, Math.round(entries.filter(e => e.classId === r.c.id && e.status !== "absent").length / ci.total * 100)) : st.pct;
+      return li(`<button type="button" class="go" data-class="${r.c.id}" data-base="classes"><span class="grow"><b>${esc(cTitle(r.c))}</b>
+        <small>${esc(whenText(r.c, DAYS[lang], lang))}</small>${pct !== null ? pctBar(pct) : ""}
+        <small>${ci ? esc(durationText(r.c, lang)) : ""}${gp !== null ? ` · ${t("overall")} ${gp}%` : ""}</small></span></button>`);
+    });
+    const pay = active.map(r => {
+      const bal = Math.max(0, Number(r.c.priceMMK || 0) - Number(r.m.paidMMK || 0));
+      return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b><small>${t("paid")}: ${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")}</small></div><span class="pill ${bal ? "s-pending" : "s-active"}">${bal ? `${t("balance")} ${bal.toLocaleString()}` : t("paid")}</span>`);
+    });
+    return `<section class="ios-hero"><p class="note">${t("hi")}, ${esc(me.name.split(" ")[0])}</p>
+        <div class="ios-grid"><div class="ios-metric"><b>${active.length}</b><small>${t("enrolled")}</small></div>
+        <div class="ios-metric"><b>${rows.filter(r => r.m.status === "completed").length}</b><small>${t("completed")}</small></div></div></section>
+      <h3 class="sec">${t("next")}</h3>${group("", next ? [li(`<div class="grow"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>${linkBtn(next.r.c.zoomUrl, "🎥 " + t("zoom"), "")}`)] : [], t("noClass"))}
+      <h3 class="sec">${t("classes")}</h3>${group("", cards, t("noClass"))}
+      ${completed.length ? `<h3 class="sec">${t("completed")}</h3>${group("", completed.map(r => li(`<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(100)}</div><span class="pill s-enrolled">${t("completed")}</span>`)), "")}` : ""}
+      <h3 class="sec">${t("deadlines")}</h3>${group("", due, t("noDeadlines"))}
+      <h3 class="sec">${t("classFee")}</h3>${group("", pay, t("noClass"))}
+      <h3 class="sec">${t("announcements")}</h3>` + group("", live.slice(0, 5).map(a => annItem(a, t, lang, annSeenAt, false)), t("annNone"));
   },
-  classes() {
-    const card = r => {
-      const c = r.c, done = r.m.status === "completed", lv = levelText(c.level, lang), mats = materials.filter(x => x.classId === c.id);
-      return `<p class="sub">${esc(cTitle(c))}</p><ul class="group">
-        ${li(`<div class="grow"><small>${esc(scheduleLine(c, DAYS[lang], lang))}</small><small>${esc(tzLabel(c.tz || DEFAULT_TZ))}</small><small>${t("classFee")}: ${Number(c.priceMMK || 0) === 0 ? t("free") : Number(c.priceMMK).toLocaleString() + " " + t("mmk")} · ${t("paid")}: ${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")} · ${t("balance")}: ${Math.max(0, Number(c.priceMMK || 0) - Number(r.m.paidMMK || 0)).toLocaleString()} ${t("mmk")}</small>${c.startDate ? `<small>${esc(durationText(c, lang))}</small>` : ""}${sessionsOf(c).map(x => yourTime(x, c)).join("")}${c["venue_" + lang] ? `<small>${esc(c["venue_" + lang])}</small>` : ""}${done ? `<small>${t("completed")}: ${fmt(r.m.completedAt)}</small>` : ""}</div>${lv ? `<span class="pill s-enrolled">${esc(lv)}</span>` : ""}`)}
-        ${c.teacherId ? `<li class="item"><button type="button" class="go" data-teacher="${c.teacherId}"><span class="grow"><small>${t("teacher")}</small><b>${esc(c.teacherName || "")}</b></span></button></li>` : ""}
-        ${!done && (safeUrl(c.telegramUrl) || safeUrl(c.zoomUrl)) ? li(`<div class="rowlinks">${linkBtn(c.telegramUrl, "✈️ " + t("tg"), "")}${linkBtn(c.zoomUrl, "🎥 " + t("zoom"), "")}</div>`) : ""}
-        ${mats.map(m => li(`<div class="grow"><small>📎 ${t("material")}</small><b>${esc(m.title)}</b></div>${linkBtn(m.url, t("open"))}`)).join("")}</ul>`;
-    };
-    const en = rows.filter(r => r.m.status !== "completed").sort(byDay), co = rows.filter(r => r.m.status === "completed");
-    return helpRow() + (en.length ? `<h3 class="sec">${t("enrolled")}</h3>` + en.map(card).join("") : group("", [], t("noClass"))) + (co.length ? `<h3 class="sec">${t("completed")}</h3>` + co.map(card).join("") : "");
-  },
+  classes() { return classPicker("classes"); },
   schedule() {
     const act = rows.filter(r => r.m.status !== "completed" && r.c.status !== "completed").sort(byDay);
-    const wk = act.map(r => `<li class="cls"><div class="c"><b>${esc(cTitle(r.c))}</b><span class="when">${esc(whenText(r.c, DAYS[lang], lang))}</span>
-      <small>${esc(r.c["venue_" + lang] || "")}</small><small>${esc(tzLabel(r.c.tz || DEFAULT_TZ))}</small>${sessionsOf(r.c).map(x => yourTime(x, r.c)).join("")}
-      ${safeUrl(r.c.zoomUrl) ? `<div class="rowlinks" style="margin-top:6px">${linkBtn(r.c.zoomUrl, "🎥 " + t("zoom"), "")}</div>` : ""}</div></li>`);
-    const today = new Date().toLocaleDateString("en-CA");
-    const ex = exams.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).map(e => {
-      const r = rows.find(x => x.c.id === e.classId);
-      return li(`<div class="grow"><b>${esc(e.title)}</b><small>${esc(r ? cTitle(r.c) : "")}</small><small>${fmt(e.date)} ${esc(e.time || "")}${e.venue ? " · " + esc(e.venue) : ""}</small>
-        ${safeUrl(e.link) ? `<div class="rowlinks" style="margin-top:6px">${linkBtn(e.link, "🔗 " + t("examLink"), "")}</div>` : ""}</div>${e.date < today ? `<span class="pill">✓</span>` : ""}`);
-    });
-    return group(t("week"), wk, t("noClass")) + group(t("exams"), ex, t("noExam"));
+    const cls = act.map(r => r.c);
+    const cal = weekCalendar(cls, exams, { lang, days: DAYS[lang], title: c => cTitle(c), joinLabel: t("joinClass"), gcalLabel: t("addGcal"), examLinkLabel: t("examLink"), noEvents: t("noClass"), prevLabel: t("prevWeek"), nextLabel: t("nextWeek"), todayLabel: t("today"), weekOffset: weekOff });
+    return `<div class="rowlinks" style="margin-bottom:10px"><button type="button" class="btn small ghost" id="icsBtn">${t("downloadIcs")}</button></div>` + cal;
   },
-  progress() {
-    const att = rows.map(r => {
-      const s = statsFor(r.c.id);
-      return `<li class="att">${donut(s)}<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(s.pct)}
-        ${s.total ? `<small>${t("present")} ${s.present} · ${t("late")} ${s.late} · ${t("absent")} ${s.absent} · ${t("excused")} ${s.excused}</small>` : `<small>${t("noAtt")}</small>`}</div></li>`;
-    });
-    const gb = rows.map(r => {
-      const g = grades.filter(x => x.classId === r.c.id);
-      return g.length ? group(esc(cTitle(r.c)), [li(`<div class="grow"><b>${t("overall")}</b>${pctBar(gradePct(g))}</div><b>${gradePct(g)}%</b>`), ...g.map(x => li(`<div class="grow"><b>${esc(x.title)}</b>${x.comment ? `<small>${esc(x.comment)}</small>` : ""}</div>
-        <b>${esc(x.score)} / ${esc(x.max)}</b><span class="pill">${pctOf(x)}%</span>`))], "") : "";
-    }).join("");
-    const certs = rows.filter(r => r.m.status === "completed").map(r => { const rv = reviews.some(x => x.classId === r.c.id);
-      return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b><small>${fmt(r.m.completedAt)}</small>${rv ? "" : `<small>${t("reviewNeed")}</small>`}</div>
-        ${rv ? `<button class="btn small" data-cert="${r.m.id}">${t("view")}</button>` : `<button class="btn small" data-review="${r.c.id}">${t("reviewBtn")}</button>`}`); });
-    // Phase 7e: attendance history + progress trend (existing attendanceEntries; no new collection; no rules)
-    const hist = entries.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(e => {
-      const r = rows.find(x => x.c.id === e.classId); return li(`<div class="grow"><b>${fmt(e.date)}</b><small>${esc(r ? cTitle(r.c) : "")}</small></div><span class="pill att-s-${esc(e.status)}">${esc(t(e.status))}</span>`); });
-    const overall = attStats(entries.map(e => e.status));
-    return `<h3 class="sec">${t("attendance")}</h3>${group("", att, t("noClass"))}
-      <p class="sub">${t("streak")}</p><ul class="group"><li class="item"><div class="grow"><b>${t("overall")}</b>${pctBar(overall.pct)}</div><b>${overall.pct === null ? "–" : overall.pct + "%"}</b></li></ul>
-      <p class="sub">${t("history")}</p>${group("", hist, t("noAtt"))}
-      <h3 class="sec">${t("grades")}</h3>${gb || group("", [], t("noGrade"))}<h3 class="sec">${t("certs")}</h3>${group("", certs, t("noCert"))}`;
-  },
+  progress() { return classPicker("progress"); },
   announcements() {
     const live = ann.filter(a => annIsLive(a));
     return group("", live.map(a => annItem(a, t, lang, annSeenAt, false)), t("annNone"));
@@ -210,7 +241,7 @@ const VIEW = {
       const list = msgs.filter(m => m.classId === r.c.id).sort((a, b) => ts(a.createdAt) - ts(b.createdAt)), last = list[list.length - 1], n = unread(r.c.id, list, "student");
       return `<li class="item"><button type="button" class="go" data-thread="${r.c.id}"><span class="grow"><b>${esc(r.c.teacherName || t("teacher"))}</b><small>${esc(cTitle(r.c))}</small>${last ? `<small>${esc(last.text.slice(0, 60))}</small>` : ""}</span></button>${n ? `<span class="pill s-pending">${n} ${t("newMsgs")}</span>` : ""}</li>`;
     });
-    return `${group(t("msgTeacher"), th, t("noThreads"))}${reportBlock(t, reports)}`;
+    return `<button type="button" class="btn small ghost" data-msg-refresh="1" style="margin-bottom:10px">↻ ${t("refresh")}</button>${group(t("msgTeacher"), th, t("noThreads"))}${reportBlock(t, reports)}`;
   },
   profile() {
     const f = (n, v, tag = "input") => `<label><span>${t(n)}</span>${tag === "input" ? `<input name="${n}" value="${esc(v)}">` : `<textarea name="${n}" rows="3">${esc(v)}</textarea>`}</label>`;
@@ -222,24 +253,241 @@ const VIEW = {
       <form id="pwf" class="group form" novalidate>
         <label><span>${t("cur")}</span><input name="cur" type="password" autocomplete="current-password"></label>
         <label><span>${t("nw")}</span><input name="nw" type="password" autocomplete="new-password"></label></form>
-      <button class="btn ghost wide" id="pws">${t("change")}</button>`;
+      <button class="btn ghost wide" id="pws">${t("change")}</button>
+      <p class="sub">${t("classFee")}</p>
+      <ul class="group">${(() => { let paid = 0, bal = 0; rows.forEach(r => { paid += Number(r.m.paidMMK || 0); bal += Math.max(0, Number(r.c.priceMMK || 0) - Number(r.m.paidMMK || 0)); });
+        return li(`<div class="grow"><b>${t("paid")}</b></div><b>${paid.toLocaleString()} ${t("mmk")}</b>`) + li(`<div class="grow"><b>${t("balance")}</b></div><b>${bal.toLocaleString()} ${t("mmk")}</b>`); })()}</ul>
+      <p class="note">${t("payAdmin")}</p>${reportBlock(t, reports)}`;
+  },
+  settings() { return VIEW.profile(); }
+};
+
+/* ---------- Class pickers and class detail (iOS-style: choose a class first) ---------- */
+function gcalLink(c) {
+  const s = sessionsOf(c).find(x => x.start);
+  if (!s) return "";
+  const url = gcalSessionUrl({ ...c, programName: cTitle(c) }, s, lang);
+  return url ? `<a class="btn small ghost" href="${esc(url)}" target="_blank" rel="noopener">${t("addGcal")}</a>` : "";
+}
+function classPicker(base) {
+  const item = r => {
+    const st = statsFor(r.c.id), gp = gradePct(grades.filter(g => g.classId === r.c.id)), done = r.m.status === "completed";
+    const sub = base === "progress" ? (gp !== null ? `${t("overall")}: ${gp}%` : t("noGrade")) : scheduleLine(r.c, DAYS[lang], lang);
+    return li(`<button type="button" class="go" data-class="${r.c.id}" data-base="${base}"><span class="grow"><b>${esc(cTitle(r.c))}</b>
+      <small>${esc(sub)}</small>${base === "classes" && st.pct !== null ? pctBar(st.pct) : ""}</span>
+      ${done ? `<span class="pill s-enrolled">${t("completed")}</span>` : gp !== null && base === "classes" ? `<span class="pill">${gp}%</span>` : ""}</button>`);
+  };
+  const en = rows.filter(r => r.m.status !== "completed").sort(byDay), co = rows.filter(r => r.m.status === "completed");
+  return helpRow() + `<h3 class="sec">${base === "progress" ? t("chooseClass") : t("enrolled")}</h3>` +
+    group("", en.map(item), t("noClass")) + (co.length ? `<h3 class="sec">${t("completed")}</h3>` + group("", co.map(item), "") : "");
+}
+function classMaterials(c) { return materials.filter(m => m.classId === c.id); }
+function classHomework(c) { return hw.filter(h => h.classId === c.id).sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate))); }
+function classExams(c) { return exams.filter(e => e.classId === c.id).sort((a, b) => String(a.date).localeCompare(String(b.date))); }
+function classTasks(c) { return tasks.filter(t => t.classId === c.id); }
+function classSubs(c) { return hwSubs.filter(s => s.classId === c.id); }
+function classGrades(c) { return grades.filter(g => g.classId === c.id); }
+function isTaskDone(c, kind, id) { return classTasks(c).some(x => x.taskKind === kind && x.taskId === id); }
+function gradeFor(c, e) { const g = classGrades(c); return g.find(x => x.refId === e.id) || g.find(x => x.title === e.title && x.kind === (e.kind || "exam")); }
+function hwStatus(sub) { return sub ? sub.status : "notSubmitted"; }
+const hwStatusText = s => t(s === "notSubmitted" ? "notSubmitted" : s);
+
+const CLASS_TABS = ["overview", "lessons", "work", "messages"];
+const CLASS_BODY = {
+  overview(c) {
+    const r = rows.find(x => x.c.id === c.id), mats = classMaterials(c).filter(m => m.day === undefined || m.day === null || m.day < 0);
+    return `<ul class="group info">
+      <li><span>${t("schedule")}</span><b>${esc(whenText(c, DAYS[lang], lang))}</b></li>
+      <li><span>${t("tz")}</span><b>${esc(tzLabel(c.tz || DEFAULT_TZ))}</b></li>
+      ${sessionsOf(c).map(x => yourTime(x, c)).join("")}
+      ${c["venue_" + lang] ? `<li><span>${t("place")}</span><b>${esc(c["venue_" + lang])}</b></li>` : ""}
+      ${c.startDate ? `<li><span>${t("duration")}</span><b>${esc(durationText(c, lang))}</b></li>` : ""}
+      <li><span>${t("classFee")}</span><b>${Number(c.priceMMK || 0) === 0 ? t("free") : Number(c.priceMMK).toLocaleString() + " " + t("mmk")}</b></li>
+      <li><span>${t("paid")}</span><b>${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")}</b></li>
+      <li><span>${t("balance")}</span><b>${Math.max(0, Number(c.priceMMK || 0) - Number(r.m.paidMMK || 0)).toLocaleString()} ${t("mmk")}</b></li></ul>
+      ${c.teacherId ? `<p class="sub">${t("teacher")}</p><ul class="group"><li class="item"><button type="button" class="go" data-teacher="${c.teacherId}"><span class="grow"><b>${esc(c.teacherName || "")}</b><small>${t("teacherProfile")}</small></span></button></li></ul>` : ""}
+      <p class="sub">${t("linksTitle")}</p><div class="rowlinks">${linkBtn(c.telegramUrl, "✈️ " + t("tg"), "")}${linkBtn(c.zoomUrl, "🎥 " + t("zoom"), "")}${gcalLink(c)}</div>
+      ${mats.length ? `<p class="sub">${t("classResources")}</p><ul class="group">${mats.map(m => li(`<div class="grow"><b>${esc(m.title)}</b></div>${linkBtn(m.url, t("open"))}`)).join("")}</ul>` : ""}`;
+  },
+  lessons(c) {
+    const list = classMaterials(c);
+    if (!list.length) return `<ul class="group">${li(`<div>${t("noLessons")}</div>`)}</ul>`;
+    const groups = {};
+    list.forEach(m => { const key = (m.day === undefined || m.day === null || m.day < 0) ? "class" : String(m.day) + "|" + (m.start || ""); (groups[key] = groups[key] || []).push(m); });
+    return Object.entries(groups).sort((a, b) => a[0] === "class" ? -1 : b[0] === "class" ? 1 : a[0].localeCompare(b[0])).map(([key, items]) => {
+      const [day, start] = key.split("|");
+      const head = key === "class" ? t("classResources") : `${DAYS[lang][Number(day)]}${start ? " · " + fmt12(start) : ""}`;
+      return `<p class="sub">${esc(head)}</p><ul class="group">${items.map(m => {
+        const cs = (clsComments[c.id] || []).filter(x => x.materialId === m.id).sort((a, b) => ts(a.createdAt) - ts(b.createdAt));
+        return li(`<div class="grow"><b>${esc(m.title)}</b>${m.kind === "video" ? `<div style="margin-top:8px">${videoBlock(m.url, "▶ " + t("watch"))}</div>` : `<div class="rowlinks" style="margin-top:6px">${linkBtn(m.url, t("open"))}</div>`}
+          <details class="cmt"><summary>${t("comments")} (${cs.length})</summary>
+            <ul class="cmt-list">${cs.map(x => `<li><b>${esc(x.studentName || "")}</b><span>${esc(x.text)}</span>${x.studentId === me.id ? `<button class="link" data-delc="${x.id}">${t("del")}</button>` : ""}</li>`).join("") || `<li class="note">${t("noComments")}</li>`}</ul>
+            <form class="group form" data-comment="${m.id}" novalidate><label><span>${t("comment")}</span><input name="text" maxlength="1000"></label></form>
+            <button class="btn small" type="button" data-addc="${m.id}">${t("addComment")}</button></details></div>`);
+      }).join("")}</ul>`;
+    }).join("");
+  },
+  work(c) {
+    const hwList = classHomework(c), subs = classSubs(c), exList = classExams(c);
+    const hwHtml = hwList.map(h => {
+      const sub = subs.find(s => s.homeworkId === h.id), st = hwStatus(sub), link = safeUrl(h.link);
+      return `<details class="hw-item"><summary><span class="hw-title">${esc(h.title)}</span><span class="hw-meta">${t("dueDate")} ${esc(fmt(h.dueDate))} · ${esc(hwStatusText(st))}</span></summary>
+        <div class="hw-body"><p class="hw-copy">${esc(h.instructions || "")}</p>${link ? `<div class="rowlinks">${linkBtn(h.link, t("open"))}</div>` : ""}
+        <form class="group form" data-submit-hw="${h.id}" style="margin-top:10px" novalidate>
+          <label><span>${t("submitWork")}</span><textarea name="response" rows="3" maxlength="3000">${esc(sub ? sub.response : "")}</textarea></label>
+          <label><span>${t("workLink")}</span><input name="url" maxlength="500" inputmode="url" autocapitalize="none" placeholder="https://" value="${esc(sub ? sub.url : "")}"></label></form>
+        <div class="rowlinks"><button class="btn small" type="button" data-hw-send="${h.id}">${t(sub ? "resubmit" : "submit")}</button></div>
+        ${sub && sub.feedback ? `<p class="note">${t("feedback")}: ${esc(sub.feedback)}</p>` : ""}${sub && sub.score !== null && sub.score !== undefined ? `<p class="note">${t("score")}: ${esc(sub.score)} / 100</p>` : ""}</div></details>`;
+    }).join("");
+    const exHtml = exList.map(e => {
+      const kind = e.kind || "exam", g = gradeFor(c, e), done = isTaskDone(c, kind, e.id);
+      return `<li class="item"><div class="grow"><b>${esc(e.title)}</b><small>${esc(t(kind === "assignment" ? "work" : "exams"))} · ${fmt(e.date)} ${esc(e.time || "")}${e.venue ? " · " + esc(e.venue) : ""}</small>
+        ${e.instructions ? `<small>${esc(e.instructions)}</small>` : ""}
+        ${safeUrl(e.link) ? `<div class="rowlinks" style="margin-top:6px">${linkBtn(e.link, "🔗 " + t("open"))}${done ? "" : `<button class="btn small ghost" type="button" data-task="${kind}|${e.id}">${t("markDone")}</button>`}</div>` : ""}
+        ${done ? `<span class="pill s-active">✓ ${t("done")}</span>` : ""}${g ? `<span class="pill">${esc(g.score)} / ${esc(g.max)} · ${pctOf(g)}%</span>` : ""}</div></li>`;
+    }).join("");
+    return `<p class="sub">${t("homework")}</p>${hwHtml ? `<div>${hwHtml}</div>` : `<ul class="group">${li(`<div>${t("noWork")}</div>`)}</ul>`}
+      <p class="sub">${t("work")}</p><ul class="group">${exHtml || li(`<div>${t("noWork")}</div>`)}</ul>`;
+  },
+  messages(c) {
+    const list = msgs.filter(m => m.classId === c.id).sort((a, b) => ts(a.createdAt) - ts(b.createdAt)), n = unread(c.id, list, "student"), last = list[list.length - 1];
+    return `<button type="button" class="btn small ghost" data-msg-refresh="${c.id}" style="margin-bottom:10px">↻ ${t("refresh")}</button>
+      <ul class="group"><li class="item"><button type="button" class="go" data-thread="${c.id}"><span class="grow"><b>${esc(c.teacherName || t("teacher"))}</b>
+      <small>${esc(last ? last.text.slice(0, 70) : t("noMsgs"))}</small></span>${n ? `<span class="pill s-pending">${n} ${t("newMsgs")}</span>` : ""}</button></li></ul>${reportBlock(t, reports)}`;
   }
 };
+const CLASS_BIND = {
+  overview() {},
+  lessons(c) {
+    $$("[data-addc]").forEach(b => b.onclick = async () => {
+      const id = b.dataset.addc, form = b.closest("details").querySelector(`[data-comment="${id}"]`);
+      const text = form.elements.text.value.trim(); if (!text) return;
+      b.disabled = true;
+      try {
+        const d = { classId: c.id, materialId: id, studentId: me.id, studentName: me.name, text, createdAt: FV.serverTimestamp() };
+        const ref = await db.collection("materialComments").add(d);
+        (clsComments[c.id] = clsComments[c.id] || []).push({ ...d, id: ref.id, createdAt: { ms: Date.now() } });
+        toast(t("saved")); render();
+      } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+    });
+    $$("[data-delc]").forEach(b => b.onclick = async () => {
+      if (!await confirmSheet(t("confirmDel"))) return;
+      try { await db.collection("materialComments").doc(b.dataset.delc).delete(); clsComments[c.id] = (clsComments[c.id] || []).filter(x => x.id !== b.dataset.delc); render(); }
+      catch (e) { console.error(e); toast(t("fail")); }
+    });
+  },
+  work(c) {
+    $$("[data-hw-send]").forEach(b => b.onclick = async () => {
+      const id = b.dataset.hwSend, h = hw.find(x => x.id === id), form = b.closest(".hw-body").querySelector(`[data-submit-hw="${id}"]`);
+      if (!h || !form) return;
+      const response = form.elements.response.value.trim(), urlText = form.elements.url.value.trim();
+      if (!response && !urlText) return toast(t("setupNeed"));
+      const url = urlText ? safeUrl(urlText) : "";
+      if (urlText && !url) return toast(t("badUrl"));
+      b.disabled = true;
+      try {
+        const data = { homeworkId: id, classId: h.classId, studentId: me.id, studentName: me.name, response, url, urls: url ? [url] : [], status: "submitted", submittedAt: FV.serverTimestamp() };
+        await db.collection("homeworkSubmissions").doc(id + "_" + me.id).set(data, { merge: true });
+        const prior = hwSubs.find(s => s.homeworkId === id); if (prior) Object.assign(prior, data); else hwSubs.push({ ...data, id: id + "_" + me.id, submittedAt: { ms: Date.now() } });
+        toast(t("saved")); render();
+      } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+    });
+    $$("[data-task]").forEach(b => b.onclick = async () => {
+      const [kind, id] = b.dataset.task.split("|"); b.disabled = true;
+      try {
+        await db.collection("taskCompletions").doc(`${kind}_${id}_${me.id}`).set({ classId: c.id, taskId: id, taskKind: kind, studentId: me.id, status: "done", updatedAt: FV.serverTimestamp() });
+        tasks.push({ id: `${kind}_${id}_${me.id}`, classId: c.id, taskId: id, taskKind: kind, studentId: me.id, status: "done" });
+        toast(t("taskDone")); render();
+      } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+    });
+  },
+  messages(c) {
+    const rb = $("[data-msg-refresh]");
+    if (rb) rb.onclick = async () => { rb.disabled = true; await refreshMessages(); render(); };
+    bindReportBlock(db, me, t, reports, render, toast);
+  }
+};
+
+async function ensureComments(cid) {
+  if (clsComments[cid]) return;
+  const q = await safe(db.collection("materialComments").where("classId", "==", cid).get());
+  clsComments[cid] = docs(q);
+}
+async function renderClass(c, tab) {
+  await ensureComments(c.id);
+  $("#title").textContent = cTitle(c);
+  $("#view").innerHTML = `<a class="back" href="#classes">‹ ${t("classes")}</a>
+    <div class="seg full">${CLASS_TABS.map(s => `<button data-sub="${s}" aria-pressed="${s === tab}">${t(s)}</button>`).join("")}</div>${CLASS_BODY[tab](c)}`;
+  $$("[data-sub]").forEach(b => b.onclick = () => location.hash = `#classes/${c.id}/${b.dataset.sub}`);
+  CLASS_BIND[tab](c);
+}
+function renderProgress(c) {
+  const r = rows.find(x => x.c.id === c.id), st = statsFor(c.id), g = classGrades(c), gp = gradePct(g), rv = reviews.some(x => x.classId === c.id);
+  const hist = entries.filter(e => e.classId === c.id).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(e =>
+    li(`<div class="grow"><b>${fmt(e.date)}</b></div><span class="pill att-s-${esc(e.status)}">${esc(t(e.status))}</span>`));
+  const gHtml = g.length ? [li(`<div class="grow"><b>${t("overall")}</b>${pctBar(gp)}</div><b>${gp}%</b>`), ...g.map(x => li(`<div class="grow"><b>${esc(x.title)}</b>${x.comment ? `<small>${esc(x.comment)}</small>` : ""}</div><b>${esc(x.score)} / ${esc(x.max)}</b><span class="pill">${pctOf(x)}%</span>`))] : [];
+  const done = r.m.status === "completed";
+  $("#title").textContent = cTitle(c);
+  $("#view").innerHTML = `<a class="back" href="#progress">‹ ${t("progress")}</a>
+    <div class="group att-sum">${donut(st)}<div class="grow"><b>${esc(cTitle(c))}</b>${pctBar(st.pct)}
+      ${st.total ? `<small>${t("present")} ${st.present} · ${t("late")} ${st.late} · ${t("absent")} ${st.absent} · ${t("excused")} ${st.excused}</small>` : `<small>${t("noAtt")}</small>`}</div></div>
+    <p class="sub">${t("history")}</p>${group("", hist, t("noAtt"))}
+    <h3 class="sec">${t("scores")}</h3>${group("", gHtml, t("noGrade"))}
+    <h3 class="sec">${t("homework")}</h3>${group("", classSubs(c).filter(s => s.score !== null && s.score !== undefined).map(s => li(`<div class="grow"><b>${esc((hw.find(x => x.id === s.homeworkId) || {}).title || t("homework"))}</b>${s.feedback ? `<small>${esc(s.feedback)}</small>` : ""}</div><b>${esc(s.score)} / 100</b><span class="pill">${esc(s.score)}%</span>`)), t("noGrade"))}
+    <h3 class="sec">${t("certs")}</h3><ul class="group">${done ? li(`<div class="grow"><b>${esc(cTitle(c))}</b><small>${fmt(r.m.completedAt)}</small>${rv ? "" : `<small>${t("reviewNeed")}</small>`}</div>
+      ${rv ? `<button class="btn small" data-cert="${r.m.id}">${t("view")}</button>` : `<button class="btn small" data-review="${c.id}">${t("reviewBtn")}</button>`}`) : `<li class="empty"><div>${t("noCert")}</div></li>`}</ul>`;
+}
 
 function render() {
   document.documentElement.lang = lang;
   $$("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  if (!me || !ready) return;
-  const h = (location.hash || "#classes").slice(1), v = VIEW[h] ? h : "classes";
-  $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + v));
-  const nNew = annUnseen(me.id, ann.filter(a => annIsLive(a))), al = $('.tabs a[href="#announcements"]');
-  if (al && nNew && v !== "announcements") { al.innerHTML = esc(al.textContent) + ` <span class="bell-count" role="status" aria-label="${nNew} ${esc(t("annNew"))}">${nNew}</span>`; }
-  $("#title").textContent = v === "classes" ? `${t("hi")}, ${me.name.split(" ")[0]}` : t(v);
-  const view = $("#view"); view.setAttribute("aria-busy", "true"); view.innerHTML = VIEW[v](); view.setAttribute("aria-busy", "false");
-  if (v === "announcements") annMarkSeen(me.id, ann.filter(a => annIsLive(a)));
-  if (v === "profile") bindProfile();
-  if (v === "messages") bindReportBlock(db, me, t, reports, render, toast);
+  if (!me) return;
+  if (missingProfile().length) { renderSetup(); return; }
+  const tabs = $(".tabs"); if (tabs) tabs.hidden = false;
+  if (!ready) return;
+  const raw = (location.hash || "#dashboard").slice(1);
+  const parts = raw.split("/");
+  let v = parts[0] === "today" ? "dashboard" : parts[0] === "profile" ? "settings" : parts[0];
+  const id = parts[1], tab = parts[2];
+  if (v === "classes" && id) {
+    const c = rows.find(x => x.c.id === id);
+    if (c) { $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#classes")); return renderClass(c, CLASS_TABS.includes(tab) ? tab : "overview"); }
+  }
+  if (v === "progress" && id) {
+    const c = rows.find(x => x.c.id === id);
+    if (c) { $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#progress")); return renderProgress(c); }
+  }
+  const view = VIEW[v] ? v : "dashboard";
+  $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + view));
+  $("#title").textContent = (view === "dashboard" || view === "classes") ? `${t("hi")}, ${me.name.split(" ")[0]}` : t(view);
+  const el = $("#view"); el.setAttribute("aria-busy", "true"); el.innerHTML = VIEW[view](); el.setAttribute("aria-busy", "false");
+  if (view === "announcements") annMarkSeen(me.id, ann.filter(a => annIsLive(a)));
+  if (view === "profile" || view === "settings") bindProfile();
+  if (view === "messages") {
+    const rb = $("[data-msg-refresh]");
+    if (rb) rb.onclick = async () => { rb.disabled = true; await refreshMessages(); render(); };
+    bindReportBlock(db, me, t, reports, render, toast);
+  }
+  if (view === "schedule") {
+    const ib = $("#icsBtn");
+    if (ib) ib.onclick = () => downloadText("clc-timetable.ics", timetableICS());
+    $$("[data-week]").forEach(b => b.onclick = () => { const n = Number(b.dataset.week); weekOff = n === 0 ? 0 : weekOff + n; render(); });
+  }
+}
+function timetableICS() {
+  const events = [];
+  rows.filter(r => r.m.status !== "completed" && r.c.status !== "completed").forEach(r => {
+    sessionsOf(r.c).forEach(s => {
+      if (!s.start) return;
+      const start = instantFor(r.c.tz || DEFAULT_TZ, s.day, s.start); if (!start) return;
+      const [h1, m1] = String(s.start).split(":").map(Number), [h2, m2] = String(s.end || s.start).split(":").map(Number);
+      let dur = (h2 * 60 + m2) - (h1 * 60 + m1); if (!(dur > 0)) dur = 60;
+      const end = new Date(start.getTime() + dur * 60000);
+      events.push(icsEvent({ uid: "clc-" + r.c.id + "-" + s.day + "-" + s.start + "@circlelearningcentre", title: cTitle(r.c) + " · CLC", description: "Circle Learning Centre", location: r.c["venue_" + lang] || "", start, end }));
+    });
+  });
+  return icsCalendar(events);
 }
 addEventListener("hashchange", render);
 /* ---------- Certificate of Completion (A4 landscape) ---------- */
@@ -280,7 +528,8 @@ const fitCert = () => { const w = $(".cd-wrap"), s = $(".cd-scale"); if (w && s)
 addEventListener("resize", fitCert);
 /* ---------- Clicks: teacher profile, message thread, certificate ---------- */
 $("#view").addEventListener("click", e => {
-  const tb = e.target.closest("[data-teacher]"), th = e.target.closest("[data-thread]"), cb = e.target.closest("[data-cert]"), hb = e.target.closest("[data-help]"), rb = e.target.closest("[data-review]");
+  const tb = e.target.closest("[data-teacher]"), th = e.target.closest("[data-thread]"), cb = e.target.closest("[data-cert]"), hb = e.target.closest("[data-help]"), rb = e.target.closest("[data-review]"), cb2 = e.target.closest("[data-class]");
+  if (cb2) { const base = cb2.dataset.base || "classes"; location.hash = base === "progress" ? `#progress/${cb2.dataset.class}` : `#classes/${cb2.dataset.class}/overview`; return; }
   if (hb) showSheet(`<h3>${t("help")}</h3><div style="margin-top:12px">${videoBlock(guides.student, "▶ " + t("watch"))}</div>`);
   if (rb) openReview(rb.dataset.review);
   if (tb) {
@@ -323,8 +572,12 @@ $("#view").addEventListener("click", e => {
 function bindProfile() {
   $("#ps").onclick = async () => {
     const f = $("#pf").elements, d = { phone: f.phone.value.trim(), location: f.location.value.trim(), about: f.about.value.trim() };
-    try { await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() }); Object.assign(me, d); toast(t("saved")); }
-    catch (e) { console.error(e); toast(t("fail")); }
+    if (!d.phone || !d.location) return toast(t("setupNeed"));
+    try {
+      await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() });
+      await db.collection("studentProfiles").doc(me.id).set({ name: me.name, ...d, updatedAt: FV.serverTimestamp() });
+      Object.assign(me, d); toast(t("saved"));
+    } catch (e) { console.error(e); toast(t("fail")); }
   };
   $("#pws").onclick = async () => {
     const f = $("#pwf").elements, u = auth.currentUser;
@@ -334,6 +587,7 @@ function bindProfile() {
       await u.updatePassword(f.nw.value); $("#pwf").reset(); toast(t("pwOk"));
     } catch (e) { console.error(e); toast(t("pwBad")); }
   };
+  bindReportBlock(db, me, t, reports, render, toast);
 }
 
 /* ---------- Review a completed class (unlocks the certificate) ---------- */
