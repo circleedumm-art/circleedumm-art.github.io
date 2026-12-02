@@ -9,7 +9,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-let lang = store.get("clc_lang") || "en", me = null, ready = false, programs = [], classes = [], members = [], cache = {}, cur = {}, rt = 0, msgs = [], reports = [], tp = {}, guides = {}, ann = [], annSeenAt = 0, sprof = [], hwSubsAll = [], weekOff = 0;
+let lang = store.get("clc_lang") || "en", me = null, ready = false, programs = [], classes = [], members = [], cache = {}, cur = {}, rt = 0, msgs = [], reports = [], tp = {}, guides = {}, ann = [], annSeenAt = 0, sprof = [], hwSubsAll = [], weekOff = 0, calView = "week";
 
 const DAYS = {
   en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -153,15 +153,15 @@ function classesHtml() {
 function dashboardHtml() {
   const totalStu = classes.reduce((a, c) => a + live(c).length, 0);
   const got = ann.filter(a => a.fromUid !== me.id && annIsLive(a)).slice(0, 5);
-  return `<section class="ios-hero"><p class="note">${t("hi")}, ${esc(first())}</p>
+  return `<div class="dash-board"><section class="ios-hero widget-hero"><p class="note">${t("hi")}, ${esc(first())}</p>
       <div class="ios-grid"><div class="ios-metric"><b>${classes.length}</b><small>${t("classes")}</small></div>
       <div class="ios-metric"><b>${totalStu}</b><small>${t("students")}</small></div></div></section>
-    <h3 class="sec">${t("classes")}</h3>${classesHtml()}
-    <h3 class="sec">${t("announcements")}</h3><ul class="group">${got.map(a => annItem(a, t, lang, annSeenAt, false)).join("") || empty(t("annNone"))}</ul>`;
+    <section class="widget"><h3 class="sec">${t("classes")}</h3>${classesHtml()}</section>
+    <section class="widget"><h3 class="sec">${t("announcements")}</h3><ul class="group">${got.map(a => annItem(a, t, lang, annSeenAt, false)).join("") || empty(t("annNone"))}</ul></section></div>`;
 }
 function scheduleHtml() {
   const act = classes.filter(c => c.status !== "completed").slice().sort((a, b) => firstKey(a) - firstKey(b));
-  const cal = weekCalendar(act, [], { lang, days: DAYS[lang], title: c => cTitle(c), joinLabel: t("joinClass"), gcalLabel: t("addGcal"), noEvents: t("noClass"), prevLabel: t("prevWeek"), nextLabel: t("nextWeek"), todayLabel: t("today"), canReschedule: true, rescheduleLabel: t("reschedule"), weekOffset: weekOff });
+  const cal = weekCalendar(act, [], { lang, days: DAYS[lang], title: c => cTitle(c), joinLabel: t("joinClass"), gcalLabel: t("addGcal"), noEvents: t("noClass"), prevLabel: t("prevWeek"), nextLabel: t("nextWeek"), todayLabel: t("today"), canReschedule: true, rescheduleLabel: t("reschedule"), weekOffset: weekOff, view: calView });
   return `<p class="note">${t("schedule")}</p>` + cal;
 }
 function progressHtml() {
@@ -191,7 +191,7 @@ function render() {
   if (v === "announcements") { $("#title").textContent = t("announcements"); $("#view").innerHTML = announceHtml(); bindAnnounce(); annMarkSeen(me.id, ann.filter(a => a.fromUid !== me.id && annIsLive(a))); return; }
   if (v === "messages") { $("#title").textContent = t("messages"); $("#view").innerHTML = messagesHtml(); bindMessages(); return; }
   if (v === "settings") { $("#title").textContent = t("settings"); $("#view").innerHTML = profileHtml(); bindProfile(); return; }
-  if (v === "schedule") { $("#title").textContent = t("schedule"); $("#view").innerHTML = scheduleHtml(); $$("[data-week]").forEach(b => b.onclick = () => { const n = Number(b.dataset.week); weekOff = n === 0 ? 0 : weekOff + n; render(); }); return; }
+  if (v === "schedule") { $("#title").textContent = t("schedule"); $("#view").innerHTML = scheduleHtml(); $$("[data-week]").forEach(b => b.onclick = () => { const n = Number(b.dataset.week); weekOff = n === 0 ? 0 : weekOff + n; render(); }); $$("[data-cal-view]").forEach(b => b.onclick = () => { calView = b.dataset.calView; render(); }); return; }
   if (v === "progress") { $("#title").textContent = t("progress"); $("#view").innerHTML = progressHtml(); return; }
   if (v === "dashboard") { $("#title").textContent = `${t("hi")}, ${first()}`; $("#view").innerHTML = dashboardHtml(); return; }
   $("#title").textContent = `${t("hi")}, ${first()}`;

@@ -799,3 +799,54 @@ main[tabindex="-1"]:focus{outline:none}
   .cal-acts .btn:hover{translate:0 -1px;scale:1.02}
 }
 .btn:not(.small):hover,.btn.small:hover{transform:none}
+
+/* ---------- Uniform buttons, widget dashboard, rounded hover, calendar templates, attendance/font ---------- */
+.btn,.btn.ghost,.btn.small,.btn.wide,.btn.danger,.link,.more,.qnav button{font-family:var(--font);line-height:1.2;letter-spacing:.01em;box-sizing:border-box}
+.btn{font-weight:600;min-height:44px;border-radius:14px;padding:12px 22px;font-size:16px;text-decoration:none}
+.btn.ghost{border:.5px solid var(--line);background:var(--fill);color:var(--link)}
+.btn.small{min-height:36px;padding:7px 13px;font-size:13px;border-radius:999px;font-weight:600}
+.btn.wide{display:block;width:100%}
+.btn.danger{background:rgba(181,71,63,.13);color:var(--bad-text)}
+.btn[disabled],.btn:disabled{opacity:.55;cursor:not-allowed}
+.dash-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start;margin-top:10px}
+.dash-board .widget-hero{grid-column:1/-1}
+.widget,.ios-metric{background:var(--card);border:.5px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 var(--card-edge),var(--shadow);padding:14px 16px;min-width:0;overflow:hidden}
+.widget .sec{margin-top:0;margin-bottom:8px;font-size:16px;font-weight:600}
+.widget .group{margin:0}
+.widget .group .item:last-child{border-bottom:none}
+.widget b,.widget strong,.ios-metric b,.ios-metric strong{font-weight:500}
+.dash-board .ios-hero{border-radius:24px}
+@media(max-width:720px){.dash-board{grid-template-columns:1fr}.dash-board .widget-hero{grid-column:auto}}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+#list>.item{margin:0}
+.go{display:block;width:100%;box-sizing:border-box;border-radius:14px;overflow:hidden;text-align:left}
+.go:hover,.go:focus-visible{background:var(--fill)}
+.go::after{margin-left:auto}
+.seg button,.tabs a{overflow:visible}
+.tabs a,.seg button,.go,.btn{transform-origin:center}
+@media(hover:hover){
+  .tabs a:hover,.seg button:hover,.go:hover,.btn:hover{transform:translateY(-1px) scale(1.01)!important;translate:none!important;scale:none!important}
+}
+.cal-join{margin-top:4px;align-self:flex-start;white-space:nowrap}
+.cal-ev>summary{padding-right:18px;gap:4px}
+.cal-ev>summary .cal-join{font-size:10px!important;padding:4px 8px!important;min-height:0!important}
+.cal-views{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px;border-bottom:.5px solid var(--line);background:var(--fill)}
+.cal[data-view=list] .cal-grid,.cal[data-view=agenda] .cal-grid{display:grid;grid-template-columns:1fr}
+.cal[data-view=list] .cal-day,.cal[data-view=agenda] .cal-day{border-right:none;border-bottom:.5px solid var(--line)}
+.cal[data-view=list] .cal-dh,.cal[data-view=agenda] .cal-dh{display:flex;justify-content:space-between;text-align:left;padding:8px 12px}
+.cal[data-view=list] .cal-cell,.cal[data-view=agenda] .cal-cell{min-height:0;padding:8px 10px}
+.cal[data-view=agenda] .cal-day:not(.has-ev){display:none}
+.att-s-present{background:var(--ok);color:var(--card)}
+.att-s-late{background:var(--warn);color:var(--card)}
+.att-s-absent{background:var(--bad);color:var(--card)}
+.att-s-excused{background:var(--sub);color:var(--card)}
+.att-key i,.att-dot{font-weight:500;font-style:normal;font-family:var(--font)}
+.att-key i{font-size:11px;color:var(--text);background:color-mix(in srgb,currentColor 14%,transparent)}
+.att-dot{font-size:13px;color:var(--text)}
+.att-pct,.att-key b,.att-read,.att-read b{font-weight:500}
+.cal,.cal-dh b,.cal-dh small,.cal-time,.cal-ev-title,.cal-ev small,.cal-range,.cal-views .btn,.cal-join,.cal-ev b,.cal-exam b,.cal-exam small,.cal-exam .cal-time{font-family:var(--font);font-weight:500}
+.cal-dh b,.cal-time,.cal-ev-title,.cal-join,.cal-views .btn[aria-pressed=true]{font-weight:600}
+
+/* Consistent typography: no heavy bold text in dashboards, calendar, attendance, lists */
+b,strong{font-weight:500}
+.pill,.sec,.item .grow b,.info b,.ios-metric b,.widget b,.widget strong,.att-key i,.att-dot,.att-pct,.att-read,.cal b,.cal strong,.cal-dh b,.cal-time,.cal-ev-title,.cal-views .btn{font-weight:500;font-family:var(--font)}

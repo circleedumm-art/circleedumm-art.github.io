@@ -10,7 +10,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-let lang = store.get("clc_lang") || "en", me = null, ready = false, weekOff = 0;
+let lang = store.get("clc_lang") || "en", me = null, ready = false, weekOff = 0, calView = "week";
 let ann = [], annSeenAt = 0, programs = [], rows = [], exams = [], grades = [], entries = [], materials = [], tprof = {}, msgs = [], reports = [], reviews = [], guides = {};
 let hw = [], hwSubs = [], tasks = [], clsComments = {};
 
@@ -206,7 +206,7 @@ const VIEW = {
     const cards = active.map(r => {
       const ci = courseInfo(r.c), st = statsFor(r.c.id), gp = gradePct(grades.filter(g => g.classId === r.c.id));
       const pct = ci && ci.total ? Math.min(100, Math.round(entries.filter(e => e.classId === r.c.id && e.status !== "absent").length / ci.total * 100)) : st.pct;
-      return li(`<button type="button" class="go" data-class="${r.c.id}" data-base="classes"><span class="grow"><b>${esc(cTitle(r.c))}</b>
+      return li(`<button type="button" class="go" data-class="${esc(r.c.id)}" data-base="classes"><span class="grow"><b>${esc(cTitle(r.c))}</b>
         <small>${esc(whenText(r.c, DAYS[lang], lang))}</small>${pct !== null ? pctBar(pct) : ""}
         <small>${ci ? esc(durationText(r.c, lang)) : ""}${gp !== null ? ` · ${t("overall")} ${gp}%` : ""}</small></span></button>`);
     });
@@ -214,21 +214,21 @@ const VIEW = {
       const bal = Math.max(0, Number(r.c.priceMMK || 0) - Number(r.m.paidMMK || 0));
       return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b><small>${t("paid")}: ${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")}</small></div><span class="pill ${bal ? "s-pending" : "s-active"}">${bal ? `${t("balance")} ${bal.toLocaleString()}` : t("paid")}</span>`);
     });
-    return `<section class="ios-hero"><p class="note">${t("hi")}, ${esc(me.name.split(" ")[0])}</p>
+    return `<div class="dash-board"><section class="ios-hero widget-hero"><p class="note">${t("hi")}, ${esc(me.name.split(" ")[0])}</p>
         <div class="ios-grid"><div class="ios-metric"><b>${active.length}</b><small>${t("enrolled")}</small></div>
         <div class="ios-metric"><b>${rows.filter(r => r.m.status === "completed").length}</b><small>${t("completed")}</small></div></div></section>
-      <h3 class="sec">${t("next")}</h3>${group("", next ? [li(`<div class="grow"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>${linkBtn(next.r.c.zoomUrl, "🎥 " + t("zoom"), "")}`)] : [], t("noClass"))}
-      <h3 class="sec">${t("classes")}</h3>${group("", cards, t("noClass"))}
-      ${completed.length ? `<h3 class="sec">${t("completed")}</h3>${group("", completed.map(r => li(`<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(100)}</div><span class="pill s-enrolled">${t("completed")}</span>`)), "")}` : ""}
-      <h3 class="sec">${t("deadlines")}</h3>${group("", due, t("noDeadlines"))}
-      <h3 class="sec">${t("classFee")}</h3>${group("", pay, t("noClass"))}
-      <h3 class="sec">${t("announcements")}</h3>` + group("", live.slice(0, 5).map(a => annItem(a, t, lang, annSeenAt, false)), t("annNone"));
+      <section class="widget"><h3 class="sec">${t("next")}</h3>${group("", next ? [li(`<div class="grow"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>${linkBtn(next.r.c.zoomUrl, "🎥 " + t("zoom"), "")}`)] : [], t("noClass"))}</section>
+      <section class="widget"><h3 class="sec">${t("classes")}</h3>${group("", cards, t("noClass"))}</section>
+      ${completed.length ? `<section class="widget"><h3 class="sec">${t("completed")}</h3>${group("", completed.map(r => li(`<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(100)}</div><span class="pill s-enrolled">${t("completed")}</span>`)), "")}</section>` : ""}
+      <section class="widget"><h3 class="sec">${t("deadlines")}</h3>${group("", due, t("noDeadlines"))}</section>
+      <section class="widget"><h3 class="sec">${t("classFee")}</h3>${group("", pay, t("noClass"))}</section>
+      <section class="widget"><h3 class="sec">${t("announcements")}</h3>${group("", live.slice(0, 5).map(a => annItem(a, t, lang, annSeenAt, false)), t("annNone"))}</section></div>`;
   },
   classes() { return classPicker("classes"); },
   schedule() {
     const act = rows.filter(r => r.m.status !== "completed" && r.c.status !== "completed").sort(byDay);
     const cls = act.map(r => r.c);
-    const cal = weekCalendar(cls, exams, { lang, days: DAYS[lang], title: c => cTitle(c), joinLabel: t("joinClass"), gcalLabel: t("addGcal"), examLinkLabel: t("examLink"), noEvents: t("noClass"), prevLabel: t("prevWeek"), nextLabel: t("nextWeek"), todayLabel: t("today"), weekOffset: weekOff });
+    const cal = weekCalendar(cls, exams, { lang, days: DAYS[lang], title: c => cTitle(c), joinLabel: t("joinClass"), gcalLabel: t("addGcal"), examLinkLabel: t("examLink"), noEvents: t("noClass"), prevLabel: t("prevWeek"), nextLabel: t("nextWeek"), todayLabel: t("today"), weekOffset: weekOff, view: calView });
     return `<div class="rowlinks" style="margin-bottom:10px"><button type="button" class="btn small ghost" id="icsBtn">${t("downloadIcs")}</button></div>` + cal;
   },
   progress() { return classPicker("progress"); },
@@ -484,6 +484,7 @@ function render() {
     const ib = $("#icsBtn");
     if (ib) ib.onclick = () => downloadText("clc-timetable.ics", timetableICS());
     $$("[data-week]").forEach(b => b.onclick = () => { const n = Number(b.dataset.week); weekOff = n === 0 ? 0 : weekOff + n; render(); });
+    $$("[data-cal-view]").forEach(b => b.onclick = () => { calView = b.dataset.calView; render(); });
   }
 }
 function timetableICS() {

@@ -34,7 +34,7 @@ function attStats(list) {
   return { ...c, total: list.length, pct: counted ? Math.round(attended / counted * 100) : null };
 }
 function donut(c) {
-  const tot = c.present + c.late + c.absent + c.excused, R = 40, C = 2 * Math.PI * R, col = { present: "#34C759", late: "#FF9500", absent: "#FF3B30", excused: "#8E8E93" };
+  const tot = c.present + c.late + c.absent + c.excused, R = 40, C = 2 * Math.PI * R, col = { present: "var(--ok)", late: "var(--warn)", absent: "var(--bad)", excused: "var(--sub)" };
   let off = 0;
   const segs = tot ? ["present", "late", "absent", "excused"].map(k => {
     const len = c[k] / tot * C; if (!len) return "";
@@ -42,7 +42,7 @@ function donut(c) {
     off += len; return s;
   }).join("") : "";
   return `<svg viewBox="0 0 120 120" width="108" height="108" role="img" aria-label="${c.pct ?? 0}%"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(120,120,128,.25)" stroke-width="16"/>${segs}
-    <text x="60" y="67" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${c.pct === null ? "–" : c.pct + "%"}</text></svg>`;
+    <text x="60" y="67" text-anchor="middle" font-size="22" font-weight="500" fill="currentColor">${c.pct === null ? "–" : c.pct + "%"}</text></svg>`;
 }
 const pctBar = p => `<div class="pbar"><i style="width:${p ?? 0}%"></i></div>`;
 
@@ -276,7 +276,7 @@ const COMMON_T = {
     noComments: "No comments yet.", comment: "Comment", addComment: "Post comment", comments: "Comments", markDone: "Mark done", done: "Done", taskDone: "Marked as done.",
     overview: "Overview", lessons: "Lessons", work: "Assignments", submitWork: "Your answer or notes", workLink: "Link to your work", submit: "Submit", resubmit: "Resubmit", submitted: "Submitted",
     score: "Score", feedback: "Teacher feedback", dueDate: "Due", noWork: "No assignments yet.", noLessons: "No lesson files yet.", attendance: "Attendance", scores: "Scores",
-    classResources: "Class resources", sessionResources: "Lesson resources", thisWeek: "This week", today: "Today", allStudents: "All my students", chooseClass: "Choose a class", linksTitle: "Class links", place: "Place", months: "months", del: "Delete", confirmDel: "Delete this?", badUrl: "Links must start with https://", video: "Video", kind: "Type", paid: "Paid", edit: "Edit", instructions: "Instructions", schedTitle: "Class time changed", annAll: "All students", annClass: "One class", joinClass: "Join class", prevWeek: "Previous week", nextWeek: "Next week", reschedule: "Reschedule", meetingLink: "Class meeting link (Zoom or Google Meet)" },
+    classResources: "Class resources", sessionResources: "Lesson resources", thisWeek: "This week", today: "Today", allStudents: "All my students", chooseClass: "Choose a class", linksTitle: "Class links", place: "Place", months: "months", del: "Delete", confirmDel: "Delete this?", badUrl: "Links must start with https://", video: "Video", kind: "Type", paid: "Paid", edit: "Edit", instructions: "Instructions", schedTitle: "Class time changed", annAll: "All students", annClass: "One class", joinClass: "Join class", prevWeek: "Previous week", nextWeek: "Next week", reschedule: "Reschedule", meetingLink: "Class meeting link (Zoom or Google Meet)", viewTemplate: "Calendar template", viewWeek: "Week", viewList: "List", viewAgenda: "Agenda" },
   my: { noMsgs: "မက်ဆေ့ချ် မရှိသေးပါ။", typeMsg: "မက်ဆေ့ချ် ရေးပါ…", send: "ပို့မည်", close: "ပိတ်မည်", cancel: "မလုပ်တော့ပါ", ok: "အိုကေ", confirm: "အတည်ပြုမည်", fail: "တစ်ခုခု မှားသွားပါသည်။ ပြန်ကြိုးစားပါ။", refresh: "ပြန်လည်ရယူရန်",
     reportTitle: "အက်ဒမင်သို့ အစီရင်ခံရန်", reportHelp: "ပြဿနာ၊ အကြံပြုချက် သို့မဟုတ် မေးခွန်းကို CLC အက်ဒမင်ထံ ပို့ပါ။ ချက်ချင်း စကားပြောခြင်း မဟုတ်ပါ၊ အက်ဒမင် အားလပ်သည့်အခါ ပြန်ကြားပါမည်။",
     subject: "ခေါင်းစဉ်", message: "စာသား", sendReport: "ပို့မည်", noReports: "ပို့ထားသော အစီရင်ခံစာ မရှိသေးပါ။", reportSent: "ပို့ပြီးပါပြီ", adminReply: "အက်ဒမင် အဖြေ", resolved: "ဖြေရှင်းပြီး", open: "စောင့်ဆိုင်းနေ",
@@ -290,7 +290,7 @@ const COMMON_T = {
     noComments: "မှတ်ချက် မရှိသေးပါ။", comment: "မှတ်ချက်", addComment: "မှတ်ချက် ရေးမည်", comments: "မှတ်ချက်များ", markDone: "ပြီးစီးကြောင်း မှတ်မည်", done: "ပြီးစီး", taskDone: "ပြီးစီးကြောင်း မှတ်ပြီးပါပြီ။",
     overview: "ခြုံငုံ", lessons: "သင်ခန်းစာများ", work: "အလုပ်များ", submitWork: "သင့်အဖြေ သို့မဟုတ် မှတ်ချက်", workLink: "သင့်အလုပ် လင့်ခ်", submit: "ပို့မည်", resubmit: "ပြန်ပို့မည်", submitted: "ပို့ပြီး",
     score: "ရမှတ်", feedback: "ဆရာ၏ အကြံပြုချက်", dueDate: "နောက်ဆုံးရက်", noWork: "အလုပ် မရှိသေးပါ။", noLessons: "သင်ခန်းစာ ဖိုင် မရှိသေးပါ။", attendance: "တက်ရောက်မှု", scores: "ရမှတ်များ",
-    classResources: "အတန်း ဖိုင်များ", sessionResources: "သင်ခန်းစာ ဖိုင်များ", thisWeek: "ဤအပတ်", today: "ယနေ့", allStudents: "ကျောင်းသားအားလုံး", chooseClass: "အတန်း ရွေးပါ", linksTitle: "အတန်း လင့်ခ်များ", place: "နေရာ", months: "လ", del: "ဖျက်မည်", confirmDel: "ဖျက်မလား။", badUrl: "လင့်ခ်သည် https:// ဖြင့် စရပါမည်။", video: "ဗီဒီယို", kind: "အမျိုးအစား", paid: "ပေးချေပြီး", edit: "ပြင်မည်", instructions: "ညွှန်ကြားချက်များ", schedTitle: "အတန်းချိန် ပြောင်းလဲခြင်း", annAll: "ကျောင်းသားအားလုံး", annClass: "အတန်းတစ်ခု", joinClass: "အတန်း ဝင်ရန်", prevWeek: "ပြီးခဲ့သည့် အပတ်", nextWeek: "လာမည့် အပတ်", reschedule: "အချိန် ပြန်ပြင်", meetingLink: "အတန်း အစည်းအဝေး လင့်ခ် (Zoom သို့မဟုတ် Google Meet)" }
+    classResources: "အတန်း ဖိုင်များ", sessionResources: "သင်ခန်းစာ ဖိုင်များ", thisWeek: "ဤအပတ်", today: "ယနေ့", allStudents: "ကျောင်းသားအားလုံး", chooseClass: "အတန်း ရွေးပါ", linksTitle: "အတန်း လင့်ခ်များ", place: "နေရာ", months: "လ", del: "ဖျက်မည်", confirmDel: "ဖျက်မလား။", badUrl: "လင့်ခ်သည် https:// ဖြင့် စရပါမည်။", video: "ဗီဒီယို", kind: "အမျိုးအစား", paid: "ပေးချေပြီး", edit: "ပြင်မည်", instructions: "ညွှန်ကြားချက်များ", schedTitle: "အတန်းချိန် ပြောင်းလဲခြင်း", annAll: "ကျောင်းသားအားလုံး", annClass: "အတန်းတစ်ခု", joinClass: "အတန်း ဝင်ရန်", prevWeek: "ပြီးခဲ့သည့် အပတ်", nextWeek: "လာမည့် အပတ်", reschedule: "အချိန် ပြန်ပြင်", meetingLink: "အတန်း အစည်းအဝေး လင့်ခ် (Zoom သို့မဟုတ် Google Meet)", viewTemplate: "ပြက္ခဒိန် ပုံစံ", viewWeek: "အပတ်", viewList: "စာရင်း", viewAgenda: "အစီအစဉ်" }
 };
 
 /* ---------- Accessible, non-blocking confirmation / prompt sheets (replace native confirm()/prompt()) ---------- */
@@ -393,10 +393,12 @@ function weekCalendar(classes, exams, opts = {}) {
       if (s.day == null) return;
       const tm = sessionTime(s, lang), loc = s.start ? localSession(s, tz) : null, venue = c["venue_" + lang] || "";
       const gcal = s.start ? gcalSessionUrl({ ...c, programName: title }, s, lang) : "";
-      cells[s.day].push(`<details class="cal-ev"><summary><span class="cal-ev-title">${_esc(title)}</span>${tm ? `<span class="cal-time">${_esc(tm)}</span>` : ""}</summary>
+      const meeting = safeUrl(c.zoomUrl);
+      const join = meeting ? `<a class="btn small cal-join" href="${_esc(meeting)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🎥 ${_esc(joinLabel)}</a>` : "";
+      cells[s.day].push(`<details class="cal-ev"><summary><span class="cal-ev-title">${_esc(title)}</span>${tm ? `<span class="cal-time">${_esc(tm)}</span>` : ""}${join}</summary>
         <div class="cal-detail">${venue ? `<small>${_esc(venue)}</small>` : ""}<small>${_esc(tzLabel(tz))}</small>
         ${loc ? `<small>${_esc(COMMON_T[lang === "my" ? "my" : "en"].yourTime)}: ${_esc(days[loc.day] || "")} ${_esc(fmt12(loc.start))} – ${_esc(fmt12(loc.end))}</small>` : ""}
-        <div class="cal-acts">${safeUrl(c.zoomUrl) ? linkBtn(c.zoomUrl, "🎥 " + joinLabel, "") : ""}${gcal ? `<a class="btn small ghost" href="${_esc(gcal)}" target="_blank" rel="noopener">${_esc(gcalLabel)}</a>` : ""}${canReschedule && c.id ? `<a class="btn small ghost" href="#classes/${_esc(c.id)}/info">${_esc(rescheduleLabel)}</a>` : ""}</div></div></details>`);
+        <div class="cal-acts">${meeting ? join : ""}${gcal ? `<a class="btn small ghost" href="${_esc(gcal)}" target="_blank" rel="noopener">${_esc(gcalLabel)}</a>` : ""}${canReschedule && c.id ? `<a class="btn small ghost" href="#classes/${_esc(c.id)}/info">${_esc(rescheduleLabel)}</a>` : ""}</div></div></details>`);
     });
   });
   (exams || []).forEach(e => {
@@ -405,11 +407,13 @@ function weekCalendar(classes, exams, opts = {}) {
     cells[idx].push(`<details class="cal-ev cal-exam"><summary><span class="cal-ev-title">📝 ${_esc(e.title || "")}</span>${e.time ? `<span class="cal-time">${_esc(e.time)}</span>` : ""}</summary>
       <div class="cal-detail">${e.venue ? `<small>${_esc(e.venue)}</small>` : ""}<div class="cal-acts">${safeUrl(e.link) ? linkBtn(e.link, "🔗 " + examLinkLabel, "") : ""}</div></div></details>`);
   });
-  const head = wk.map((d, i) => `<div class="cal-day${isoDay(d) === todayISO ? " today" : ""}"><div class="cal-dh"><b>${_esc(days[i])}</b><small>${_esc(d.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short" }))}</small></div>
+  const view = opts.view || "week", L = COMMON_T[lang === "my" ? "my" : "en"];
+  const head = wk.map((d, i) => `<div class="cal-day${isoDay(d) === todayISO ? " today" : ""}${cells[i].length ? " has-ev" : ""}"><div class="cal-dh"><b>${_esc(days[i])}</b><small>${_esc(d.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short" }))}</small></div>
     <div class="cal-cell">${cells[i].join("") || `<span class="cal-empty">·</span>`}</div></div>`).join("");
-  return `<div class="cal"><div class="cal-nav"><button type="button" class="btn small ghost" data-week="-1" aria-label="${_esc(prevLabel)}">‹</button>
+  return `<div class="cal" data-view="${_esc(view)}"><div class="cal-nav"><button type="button" class="btn small ghost" data-week="-1" aria-label="${_esc(prevLabel)}">‹</button>
       <button type="button" class="btn small ghost" data-week="0">${_esc(todayLabel)}</button><span class="cal-range">${_esc(wk[0].toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short" }))} – ${_esc(wk[6].toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short", year: "numeric" }))}</span>
       <button type="button" class="btn small ghost" data-week="1" aria-label="${_esc(nextLabel)}">›</button></div>
+    <div class="cal-views" role="group" aria-label="${_esc(L.viewTemplate || "Calendar template")}"><button type="button" class="btn small ${view === "week" ? "" : "ghost"}" data-cal-view="week">${_esc(L.viewWeek || "Week")}</button><button type="button" class="btn small ${view === "list" ? "" : "ghost"}" data-cal-view="list">${_esc(L.viewList || "List")}</button><button type="button" class="btn small ${view === "agenda" ? "" : "ghost"}" data-cal-view="agenda">${_esc(L.viewAgenda || "Agenda")}</button></div>
     <div class="cal-grid" data-empty="${_esc(noEvents)}">${head}</div></div>`;
 }
 
