@@ -273,7 +273,7 @@ function classPicker(base) {
   const item = r => {
     const st = statsFor(r.c.id), gp = gradePct(grades.filter(g => g.classId === r.c.id)), done = r.m.status === "completed";
     const sub = base === "progress" ? (gp !== null ? `${t("overall")}: ${gp}%` : t("noGrade")) : scheduleLine(r.c, DAYS[lang], lang);
-    return li(`<button type="button" class="go" data-class="${r.c.id}" data-base="${base}"><span class="grow"><b>${esc(cTitle(r.c))}</b>
+    return li(`<button type="button" class="go" data-class="${esc(r.c.id)}" data-base="${base}"><span class="grow"><b>${esc(cTitle(r.c))}</b>
       <small>${esc(sub)}</small>${base === "classes" && st.pct !== null ? pctBar(st.pct) : ""}</span>
       ${done ? `<span class="pill s-enrolled">${t("completed")}</span>` : gp !== null && base === "classes" ? `<span class="pill">${gp}%</span>` : ""}</button>`);
   };
@@ -414,28 +414,39 @@ async function ensureComments(cid) {
   clsComments[cid] = docs(q);
 }
 async function renderClass(c, tab) {
-  await ensureComments(c.id);
-  $("#title").textContent = cTitle(c);
-  $("#view").innerHTML = `<a class="back" href="#classes">‹ ${t("classes")}</a>
-    <div class="seg full">${CLASS_TABS.map(s => `<button data-sub="${s}" aria-pressed="${s === tab}">${t(s)}</button>`).join("")}</div>${CLASS_BODY[tab](c)}`;
-  $$("[data-sub]").forEach(b => b.onclick = () => location.hash = `#classes/${c.id}/${b.dataset.sub}`);
-  CLASS_BIND[tab](c);
+  const view = $("#view"), title = cTitle(c); view.setAttribute("aria-busy", "true");
+  try {
+    await ensureComments(c.id);
+    $("#title").textContent = title;
+    view.innerHTML = `<a class="back" href="#classes">‹ ${t("classes")}</a>
+      <div class="seg full">${CLASS_TABS.map(s => `<button type="button" data-sub="${s}" aria-pressed="${s === tab}">${t(s)}</button>`).join("")}</div>${CLASS_BODY[tab](c)}`;
+    $$("[data-sub]").forEach(b => b.onclick = () => location.hash = `#classes/${c.id}/${b.dataset.sub}`);
+    CLASS_BIND[tab](c);
+  } catch (e) {
+    console.error(e);
+    view.innerHTML = `<a class="back" href="#classes">‹ ${t("classes")}</a><ul class="group"><li class="empty"><div>${esc(t("loadFail"))}</div></li></ul>`;
+  } finally { view.setAttribute("aria-busy", "false"); }
 }
 function renderProgress(c) {
-  const r = rows.find(x => x.c.id === c.id), st = statsFor(c.id), g = classGrades(c), gp = gradePct(g), rv = reviews.some(x => x.classId === c.id);
-  const hist = entries.filter(e => e.classId === c.id).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(e =>
-    li(`<div class="grow"><b>${fmt(e.date)}</b></div><span class="pill att-s-${esc(e.status)}">${esc(t(e.status))}</span>`));
-  const gHtml = g.length ? [li(`<div class="grow"><b>${t("overall")}</b>${pctBar(gp)}</div><b>${gp}%</b>`), ...g.map(x => li(`<div class="grow"><b>${esc(x.title)}</b>${x.comment ? `<small>${esc(x.comment)}</small>` : ""}</div><b>${esc(x.score)} / ${esc(x.max)}</b><span class="pill">${pctOf(x)}%</span>`))] : [];
-  const done = r.m.status === "completed";
-  $("#title").textContent = cTitle(c);
-  $("#view").innerHTML = `<a class="back" href="#progress">‹ ${t("progress")}</a>
-    <div class="group att-sum">${donut(st)}<div class="grow"><b>${esc(cTitle(c))}</b>${pctBar(st.pct)}
-      ${st.total ? `<small>${t("present")} ${st.present} · ${t("late")} ${st.late} · ${t("absent")} ${st.absent} · ${t("excused")} ${st.excused}</small>` : `<small>${t("noAtt")}</small>`}</div></div>
-    <p class="sub">${t("history")}</p>${group("", hist, t("noAtt"))}
-    <h3 class="sec">${t("scores")}</h3>${group("", gHtml, t("noGrade"))}
-    <h3 class="sec">${t("homework")}</h3>${group("", classSubs(c).filter(s => s.score !== null && s.score !== undefined).map(s => li(`<div class="grow"><b>${esc((hw.find(x => x.id === s.homeworkId) || {}).title || t("homework"))}</b>${s.feedback ? `<small>${esc(s.feedback)}</small>` : ""}</div><b>${esc(s.score)} / 100</b><span class="pill">${esc(s.score)}%</span>`)), t("noGrade"))}
-    <h3 class="sec">${t("certs")}</h3><ul class="group">${done ? li(`<div class="grow"><b>${esc(cTitle(c))}</b><small>${fmt(r.m.completedAt)}</small>${rv ? "" : `<small>${t("reviewNeed")}</small>`}</div>
-      ${rv ? `<button class="btn small" data-cert="${r.m.id}">${t("view")}</button>` : `<button class="btn small" data-review="${c.id}">${t("reviewBtn")}</button>`}`) : `<li class="empty"><div>${t("noCert")}</div></li>`}</ul>`;
+  const view = $("#view"); view.setAttribute("aria-busy", "true");
+  try {
+    const r = rows.find(x => x.c.id === c.id) || { m: {} }, st = statsFor(c.id), g = classGrades(c), gp = gradePct(g), rv = reviews.some(x => x.classId === c.id);
+    const hist = entries.filter(e => e.classId === c.id).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 30).map(e =>
+      li(`<div class="grow"><b>${fmt(e.date)}</b></div><span class="pill att-s-${esc(e.status)}">${esc(t(e.status))}</span>`));
+    const gHtml = g.length ? [li(`<div class="grow"><b>${t("overall")}</b>${pctBar(gp)}</div><b>${gp}%</b>`), ...g.map(x => li(`<div class="grow"><b>${esc(x.title)}</b>${x.comment ? `<small>${esc(x.comment)}</small>` : ""}</div><b>${esc(x.score)} / ${esc(x.max)}</b><span class="pill">${pctOf(x)}%</span>`))] : [];
+    const done = r.m.status === "completed";
+    $("#title").textContent = cTitle(c);
+    view.innerHTML = `<a class="back" href="#progress">‹ ${t("progress")}</a>
+      <div class="group att-sum">${donut(st)}<div class="grow"><b>${esc(cTitle(c))}</b>${pctBar(st.pct)}
+        ${st.total ? `<small>${t("present")} ${st.present} · ${t("late")} ${st.late} · ${t("absent")} ${st.absent} · ${t("excused")} ${st.excused}</small>` : `<small>${t("noAtt")}</small>`}</div></div>
+      <p class="sub">${t("history")}</p>${group("", hist, t("noAtt"))}
+      <h3 class="sec">${t("scores")}</h3>${group("", gHtml, t("noGrade"))}
+      <h3 class="sec">${t("homework")}</h3>${group("", classSubs(c).filter(s => s.score !== null && s.score !== undefined).map(s => li(`<div class="grow"><b>${esc((hw.find(x => x.id === s.homeworkId) || {}).title || t("homework"))}</b>${s.feedback ? `<small>${esc(s.feedback)}</small>` : ""}</div><b>${esc(s.score)} / 100</b><span class="pill">${esc(s.score)}%</span>`)), t("noGrade"))}
+      <h3 class="sec">${t("certs")}</h3><ul class="group">${done ? li(`<div class="grow"><b>${esc(cTitle(c))}</b><small>${fmt(r.m.completedAt)}</small>${rv ? "" : `<small>${t("reviewNeed")}</small>`}</div>
+        ${rv ? `<button class="btn small" data-cert="${r.m.id}">${t("view")}</button>` : `<button class="btn small" data-review="${c.id}">${t("reviewBtn")}</button>`}`) : `<li class="empty"><div>${t("noCert")}</div></li>`}</ul>`;
+  } catch (e) {
+    console.error(e); view.innerHTML = `<a class="back" href="#progress">‹ ${t("progress")}</a><ul class="group"><li class="empty"><div>${esc(t("loadFail"))}</div></li></ul>`;
+  } finally { view.setAttribute("aria-busy", "false"); }
 }
 
 function render() {
@@ -529,7 +540,7 @@ addEventListener("resize", fitCert);
 /* ---------- Clicks: teacher profile, message thread, certificate ---------- */
 $("#view").addEventListener("click", e => {
   const tb = e.target.closest("[data-teacher]"), th = e.target.closest("[data-thread]"), cb = e.target.closest("[data-cert]"), hb = e.target.closest("[data-help]"), rb = e.target.closest("[data-review]"), cb2 = e.target.closest("[data-class]");
-  if (cb2) { const base = cb2.dataset.base || "classes"; location.hash = base === "progress" ? `#progress/${cb2.dataset.class}` : `#classes/${cb2.dataset.class}/overview`; return; }
+  if (cb2) { e.preventDefault(); const base = cb2.dataset.base || "classes"; location.hash = base === "progress" ? `#progress/${cb2.dataset.class}` : `#classes/${cb2.dataset.class}/overview`; return; }
   if (hb) showSheet(`<h3>${t("help")}</h3><div style="margin-top:12px">${videoBlock(guides.student, "▶ " + t("watch"))}</div>`);
   if (rb) openReview(rb.dataset.review);
   if (tb) {

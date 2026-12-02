@@ -393,16 +393,17 @@ function weekCalendar(classes, exams, opts = {}) {
       if (s.day == null) return;
       const tm = sessionTime(s, lang), loc = s.start ? localSession(s, tz) : null, venue = c["venue_" + lang] || "";
       const gcal = s.start ? gcalSessionUrl({ ...c, programName: title }, s, lang) : "";
-      cells[s.day].push(`<div class="cal-ev"><b>${_esc(title)}</b>${tm ? `<span class="cal-time">${_esc(tm)}</span>` : ""}${venue ? `<small>${_esc(venue)}</small>` : ""}<small>${_esc(tzLabel(tz))}</small>
+      cells[s.day].push(`<details class="cal-ev"><summary><span class="cal-ev-title">${_esc(title)}</span>${tm ? `<span class="cal-time">${_esc(tm)}</span>` : ""}</summary>
+        <div class="cal-detail">${venue ? `<small>${_esc(venue)}</small>` : ""}<small>${_esc(tzLabel(tz))}</small>
         ${loc ? `<small>${_esc(COMMON_T[lang === "my" ? "my" : "en"].yourTime)}: ${_esc(days[loc.day] || "")} ${_esc(fmt12(loc.start))} – ${_esc(fmt12(loc.end))}</small>` : ""}
-        <div class="cal-acts">${safeUrl(c.zoomUrl) ? linkBtn(c.zoomUrl, "🎥 " + joinLabel, "") : ""}${gcal ? `<a class="btn small ghost" href="${_esc(gcal)}" target="_blank" rel="noopener">${_esc(gcalLabel)}</a>` : ""}${canReschedule && c.id ? `<a class="btn small ghost" href="#classes/${_esc(c.id)}/info">${_esc(rescheduleLabel)}</a>` : ""}</div></div>`);
+        <div class="cal-acts">${safeUrl(c.zoomUrl) ? linkBtn(c.zoomUrl, "🎥 " + joinLabel, "") : ""}${gcal ? `<a class="btn small ghost" href="${_esc(gcal)}" target="_blank" rel="noopener">${_esc(gcalLabel)}</a>` : ""}${canReschedule && c.id ? `<a class="btn small ghost" href="#classes/${_esc(c.id)}/info">${_esc(rescheduleLabel)}</a>` : ""}</div></div></details>`);
     });
   });
   (exams || []).forEach(e => {
     const iso = String(e.date || "").slice(0, 10); if (!iso || iso < firstISO || iso > lastISO) return;
     const idx = wk.findIndex(d => isoDay(d) === iso); if (idx < 0) return;
-    cells[idx].push(`<div class="cal-ev cal-exam"><b>📝 ${_esc(e.title || "")}</b>${e.time ? `<span class="cal-time">${_esc(e.time)}</span>` : ""}${e.venue ? `<small>${_esc(e.venue)}</small>` : ""}
-      <div class="cal-acts">${safeUrl(e.link) ? linkBtn(e.link, "🔗 " + examLinkLabel, "") : ""}</div></div>`);
+    cells[idx].push(`<details class="cal-ev cal-exam"><summary><span class="cal-ev-title">📝 ${_esc(e.title || "")}</span>${e.time ? `<span class="cal-time">${_esc(e.time)}</span>` : ""}</summary>
+      <div class="cal-detail">${e.venue ? `<small>${_esc(e.venue)}</small>` : ""}<div class="cal-acts">${safeUrl(e.link) ? linkBtn(e.link, "🔗 " + examLinkLabel, "") : ""}</div></div></details>`);
   });
   const head = wk.map((d, i) => `<div class="cal-day${isoDay(d) === todayISO ? " today" : ""}"><div class="cal-dh"><b>${_esc(days[i])}</b><small>${_esc(d.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short" }))}</small></div>
     <div class="cal-cell">${cells[i].join("") || `<span class="cal-empty">·</span>`}</div></div>`).join("");

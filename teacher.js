@@ -348,14 +348,14 @@ const BIND = {
     $("#eadd").onclick = guard(async () => {
       const f = $("#ef").elements; if (!f.title.value.trim() || !f.date.value) return toast(t("needExam"));
       if (f.link.value.trim() && !safeUrl(f.link.value)) return toast(t("badUrl"));
-      const e = { classId: c.id, title: f.title.value.trim(), date: f.date.value, time: f.time.value.trim(), venue: f.venue.value.trim(), link: safeUrl(f.link.value), kind: f.kind.value, instructions: f.instructions.value.trim(), updatedAt: FV.serverTimestamp() };
+      const e = { classId: c.id, title: f.title.value.trim(), date: f.date.value, time: f.time.value.trim(), venue: f.venue.value.trim(), link: safeUrl(f.link.value), kind: f.kind.value, instructions: f.instructions.value.trim() };
       if (f.id.value) {
         const id = f.id.value;
-        await db.collection("exams").doc(id).update(e);
+        await db.collection("exams").doc(id).update({ ...e, updatedAt: FV.serverTimestamp() });
         Object.assign(d.exams.find(x => x.id === id) || {}, e);
       } else {
-        e.createdAt = FV.serverTimestamp();
-        const ref = await db.collection("exams").add(e); d.exams.push({ ...e, id: ref.id });
+        const created = { ...e, createdAt: FV.serverTimestamp() };   // exams create rule has no updatedAt
+        const ref = await db.collection("exams").add(created); d.exams.push({ ...created, id: ref.id });
       }
       render();
     });
