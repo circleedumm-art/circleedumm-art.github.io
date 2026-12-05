@@ -215,7 +215,7 @@ function notifications(todayStr) {   // upcoming exams + homework due + (announc
   const out = [];
   exams.filter(e => String(e.date) >= todayStr).forEach(e => {
     const r = rows.find(x => x.c.id === e.classId), kind = e.kind === "assignment" ? t("work") : t("exams");
-    out.push({ when: String(e.date), html: li(`<div class="grow"><b>${esc(e.title)}</b><small>${esc(kind)} · ${esc(r ? cTitle(r.c) : "")} · ${fmt(e.date)} ${esc(e.time || "")}</small></div>${safeUrl(e.link) ? `<a class="btn small ghost" href="${esc(e.link)}" target="_blank" rel="noopener">🔗</a>` : ""}`) });
+    out.push({ when: String(e.date), html: li(`<div class="grow"><b>${esc(e.title)}</b><small>${esc(kind)} · ${esc(r ? cTitle(r.c) : "")} · ${fmt(e.date)} ${esc(e.time || "")}</small></div>`) });
   });
   hw.filter(h => String(h.dueDate) >= todayStr).forEach(h => {
     const r = rows.find(x => x.c.id === h.classId), sub = hwSubs.find(s => s.homeworkId === h.id), done = !!sub;
@@ -229,27 +229,33 @@ const VIEW = {
     const next = nextSession(active), live = ann.filter(a => annIsLive(a));
     const todayStr = new Date().toLocaleDateString("en-CA");
     const due = notifications(todayStr);
-    const completed = rows.filter(r => r.m.status === "completed");
-    const cards = active.map(r => {
-      const ci = courseInfo(r.c), st = statsFor(r.c.id), gp = gradePct(grades.filter(g => g.classId === r.c.id));
-      const pct = ci && ci.total ? Math.min(100, Math.round(entries.filter(e => e.classId === r.c.id && e.status !== "absent").length / ci.total * 100)) : st.pct;
-      return li(`<button type="button" class="go" data-class="${esc(r.c.id)}" data-base="classes"><span class="grow"><b>${esc(cTitle(r.c))}</b>
-        <small>${esc(whenText(r.c, DAYS[lang], lang))}</small>${pct !== null ? pctBar(pct) : ""}
-        <small>${ci ? esc(durationText(r.c, lang)) : ""}${gp !== null ? ` · ${t("overall")} ${gp}%` : ""}</small></span></button>`);
-    });
-    const pay = active.map(r => {
-      const bal = Math.max(0, Number(r.c.priceMMK || 0) - Number(r.m.paidMMK || 0));
-      return li(`<div class="grow"><b>${esc(cTitle(r.c))}</b><small>${t("paid")}: ${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")}</small></div><span class="pill ${bal ? "s-pending" : "s-active"}">${bal ? `${t("balance")} ${bal.toLocaleString()}` : t("paid")}</span>`);
-    });
+    const activeIds = new Set(active.map(r => r.c.id));
+    const att = attStats(entries.filter(e => activeIds.has(e.classId)).map(e => e.status));
+    const fee = active.reduce((a, r) => { const paid = Number(r.m.paidMMK || 0); a.paid += paid; a.due += Math.max(0, Number(r.c.priceMMK || 0) - paid); return a; }, { paid: 0, due: 0 });
     return `<div class="dash-board"><section class="ios-hero widget-hero"><p class="note">${t("hi")}, ${esc(me.name.split(" ")[0])}</p>
         <div class="ios-grid"><div class="ios-metric"><b>${active.length}</b><small>${t("enrolled")}</small></div>
         <div class="ios-metric"><b>${rows.filter(r => r.m.status === "completed").length}</b><small>${t("completed")}</small></div></div></section>
-      <section class="widget"><h3 class="sec">${t("next")}</h3>${group("", next ? [li(`<div class="grow"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>${linkBtn(next.r.c.zoomUrl, "🎥 " + t("zoom"), "")}`)] : [], t("noClass"))}</section>
-      <section class="widget"><h3 class="sec">${t("classes")}</h3>${group("", cards, t("noClass"))}</section>
-      ${completed.length ? `<section class="widget"><h3 class="sec">${t("completed")}</h3>${group("", completed.map(r => li(`<div class="grow"><b>${esc(cTitle(r.c))}</b>${pctBar(100)}</div><span class="pill s-enrolled">${t("completed")}</span>`)), "")}</section>` : ""}
-      <section class="widget"><h3 class="sec">${t("deadlines")}</h3>${group("", due, t("noDeadlines"))}</section>
-      <section class="widget"><h3 class="sec">${t("classFee")}</h3>${group("", pay, t("noClass"))}</section>
-      <section class="widget"><h3 class="sec">${t("announcements")}</h3>${group("", live.slice(0, 5).map(a => annItem(a, t, lang, annSeenAt, false)), t("annNone"))}</section></div>`;
+      <a class="widget widget-wide w-next" href="#schedule" aria-label="${esc(`${t("next")} — ${t("schedule")}`)}">
+        <header class="widget-head"><h3 class="sec">${t("next")}</h3></header>
+        ${next ? `<div class="w-next-body"><b>${esc(cTitle(next.r.c))}</b><span class="when">${esc(whenText(next.r.c, DAYS[lang], lang))}</span><small>${esc(next.r.c["venue_" + lang] || "")}</small></div>` : `<p class="note">${t("noClass")}</p>`}
+      </a>
+      <a class="widget w-att" href="#progress" aria-label="${esc(`${t("streak")} — ${t("progress")}`)}">
+        <header class="widget-head"><h3 class="sec">${t("streak")}</h3></header>
+        <div class="w-ring">${donut(att)}<div class="w-ring-copy">${att.total ? `<b>${att.total}</b><small>${t("sessions")}</small><small>${t("present")} ${att.present} · ${t("late")} ${att.late}</small>` : `<small>${t("noAtt")}</small>`}</div></div>
+      </a>
+      <a class="widget w-balance" href="#settings" aria-label="${esc(`${t("balance")} — ${t("settings")}`)}">
+        <header class="widget-head"><h3 class="sec">${t("classFee")}</h3></header>
+        <div class="w-metric"><b>${fee.due.toLocaleString()}</b><small>${t("balance")} · ${t("mmk")}</small></div>
+        <p class="w-sub">${t("paid")}: ${fee.paid.toLocaleString()} ${t("mmk")}</p>
+      </a>
+      <a class="widget widget-wide w-deadlines" href="#schedule" aria-label="${esc(`${t("deadlines")} — ${t("schedule")}`)}">
+        <header class="widget-head"><h3 class="sec">${t("deadlines")}</h3></header>
+        ${group("", due, t("noDeadlines"))}
+      </a>
+      <a class="widget widget-wide w-ann" href="#announcements" aria-label="${esc(`${t("announcements")} — ${t("announcements")}`)}">
+        <header class="widget-head"><h3 class="sec">${t("announcements")}</h3></header>
+        ${group("", live.slice(0, 5).map(a => annItem(a, t, lang, annSeenAt, false)), t("annNone"))}
+      </a></div>`;
   },
   classes() { return classPicker("classes"); },
   schedule() {
@@ -436,7 +442,7 @@ const CLASS_BIND = {
 };
 
 async function ensureComments(cid) {
-  if (clsComments[cid]) return;
+  if (!cid || clsComments[cid]) return;
   const q = await safe(db.collection("materialComments").where("classId", "==", cid).get());
   clsComments[cid] = docs(q);
 }
@@ -489,12 +495,12 @@ function render() {
   let v = parts[0] === "today" ? "dashboard" : parts[0] === "profile" ? "settings" : parts[0];
   const id = parts[1], tab = parts[2];
   if (v === "classes" && id) {
-    const c = rows.find(x => x.c.id === id);
-    if (c) { $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#classes")); return renderClass(c, CLASS_TABS.includes(tab) ? tab : "overview"); }
+    const r = rows.find(x => x.c.id === id);
+    if (r) { $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#classes")); return renderClass(r.c, CLASS_TABS.includes(tab) ? tab : "overview"); }
   }
   if (v === "progress" && id) {
-    const c = rows.find(x => x.c.id === id);
-    if (c) { $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#progress")); return renderProgress(c); }
+    const r = rows.find(x => x.c.id === id);
+    if (r) { $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#progress")); return renderProgress(r.c); }
   }
   const view = VIEW[v] ? v : "dashboard";
   $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + view));
@@ -647,3 +653,22 @@ function openReview(cid) {
     catch (e) { console.error(e); toast(t("fail")); }
   };
 }
+
+/* ---------- Light press ripple: one delegated pointerdown handler ---------- */
+const rippleTarget = ".btn,.go,.tabs a,.seg button";
+document.addEventListener("pointerdown", e => {
+  if ((e.pointerType === "mouse" && e.button !== 0) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = e.target.closest(rippleTarget);
+  if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+  const box = el.getBoundingClientRect();
+  const size = Math.max(box.width, box.height) * 2;
+  const wave = document.createElement("span");
+  wave.className = "ripple";
+  wave.setAttribute("aria-hidden", "true");
+  wave.style.width = wave.style.height = `${size}px`;
+  wave.style.left = `${e.clientX - box.left - size / 2}px`;
+  wave.style.top = `${e.clientY - box.top - size / 2}px`;
+  el.appendChild(wave);
+  wave.addEventListener("animationend", () => wave.remove(), { once: true });
+  setTimeout(() => wave.remove(), 700);   // safety net if the animation never ends (hidden tab, motion switched off mid-press)
+}, { passive: true });

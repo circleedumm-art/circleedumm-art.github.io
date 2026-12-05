@@ -496,7 +496,7 @@ body.install-open{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 .setup-card .note{max-width:46ch}
 .setup-card .form{margin-top:16px}
 .req{color:var(--bad-text);font-weight:700}
-.ios-hero{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-t);border-radius:24px;padding:20px;box-shadow:var(--shadow-2);margin-bottom:6px;position:relative;overflow:hidden}
+.ios-hero{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:var(--accent-t);border-radius:22px;padding:20px;box-shadow:var(--shadow-2);margin-bottom:6px;position:relative;overflow:hidden}
 .ios-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
 .ios-hero .note{color:rgba(255,255,255,.84);margin-bottom:12px}
 .ios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -808,15 +808,91 @@ main[tabindex="-1"]:focus{outline:none}
 .btn.wide{display:block;width:100%}
 .btn.danger{background:rgba(181,71,63,.13);color:var(--bad-text)}
 .btn[disabled],.btn:disabled{opacity:.55;cursor:not-allowed}
-.dash-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start;margin-top:10px}
-.dash-board .widget-hero{grid-column:1/-1}
-.widget,.ios-metric{background:var(--card);border:.5px solid var(--line);border-radius:20px;box-shadow:inset 0 1px 0 var(--card-edge),var(--shadow);padding:14px 16px;min-width:0;overflow:hidden}
-.widget .sec{margin-top:0;margin-bottom:8px;font-size:16px;font-weight:600}
-.widget .group{margin:0}
+/* ---------- iOS-style widget system ----------
+   One radius, one hairline, one highlight, one two-layer shadow and one type scale
+   (17 / 15 / 13px) on an 8px spacing grid for every dashboard widget. */
+.dash-board{
+  --w-pad:16px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  align-items:stretch;
+  margin-top:8px;
+  font-feature-settings:"ss01" 1,"cv11" 1,"tnum" 1;
+}
+.dash-board>.widget-hero,
+.dash-board>.widget-wide{grid-column:1/-1}
+.widget{
+  --w-pad:16px;
+  position:relative;
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  padding:var(--w-pad);
+  border:.5px solid var(--line);
+  border-radius:22px;
+  background:var(--card);
+  color:var(--text);
+  text-decoration:none;
+  box-shadow:inset 0 1px 0 var(--card-edge),0 1px 2px rgba(15,35,70,.05),0 14px 32px -18px rgba(15,35,70,.28);
+  font-size:15px;
+  line-height:1.45;
+  font-feature-settings:"ss01" 1,"cv11" 1,"tnum" 1;
+  transition:transform .35s var(--ease-out),box-shadow .35s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease);
+}
+:root[data-theme=dark] .widget{box-shadow:inset 0 1px 0 var(--card-edge),0 1px 2px rgba(0,0,0,.35),0 16px 36px -20px rgba(0,0,0,.7)}
+@supports (corner-shape:squircle){
+  .widget,.ios-hero,.ios-metric{border-radius:22px;corner-shape:squircle}
+}
+a.widget{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a.widget:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 var(--card-edge),0 2px 4px rgba(15,35,70,.06),0 20px 40px -20px rgba(15,35,70,.32)}
+.widget-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  margin:calc(-1 * var(--w-pad)) calc(-1 * var(--w-pad)) 8px;
+  padding:8px var(--w-pad);
+  border-bottom:.5px solid var(--line);
+  border-radius:22px 22px 0 0;
+  background:var(--glass);
+  -webkit-backdrop-filter:saturate(180%) blur(18px);
+  backdrop-filter:saturate(180%) blur(18px);
+}
+.widget-head .sec,
+.widget .sec{font-size:17px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0}
+.widget-head::after{content:"›";margin-left:auto;color:var(--sub);font-size:22px;line-height:1;transition:transform .3s var(--ease-out)}
+a.widget:hover .widget-head::after{transform:translateX(2px)}
+.widget .note,.widget small,.widget .sub{font-size:13px;line-height:1.45;color:var(--sub)}
+.widget .group{margin:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.widget .group>li,.widget .group>label{padding:8px 0}
+.widget .group>li+li::before,.widget .group>label+label::before{left:0;right:0}
+.widget .group>li:first-child,.widget .group>label:first-child{padding-top:0}
+.widget .group>li:last-child,.widget .group>label:last-child{padding-bottom:0}
 .widget .group .item:last-child{border-bottom:none}
 .widget b,.widget strong,.ios-metric b,.ios-metric strong{font-weight:500}
-.dash-board .ios-hero{border-radius:24px}
-@media(max-width:720px){.dash-board{grid-template-columns:1fr}.dash-board .widget-hero{grid-column:auto}}
+.widget .item .grow{min-width:0}
+.widget .item .grow b{display:block;overflow-wrap:anywhere}
+.widget .item .grow small{display:block;margin-top:2px}
+.widget .item .pill{flex:none;margin-top:2px}
+.widget-wide .group{overflow-wrap:anywhere}
+.w-next-body{display:grid;gap:2px}
+.w-next-body b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.w-next-body .when{display:block;font-size:15px;color:var(--link);font-weight:500}
+.w-next-body small{display:block}
+.w-ring{display:flex;align-items:center;gap:16px;min-width:0}
+.w-ring svg{flex:none;width:88px;height:88px;color:var(--text)}
+.w-ring-copy{min-width:0}
+.w-ring-copy b,.w-metric b{display:block;font-size:28px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.w-ring-copy small,.w-metric small{display:block}
+.w-ring-copy b+small,.w-metric small{margin-top:2px}
+.w-sub{margin-top:8px;font-size:13px;color:var(--sub)}
+.ios-hero,.ios-metric{font-feature-settings:"ss01" 1,"cv11" 1,"tnum" 1}
+.dash-board .ios-hero{border-radius:22px;margin-bottom:0}
+@media(max-width:720px){
+  .dash-board{grid-template-columns:1fr}
+  .dash-board>.widget-hero,.dash-board>.widget-wide{grid-column:auto}
+}
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
 #list>.item{margin:0}
 .go{display:block;width:100%;box-sizing:border-box;border-radius:14px;overflow:hidden;text-align:left}
@@ -850,3 +926,29 @@ main[tabindex="-1"]:focus{outline:none}
 /* Consistent typography: no heavy bold text in dashboards, calendar, attendance, lists */
 b,strong{font-weight:500}
 .pill,.sec,.item .grow b,.info b,.ios-metric b,.widget b,.widget strong,.att-key i,.att-dot,.att-pct,.att-read,.cal b,.cal strong,.cal-dh b,.cal-time,.cal-ev-title,.cal-views .btn{font-weight:500;font-family:var(--font)}
+
+/* ---------- Light press ripple (pointerdown, transform + opacity only) ---------- */
+.btn,.go,.tabs a,.seg button{position:relative;overflow:hidden}
+.ripple{position:absolute;z-index:0;display:block;border-radius:50%;background:currentColor;opacity:0;pointer-events:none;transform:scale(0);
+  animation:ripple .55s var(--ease-out) forwards}
+@keyframes ripple{0%{opacity:.16;transform:scale(0)}100%{opacity:0;transform:scale(1)}}
+@media(hover:hover){
+  .btn:active,.go:active,.tabs a:active,.seg button:active{transform:scale(.97)!important;translate:none!important;scale:none!important}
+  .tabs a:active,.seg button:active{transform:scale(.94)!important}
+}
+a.widget:active{transform:scale(.98)}
+
+@media(prefers-reduced-motion:reduce){
+  .ripple{display:none!important;animation:none!important}
+  .btn:active,.go:active,.tabs a:active,.seg button:active{transform:none!important;translate:none!important;scale:none!important}
+  a.widget:hover,a.widget:active{transform:none;box-shadow:inset 0 1px 0 var(--card-edge),var(--shadow)}
+  a.widget:hover .widget-head::after{transform:none}
+  .widget-head::after{transition:none!important}
+}
+
+@media(forced-colors:active){
+  .widget,.widget-head,.ios-hero,.ios-metric{border:1px solid CanvasText;box-shadow:none;background:Canvas;color:CanvasText}
+  .widget .group>li+li::before,.widget .group>label+label::before{border-top-color:CanvasText}
+  .widget-head::after{color:CanvasText}
+  .ripple{display:none!important}
+}

@@ -9,7 +9,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-let lang = store.get("clc_lang") || "en", me = null, ready = false, programs = [], classes = [], members = [], cache = {}, cur = {}, rt = 0, msgs = [], reports = [], tp = {}, guides = {}, ann = [], annSeenAt = 0, sprof = [], hwSubsAll = [], weekOff = 0, calView = "week";
+let lang = store.get("clc_lang") || "en", me = null, ready = false, programs = [], classes = [], members = [], cache = {}, cur = {}, rt = 0, msgs = [], reports = [], tp = {}, guides = {}, ann = [], annSeenAt = 0, sprof = [], hwSubsAll = [], attDocs = [], examDocs = [], weekOff = 0, calView = "week";
 
 const DAYS = {
   en: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -17,6 +17,7 @@ const DAYS = {
 };
 const T = {
   en: { skip: "Skip to main content", dashboard: "Dashboard", classes: "Classes", schedule: "Schedule", progress: "Progress", settings: "Settings", profile: "Profile", site: "Site", logout: "Log out", hi: "Hello", noClass: "No classes assigned to you yet.", students: "students",
+    next: "Next class", balance: "Balance", classFee: "Class fees", mmk: "MMK", deadlines: "Deadlines", noDeadlines: "No upcoming exams or assignments.", noAtt: "No attendance recorded yet.",
     att: "Attendance", grades: "Grades", exams: "Exams", homework: "Homework", info: "Class", date: "Date", present: "Present", late: "Late", absent: "Absent", excused: "Excused",
     markAll: "Mark all present", saveAtt: "Save attendance", savedAtt: "Attendance saved", noMarks: "Mark at least one student first.", noStudents: "No students in this class yet.",
     student: "Student", title: "Title", score: "Score", outOf: "Out of", comment: "Comment", addGrade: "Add grade", noGrades: "No grades yet.", badScore: "Enter a title and a score between 0 and the maximum.",
@@ -27,6 +28,7 @@ const T = {
     name: "Name", id: "Login ID", email: "Email", phone: "Phone", location: "Location", about: "About me", mine: "My details", save: "Save", saved: "Saved",
     pw: "Change password", cur: "Current password", nw: "New password", change: "Change password", pwOk: "Password changed", pwBad: "Current password is wrong, or the new one is too short (minimum 6).", payAdmin: "Payments are recorded by the CLC admin." },
   my: { skip: "အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", dashboard: "ဒက်ရှ်ဘုတ်", classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", settings: "ဆက်တင်", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်", hi: "မင်္ဂလာပါ", noClass: "သင့်ထံ အတန်း မပေးရသေးပါ။", students: "ဦး",
+    next: "နောက် အတန်း", balance: "ကျန်ရှိ", classFee: "အတန်း ကြေး", mmk: "ကျပ်", deadlines: "သတ်မှတ်ရက်များ", noDeadlines: "လာမည့် စာမေးပွဲ/အလုပ် မရှိပါ။", noAtt: "တက်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။",
     att: "တက်ရောက်မှု", grades: "အမှတ်", exams: "စာမေးပွဲ", homework: "အိမ်စာ", info: "အတန်း", date: "ရက်စွဲ", present: "တက်ရောက်", late: "နောက်ကျ", absent: "ပျက်ကွက်", excused: "ခွင့်ယူ",
     markAll: "အားလုံး တက်ရောက်", saveAtt: "တက်ရောက်မှု သိမ်းမည်", savedAtt: "တက်ရောက်မှု သိမ်းပြီးပါပြီ", noMarks: "ကျောင်းသား တစ်ဦးအနည်းဆုံး မှတ်ပါ။", noStudents: "ဤအတန်းတွင် ကျောင်းသား မရှိသေးပါ။",
     student: "ကျောင်းသား", title: "ခေါင်းစဉ်", score: "ရမှတ်", outOf: "အမြင့်ဆုံး", comment: "မှတ်ချက်", addGrade: "အမှတ် ထည့်မည်", noGrades: "အမှတ် မရှိသေးပါ။", badScore: "ခေါင်းစဉ်ထည့်ပြီး ရမှတ်ကို ၀ နှင့် အမြင့်ဆုံးကြား ထည့်ပါ။",
@@ -111,6 +113,12 @@ async function load() {
     programs = docs(pr); classes = docs(cs);
     const ms = await Promise.all(classes.map(c => db.collection("memberships").where("classId", "==", c.id).get()));
     members = ms.flatMap(docs);
+    const [at, ex] = await Promise.all([
+      Promise.all(classes.map(c => db.collection("attendance").where("classId", "==", c.id).get().catch(() => null))),
+      Promise.all(classes.map(c => db.collection("exams").where("classId", "==", c.id).get().catch(() => null)))
+    ]);
+    attDocs = at.flatMap(s => s ? docs(s) : []);
+    examDocs = ex.flatMap(s => s ? docs(s) : []);
     ann = await loadAnnouncements(db, me, classes.map(c => c.id)); annSeenAt = annLast(me.id);
     const [sp, rp, pf] = await Promise.all([db.collection("studentProfiles").get().catch(() => null),
       db.collection("reports").where("fromUid", "==", me.id).get().catch(() => null), db.collection("teacherProfiles").doc(me.id).get().catch(() => null)]);
@@ -146,6 +154,19 @@ const opts = (arr, sel) => arr.map(([v, x]) => `<option value="${esc(v)}" ${Stri
 const fmt = d => { const x = new Date(d + "T00:00"); return isNaN(x) ? esc(d) : x.toLocaleDateString(lang === "my" ? "my-MM" : "en-GB", { day: "numeric", month: "short", year: "numeric" }); };
 const today = () => new Date().toLocaleDateString("en-CA");
 const first = () => (me.name || "").split(" ")[0];
+function nextClassSession() {
+  const now = Date.now();
+  let best = null;
+  for (const c of classes) {
+    if (c.status === "completed") continue;
+    const tz = c.tz || DEFAULT_TZ;
+    for (const sess of sessionsOf(c)) {
+      const d = instantFor(tz, sess.day, sess.start || "00:00");
+      if (d && d.getTime() >= now - 3600e3 && (!best || d < best.d)) best = { d, s: sess, c };
+    }
+  }
+  return best;
+}
 
 /* ---------- Router ---------- */
 function classesHtml() {
@@ -157,11 +178,37 @@ function classesHtml() {
 function dashboardHtml() {
   const totalStu = classes.reduce((a, c) => a + live(c).length, 0);
   const got = ann.filter(a => a.fromUid !== me.id && annIsLive(a)).slice(0, 5);
+  const next = nextClassSession();
+  const att = attStats(attDocs.flatMap(a => Object.values(a.records || {})));
+  const fee = classes.reduce((a, c) => { live(c).forEach(m => { const paid = Number(m.paidMMK || 0); a.paid += paid; a.due += Math.max(0, Number(c.priceMMK || 0) - paid); }); return a; }, { paid: 0, due: 0 });
+  const todayStr = today();
+  const due = examDocs.filter(e => String(e.date) >= todayStr).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(0, 8)
+    .map(e => { const c = classes.find(x => x.id === e.classId);
+      return `<li class="item"><div class="grow"><b>${esc(e.title)}</b><small>${esc(t(e.kind === "assignment" ? "work" : "exams"))} · ${esc(c ? cTitle(c) : "")} · ${fmt(e.date)} ${esc(e.time || "")}</small></div></li>`; });
   return `<div class="dash-board"><section class="ios-hero widget-hero"><p class="note">${t("hi")}, ${esc(first())}</p>
       <div class="ios-grid"><div class="ios-metric"><b>${classes.length}</b><small>${t("classes")}</small></div>
       <div class="ios-metric"><b>${totalStu}</b><small>${t("students")}</small></div></div></section>
-    <section class="widget"><h3 class="sec">${t("classes")}</h3>${classesHtml()}</section>
-    <section class="widget"><h3 class="sec">${t("announcements")}</h3><ul class="group">${got.map(a => annItem(a, t, lang, annSeenAt, false)).join("") || empty(t("annNone"))}</ul></section></div>`;
+    <a class="widget widget-wide w-next" href="#schedule" aria-label="${esc(`${t("next")} — ${t("schedule")}`)}">
+      <header class="widget-head"><h3 class="sec">${t("next")}</h3></header>
+      ${next ? `<div class="w-next-body"><b>${esc(cTitle(next.c))}</b><span class="when">${esc(whenText(next.c, DAYS[lang], lang))}</span><small>${esc(next.c["venue_" + lang] || "")}</small></div>` : `<p class="note">${t("noClass")}</p>`}
+    </a>
+    <a class="widget w-att" href="#progress" aria-label="${esc(`${t("att")} — ${t("progress")}`)}">
+      <header class="widget-head"><h3 class="sec">${t("att")}</h3></header>
+      <div class="w-ring">${donut(att)}<div class="w-ring-copy">${att.total ? `<b>${att.total}</b><small>${t("att")}</small><small>${t("present")} ${att.present} · ${t("late")} ${att.late}</small>` : `<small>${t("noAtt")}</small>`}</div></div>
+    </a>
+    <a class="widget w-balance" href="#classes" aria-label="${esc(`${t("balance")} — ${t("classes")}`)}">
+      <header class="widget-head"><h3 class="sec">${t("classFee")}</h3></header>
+      <div class="w-metric"><b>${fee.due.toLocaleString()}</b><small>${t("balance")} · ${t("mmk")}</small></div>
+      <p class="w-sub">${t("paid")}: ${fee.paid.toLocaleString()} ${t("mmk")}</p>
+    </a>
+    <a class="widget widget-wide w-deadlines" href="#classes" aria-label="${esc(`${t("deadlines")} — ${t("classes")}`)}">
+      <header class="widget-head"><h3 class="sec">${t("deadlines")}</h3></header>
+      <ul class="group">${due.join("") || empty(t("noDeadlines"))}</ul>
+    </a>
+    <a class="widget widget-wide w-ann" href="#announcements" aria-label="${esc(`${t("announcements")} — ${t("announcements")}`)}">
+      <header class="widget-head"><h3 class="sec">${t("announcements")}</h3></header>
+      <ul class="group">${got.map(a => annItem(a, t, lang, annSeenAt, false)).join("") || empty(t("annNone"))}</ul>
+    </a></div>`;
 }
 function scheduleHtml() {
   const act = classes.filter(c => c.status !== "completed").slice().sort((a, b) => firstKey(a) - firstKey(b));
@@ -600,3 +647,22 @@ function bindAttChart() {
     }
   };
 }
+
+/* ---------- Light press ripple: one delegated pointerdown handler ---------- */
+const rippleTarget = ".btn,.go,.tabs a,.seg button";
+document.addEventListener("pointerdown", e => {
+  if ((e.pointerType === "mouse" && e.button !== 0) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const el = e.target.closest(rippleTarget);
+  if (!el || el.disabled || el.getAttribute("aria-disabled") === "true") return;
+  const box = el.getBoundingClientRect();
+  const size = Math.max(box.width, box.height) * 2;
+  const wave = document.createElement("span");
+  wave.className = "ripple";
+  wave.setAttribute("aria-hidden", "true");
+  wave.style.width = wave.style.height = `${size}px`;
+  wave.style.left = `${e.clientX - box.left - size / 2}px`;
+  wave.style.top = `${e.clientY - box.top - size / 2}px`;
+  el.appendChild(wave);
+  wave.addEventListener("animationend", () => wave.remove(), { once: true });
+  setTimeout(() => wave.remove(), 700);   // safety net if the animation never ends (hidden tab, motion switched off mid-press)
+}, { passive: true });
