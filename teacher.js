@@ -59,9 +59,10 @@ function toast(msg) { const el = $("#toast"); el.textContent = msg; el.hidden = 
 
 /* ---------- Load ---------- */
 auth.onAuthStateChanged(async u => {
-  if (!u) { location.replace("index.html"); return; }
+  const loginUrl = "index.html?login=1&next=teacher.html";
+  if (!u) { location.replace(loginUrl); return; }
   try { const d = await db.collection("users").doc(u.uid).get(); me = d.exists ? { id: u.uid, ...d.data() } : null; } catch (e) { console.error(e); }
-  if (!me || me.role !== "teacher") { location.replace(u.email === ADMIN_EMAIL ? "admin.html" : me && me.role === "student" ? "student.html" : "index.html"); return; }
+  if (!me || me.role !== "teacher") { location.replace(u.email === ADMIN_EMAIL ? "admin.html" : me && me.role === "student" ? "student.html" : loginUrl); return; }
   document.body.hidden = false; render();
   if (me.status === "inactive") { $("#view").innerHTML = `<ul class="group"><li class="empty"><div>${t("inactive")}</div></li></ul>`; return; }
   if (missingProfile().length) return;   // profile setup is showing
@@ -95,7 +96,8 @@ function renderSetup() {
     const b = $("#setupSave"); b.disabled = true;
     try {
       await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() });
-      await db.collection("teacherProfiles").doc(me.id).set({ name: me.name, about: d.about, introVideo: safeUrl(tp.introVideo) || "", updatedAt: FV.serverTimestamp() });
+      try { await db.collection("teacherProfiles").doc(me.id).set({ name: me.name, about: d.about, introVideo: safeUrl(tp.introVideo) || "", updatedAt: FV.serverTimestamp() }); }
+      catch (e) { console.warn("teacherProfiles write skipped:", e.code); }
       Object.assign(me, d); toast(t("setupDone")); ready = false;
       await load(); ready = true; render();
     } catch (e) { console.error(e); err.textContent = t("fail"); err.hidden = false; b.disabled = false; }
@@ -116,7 +118,9 @@ async function load() {
     reports = rp ? docs(rp) : []; tp = pf && pf.exists ? pf.data() : {};
     if (!pf || !pf.exists) {   // backfill the profile students see
       const prof = { name: me.name, about: me.about || "", introVideo: "", updatedAt: FV.serverTimestamp() };
-      await db.collection("teacherProfiles").doc(me.id).set(prof).catch(() => null); tp = prof;
+      try { await db.collection("teacherProfiles").doc(me.id).set(prof); }
+      catch (e) { console.warn("teacherProfiles backfill skipped:", e.code); }   // denied write must not block the portal
+      tp = prof;
     }
     const mq = await db.collection("messages").where("teacherId", "==", me.id).get().catch(() => null);
     msgs = mq ? docs(mq) : [];

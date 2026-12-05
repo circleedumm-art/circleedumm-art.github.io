@@ -10,7 +10,7 @@ const store = { get: k => { try { return localStorage.getItem(k); } catch { retu
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth(), db = firebase.firestore(), FV = firebase.firestore.FieldValue;
-let lang = store.get("clc_lang") || "en", me = null, ready = false, weekOff = 0, calView = "week";
+let lang = store.get("clc_lang") || "en", me = null, ready = false, weekOff = 0, calView = "week", setupSkipped = false, accountErrorShown = false;
 let ann = [], annSeenAt = 0, programs = [], rows = [], exams = [], grades = [], entries = [], materials = [], tprof = {}, msgs = [], reports = [], reviews = [], guides = {};
 let hw = [], hwSubs = [], tasks = [], clsComments = {};
 
@@ -27,6 +27,7 @@ const T = {
     pw: "Change password", cur: "Current password", nw: "New password", change: "Change password", pwOk: "Password changed",
     pwBad: "Current password is wrong, or the new one is too short (minimum 6).", loadFail: "Could not load some of your data.",
     inactive: "Your account is inactive. Please contact the CLC admin.", cert: "Certificate of Completion", certify: "This certifies that", done: "has successfully completed",
+    setupLater: "Later", accountErrorTitle: "Account problem", accountError: "We couldn't open your account. Please contact the CLC admin.",
     date: "Date", no: "Certificate no.", material: "Material", open: "Open", noAtt: "No attendance recorded yet.", examLink: "Exam link",
     teacherProfile: "Teacher profile", watchIntro: "Watch intro video", noIntro: "No intro video yet.", noAbout: "No introduction yet.",
     msgTeacher: "Message your teacher", noThreads: "You have no teacher to message yet.", newMsgs: "new", lastMsg: "Last", sessions: "sessions",
@@ -45,6 +46,7 @@ const T = {
     pw: "စကားဝှက် ပြောင်းရန်", cur: "လက်ရှိ စကားဝှက်", nw: "စကားဝှက်အသစ်", change: "စကားဝှက် ပြောင်းမည်", pwOk: "စကားဝှက် ပြောင်းပြီးပါပြီ",
     pwBad: "လက်ရှိ စကားဝှက် မှားနေပါသည် သို့မဟုတ် အသစ်သည် တိုလွန်းသည် (အနည်းဆုံး ၆ လုံး)။", loadFail: "အချက်အလက် အချို့ ဖတ်မရပါ။",
     inactive: "သင့်အကောင့်ကို ရပ်ဆိုင်းထားပါသည်။ CLC အက်ဒမင်ကို ဆက်သွယ်ပါ။", cert: "ပြီးဆုံးကြောင်း လက်မှတ်", certify: "ဤလက်မှတ်ဖြင့် ထောက်ခံပါသည်", done: "သည် အောင်မြင်စွာ ပြီးဆုံးခဲ့ပါသည်",
+    setupLater: "နောက်မှ", accountErrorTitle: "အကောင့် ပြဿနာ", accountError: "သင့်အကောင့်ကို ဖွင့်မရပါ။ CLC အက်ဒမင်ကို ဆက်သွယ်ပါ။",
     date: "ရက်စွဲ", no: "လက်မှတ်အမှတ်", material: "သင်ခန်းစာ ဖိုင်", open: "ဖွင့်မည်", noAtt: "တက်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။", examLink: "စာမေးပွဲ လင့်ခ်",
     teacherProfile: "ဆရာ ပရိုဖိုင်", watchIntro: "မိတ်ဆက်ဗီဒီယို ကြည့်မည်", noIntro: "မိတ်ဆက်ဗီဒီယို မရှိသေးပါ။", noAbout: "မိတ်ဆက် မရှိသေးပါ။",
     msgTeacher: "ဆရာထံ မက်ဆေ့ချ်ပို့ရန်", noThreads: "မက်ဆေ့ချ်ပို့ရန် ဆရာ မရှိသေးပါ။", newMsgs: "အသစ်", lastMsg: "နောက်ဆုံး", sessions: "ကြိမ်",
@@ -76,17 +78,33 @@ function toast(msg) { const el = $("#toast"); el.textContent = msg; el.hidden = 
 
 /* ---------- Load ---------- */
 auth.onAuthStateChanged(async u => {
-  if (!u) { location.replace("index.html"); return; }
-  try { const d = await db.collection("users").doc(u.uid).get(); me = d.exists ? { id: u.uid, ...d.data() } : null; } catch (e) { console.error(e); }
-  if (!me || me.role !== "student") { location.replace(u.email === ADMIN_EMAIL ? "admin.html" : me && me.role === "teacher" ? "teacher.html" : "index.html"); return; }
+  const loginUrl = "index.html?login=1&next=student.html";
+  if (!u) { location.replace(loginUrl); return; }
+  try { const d = await db.collection("users").doc(u.uid).get(); me = d.exists ? { id: u.uid, ...d.data() } : null; } catch (e) { console.error(e); me = null; }
+  if (!me) {   // the account doc is unreadable or missing: explain it here instead of bouncing to the website
+    if (u.email === ADMIN_EMAIL) { location.replace("admin.html"); return; }
+    showAccountError(); return;
+  }
+  if (me.role !== "student") { location.replace(me.role === "teacher" ? "teacher.html" : loginUrl); return; }
   document.body.hidden = false; render();
   if (me.status === "inactive") { $("#view").innerHTML = `<ul class="group"><li class="empty"><div>${t("inactive")}</div></li></ul>`; return; }
-  if (missingProfile().length) return;   // profile setup is showing
+  if (!setupSkipped && missingProfile().length) return;   // profile setup is showing
   await load(); ready = true; render();
 });
 
 const REQUIRED_FIELDS = ["phone", "location"];
 function missingProfile() { return REQUIRED_FIELDS.filter(k => !String(me[k] || "").trim()); }
+
+function showAccountError() {
+  accountErrorShown = true;
+  document.body.hidden = false;
+  document.documentElement.lang = lang;
+  $$("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  const tabs = $(".tabs"); if (tabs) tabs.hidden = true;
+  $("#title").textContent = t("accountErrorTitle");
+  $("#view").innerHTML = `<ul class="group"><li class="empty"><div>${t("accountError")}</div></li></ul>`;
+}
 
 function setupHtml() {
   const f = (n, tag = "input", ac = "") => {
@@ -98,12 +116,17 @@ function setupHtml() {
   return `<section class="setup-card"><p class="setup-kicker">CLC</p><h2>${t("setupTitle")}</h2><p class="note">${t("setupHelp")}</p>
     <form id="setupForm" class="group form" novalidate>${f("phone", "input", "tel")}${f("location", "input", "address-level2")}${f("about", "area")}</form>
     <p class="note err" id="setupErr" hidden role="alert"></p>
-    <button class="btn wide" id="setupSave">${t("setupSave")}</button></section>`;
+    <button class="btn wide" id="setupSave">${t("setupSave")}</button>
+    <button class="btn ghost wide" id="setupLater">${t("setupLater")}</button></section>`;
 }
 function renderSetup() {
   const tabs = $(".tabs"); if (tabs) tabs.hidden = true;
   $("#title").textContent = t("setupTitle");
   $("#view").innerHTML = setupHtml();
+  $("#setupLater").onclick = async () => {   // never trap a student on this card
+    setupSkipped = true; ready = false;
+    await load(); ready = true; render();
+  };
   $("#setupSave").onclick = async () => {
     const f = $("#setupForm").elements, d = { phone: f.phone.value.trim(), location: f.location.value.trim(), about: f.about.value.trim() };
     const err = $("#setupErr");
@@ -112,7 +135,8 @@ function renderSetup() {
     const b = $("#setupSave"); b.disabled = true;
     try {
       await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() });
-      await db.collection("studentProfiles").doc(me.id).set({ name: me.name, ...d, updatedAt: FV.serverTimestamp() });
+      try { await db.collection("studentProfiles").doc(me.id).set({ name: me.name, ...d, updatedAt: FV.serverTimestamp() }); }
+      catch (e) { console.warn("studentProfiles write skipped:", e.code); }
       Object.assign(me, d); toast(t("setupDone")); ready = false;
       await load(); ready = true; render();
     } catch (e) { console.error(e); err.textContent = t("fail"); err.hidden = false; b.disabled = false; }
@@ -152,7 +176,10 @@ async function load() {
   await Promise.all(tids.map(async id => { const d = await safe(db.collection("teacherProfiles").doc(id).get()); if (d && d.exists) tprof[id] = d.data(); }));
   // Backfill the teacher-visible contact profile for students who joined before it existed.
   const sp = await safe(db.collection("studentProfiles").doc(me.id).get());
-  if (sp && !sp.exists) await safe(db.collection("studentProfiles").doc(me.id).set({ name: me.name, phone: me.phone || "", location: me.location || "", about: me.about || "", updatedAt: FV.serverTimestamp() }));
+  if (sp && !sp.exists) {
+    try { await db.collection("studentProfiles").doc(me.id).set({ name: me.name, phone: me.phone || "", location: me.location || "", about: me.about || "", updatedAt: FV.serverTimestamp() }); }
+    catch (e) { console.warn("studentProfiles backfill skipped:", e.code); }   // denied write must not block the portal
+  }
 }
 
 async function refreshMessages() {   // load once; new replies appear with Refresh or when the tab reopens
@@ -453,8 +480,8 @@ function render() {
   document.documentElement.lang = lang;
   $$("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  if (!me) return;
-  if (missingProfile().length) { renderSetup(); return; }
+  if (!me) { if (accountErrorShown) showAccountError(); return; }
+  if (!setupSkipped && missingProfile().length) { renderSetup(); return; }
   const tabs = $(".tabs"); if (tabs) tabs.hidden = false;
   if (!ready) return;
   const raw = (location.hash || "#dashboard").slice(1);

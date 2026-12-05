@@ -49,6 +49,7 @@ const T = {
     r_student:"Student", r_teacher:"Teacher", r_admin:"Admin",
     l_id:"ID", l_pw:"Password", l_signin:"Sign in", l_google:"Continue with Google",
     l_soon:"Your ID and password are given by the CLC admin.", close:"Close", logout:"Log out", free:"Free", mmk:"MMK",
+    l_forgot:"Forgot password? CLC ID accounts are reset by the CLC admin. Email password reset does not work for them.",
     l_bad:"Wrong ID or password.", l_notadmin:"This Google account is not the CLC admin.", l_in:"Signed in.", e_fail:"Could not send. Check your internet and try again.",
     f_sending:"Sending…",
     f_slow:"This is taking a while. Your form is still being sent, so please do not send it again.",
@@ -81,6 +82,7 @@ const T = {
     r_student:"ကျောင်းသား", r_teacher:"ဆရာ", r_admin:"အက်ဒမင်",
     l_id:"ID", l_pw:"စကားဝှက်", l_signin:"ဝင်မည်", l_google:"Google ဖြင့် ဆက်လုပ်မည်",
     l_soon:"ID နှင့် စကားဝှက်ကို CLC အက်ဒမင်က ပေးပါမည်။", close:"ပိတ်မည်", logout:"ထွက်မည်", free:"အခမဲ့", mmk:"ကျပ်",
+    l_forgot:"စကားဝှက် မေ့နေပါသလား။ CLC ID အကောင့်များကို CLC အက်ဒမင်ကသာ ပြန်သတ်မှတ်ပေးနိုင်ပါသည်။ အီးမေးလ်ဖြင့် ပြန်သတ်မှတ်၍ မရပါ။",
     l_bad:"ID သို့မဟုတ် စကားဝှက် မှားနေပါသည်။", l_notadmin:"ဤ Google အကောင့်သည် CLC အက်ဒမင် မဟုတ်ပါ။", l_in:"ဝင်ရောက်ပြီးပါပြီ။", e_fail:"ပို့မရပါ။ အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။",
     f_sending:"ပို့နေပါသည်…",
     f_slow:"အချိန်ကြာနေပါသည်။ သင့်လျှောက်လွှာကို ပို့နေဆဲဖြစ်သဖြင့် ထပ်မံမပို့ပါနှင့်။",
@@ -207,6 +209,11 @@ $("#enrolForm").addEventListener("submit", async e => {
 /* ---------- Login sheet ---------- */
 const scrim = $("#scrim");
 const openSheet = () => { scrim.hidden = false; $("#signIn").focus(); };
+/* ?login=1 opens the sheet. ?next=student.html goes to that portal after a successful sign-in. */
+const loginQuery = new URLSearchParams(location.search);
+const autoLogin = loginQuery.get("login") === "1";
+const nextParam = (loginQuery.get("next") || "").replace(/^\.?\//, "");
+const nextPage = /^(student|teacher|admin)\.html$/.test(nextParam) ? nextParam : "";
 /* ---------- Reviews: equal-size cards that scroll sideways; "Read more" shows the whole review ---------- */
 // Show "Read more" only on cards whose text is cut off.
 function markClamped() {
@@ -235,6 +242,7 @@ $$("#roleSeg button").forEach(b => b.onclick = () => {
   $$("#roleSeg button").forEach(x => x.setAttribute("aria-pressed", x === b));
   const admin = b.dataset.role === "admin";
   $("#loginForm").hidden = admin; $("#signIn").hidden = admin; $("#googleBtn").hidden = !admin;
+  $("#forgotNote").hidden = admin;
 });
 
 /* ---------- Firebase ---------- */
@@ -285,7 +293,12 @@ if (auth) auth.onAuthStateChanged(async user => {
   $("#loginBtn").dataset.i18n = admin ? "dashboard" : portal ? "portal" : user ? "logout" : "login";
   $("#loginBtn").onclick = admin ? () => location.href = "admin.html" : portal ? () => location.href = portal : user ? () => auth.signOut() : openSheet;
   $("#logoutLink").hidden = !user;
-  if (user) { closeSheet(); if (portal && goPortal) location.href = portal; else if (!admin && !portal) toast(T[lang].l_in); }
+  if (!user) { if (autoLogin) openSheet(); renderLang(); return; }
+  closeSheet();
+  // Stay on the requested portal only when it matches this account's role; otherwise use the account's own portal.
+  const dest = nextPage && (nextPage === portal || (admin && nextPage === "admin.html")) ? nextPage : portal;
+  if (dest && (goPortal || nextPage)) location.href = dest;
+  else if (!admin && !portal) toast(T[lang].l_in);
   renderLang();
 });
 $("#logoutLink").onclick = e => { e.preventDefault(); if (auth) auth.signOut(); };
