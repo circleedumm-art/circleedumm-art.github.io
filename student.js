@@ -194,7 +194,8 @@ const li = inner => `<li class="item">${inner}</li>`;
 const group = (h, items, e) => `${h ? `<p class="sub">${h}</p>` : ""}<ul class="group">${items.length ? items.join("") : `<li class="empty"><div>${e}</div></li>`}</ul>`;
 const byDay = (a, b) => firstKey(a.c) - firstKey(b.c);
 // The session in the student's own time zone, shown only when it differs from the class time zone.
-const yourTime = (s, c) => { const l = localSession(s, c.tz || DEFAULT_TZ); return l ? `<small>${t("yourTime")}: ${DAYS[lang][l.day]} ${fmt12(l.start)} – ${fmt12(l.end)} (${l.offset})</small>` : ""; };
+const yourTime = (s, c) => { const l = localSession(s, c.tz || DEFAULT_TZ); return l ? `<b class="class-ytime">${DAYS[lang][l.day]} · ${fmt12(l.start)} – ${fmt12(l.end)} <small>${l.offset}</small></b>` : ""; };
+const initialsOf = name => String(name || "").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
 const statsFor = cid => attStats(entries.filter(x => x.classId === cid).map(x => x.status));
 const helpRow = () => safeUrl(guides.student) ? `<ul class="group" style="margin-bottom:6px"><li class="item"><button type="button" class="go" data-help="1"><span class="grow"><b>▶ ${t("help")}</b></span></button></li></ul>` : "";
 const modal = $("#modal");
@@ -328,18 +329,36 @@ const hwStatusText = s => t(s === "notSubmitted" ? "notSubmitted" : s);
 const CLASS_TABS = ["overview", "lessons", "work", "messages"];
 const CLASS_BODY = {
   overview(c) {
-    const r = rows.find(x => x.c.id === c.id), mats = classMaterials(c).filter(m => m.day === undefined || m.day === null || m.day < 0);
-    return `<ul class="group info">
-      <li><span>${t("schedule")}</span><b>${esc(whenText(c, DAYS[lang], lang))}</b></li>
-      <li><span>${t("tz")}</span><b>${esc(tzLabel(c.tz || DEFAULT_TZ))}</b></li>
-      ${sessionsOf(c).map(x => yourTime(x, c)).join("")}
-      ${c["venue_" + lang] ? `<li><span>${t("place")}</span><b>${esc(c["venue_" + lang])}</b></li>` : ""}
-      ${c.startDate ? `<li><span>${t("duration")}</span><b>${esc(durationText(c, lang))}</b></li>` : ""}
-      <li><span>${t("classFee")}</span><b>${Number(c.priceMMK || 0) === 0 ? t("free") : Number(c.priceMMK).toLocaleString() + " " + t("mmk")}</b></li>
-      <li><span>${t("paid")}</span><b>${Number(r.m.paidMMK || 0).toLocaleString()} ${t("mmk")}</b></li>
-      <li><span>${t("balance")}</span><b>${Math.max(0, Number(c.priceMMK || 0) - Number(r.m.paidMMK || 0)).toLocaleString()} ${t("mmk")}</b></li></ul>
-      ${c.teacherId ? `<p class="sub">${t("teacher")}</p><ul class="group"><li class="item"><button type="button" class="go" data-teacher="${c.teacherId}"><span class="grow"><b>${esc(c.teacherName || "")}</b><small>${t("teacherProfile")}</small></span></button></li></ul>` : ""}
-      <p class="sub">${t("linksTitle")}</p><div class="rowlinks">${linkBtn(c.telegramUrl, "✈️ " + t("tg"), "")}${linkBtn(c.zoomUrl, "🎥 " + t("zoom"), "")}${gcalLink(c)}</div>
+    const r = rows.find(x => x.c.id === c.id) || { m: {} }, mats = classMaterials(c).filter(m => m.day === undefined || m.day === null || m.day < 0);
+    const fee = Number(c.priceMMK || 0), paid = Number(r.m.paidMMK || 0), balance = Math.max(0, fee - paid), pct = fee ? Math.min(100, Math.round(paid / fee * 100)) : 100;
+    const links = [c.telegramUrl ? linkBtn(c.telegramUrl, "✈️ " + t("tg"), "") : "", c.zoomUrl ? linkBtn(c.zoomUrl, "🎥 " + t("zoom"), "") : "", gcalLink(c)].filter(Boolean).join("");
+    const info = courseInfo(c);
+    const times = sessionsOf(c).map(x => yourTime(x, c)).join("");
+    const venue = c["venue_" + lang];
+    const teacher = c.teacherId ? `<button type="button" class="widget widget-wide class-teacher go" data-teacher="${esc(c.teacherId)}">
+      <span class="class-avatar" aria-hidden="true">${esc(initialsOf(c.teacherName))}</span>
+      <span class="grow"><small>${t("teacher")}</small><b>${esc(c.teacherName || t("teacher"))}</b><small>${t("teacherProfile")}</small></span></button>` : "";
+    return `<section class="ios-hero class-hero">
+        <p class="note">${t("schedule")}</p>
+        <b class="class-when">${esc(whenText(c, DAYS[lang], lang) || "—")}</b>
+        <small class="class-tz">${esc(tzLabel(c.tz || DEFAULT_TZ))}</small>
+        ${times ? `<div class="class-yourtimes"><span>${t("yourTime")}</span><span class="class-ytimes">${times}</span></div>` : ""}
+      </section>
+      <div class="dash-board class-board">
+        ${venue ? `<section class="widget"><header class="widget-head"><h3 class="sec">${t("place")}</h3></header><div class="w-metric"><b>${esc(venue)}</b></div></section>` : ""}
+        ${info ? `<section class="widget"><header class="widget-head"><h3 class="sec">${t("duration")}</h3></header><p class="w-sub">${durationText(c, lang).split(" · ").map(esc).join("<br>")}</p></section>` : ""}
+        <section class="widget widget-wide" aria-label="${esc(t("classFee"))}">
+          <header class="widget-head"><h3 class="sec">${t("classFee")}</h3></header>
+          <div class="class-pay-grid">
+            <div><small>${t("classFee")}</small><b>${fee ? fee.toLocaleString() : t("free")}</b></div>
+            <div><small>${t("paid")}</small><b>${paid.toLocaleString()}</b></div>
+            <div><small>${t("balance")}</small><b>${balance.toLocaleString()}</b></div>
+          </div>
+          ${fee ? pctBar(pct) + `<p class="w-sub">${t("mmk")}</p>` : ""}
+        </section>
+        ${teacher}
+      </div>
+      ${links ? `<p class="sub">${t("linksTitle")}</p><div class="class-links">${links}</div>` : ""}
       ${mats.length ? `<p class="sub">${t("classResources")}</p><ul class="group">${mats.map(m => li(`<div class="grow"><b>${esc(m.title)}</b></div>${linkBtn(m.url, t("open"))}`)).join("")}</ul>` : ""}`;
   },
   lessons(c) {
@@ -400,13 +419,13 @@ const CLASS_BIND = {
         const d = { classId: c.id, materialId: id, studentId: me.id, studentName: me.name, text, createdAt: FV.serverTimestamp() };
         const ref = await db.collection("materialComments").add(d);
         (clsComments[c.id] = clsComments[c.id] || []).push({ ...d, id: ref.id, createdAt: { ms: Date.now() } });
-        toast(t("saved")); render();
-      } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+        toast(t("saved")); window.Sound && window.Sound.success(); render();
+      } catch (e) { console.error(e); toast(t("fail")); window.Sound && window.Sound.error(); b.disabled = false; }
     });
     $$("[data-delc]").forEach(b => b.onclick = async () => {
       if (!await confirmSheet(t("confirmDel"))) return;
-      try { await db.collection("materialComments").doc(b.dataset.delc).delete(); clsComments[c.id] = (clsComments[c.id] || []).filter(x => x.id !== b.dataset.delc); render(); }
-      catch (e) { console.error(e); toast(t("fail")); }
+      try { await db.collection("materialComments").doc(b.dataset.delc).delete(); clsComments[c.id] = (clsComments[c.id] || []).filter(x => x.id !== b.dataset.delc); window.Sound && window.Sound.success(); render(); }
+      catch (e) { console.error(e); toast(t("fail")); window.Sound && window.Sound.error(); }
     });
   },
   work(c) {
@@ -422,16 +441,16 @@ const CLASS_BIND = {
         const data = { homeworkId: id, classId: h.classId, studentId: me.id, studentName: me.name, response, url, urls: url ? [url] : [], status: "submitted", submittedAt: FV.serverTimestamp() };
         await db.collection("homeworkSubmissions").doc(id + "_" + me.id).set(data, { merge: true });
         const prior = hwSubs.find(s => s.homeworkId === id); if (prior) Object.assign(prior, data); else hwSubs.push({ ...data, id: id + "_" + me.id, submittedAt: { ms: Date.now() } });
-        toast(t("saved")); render();
-      } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+        toast(t("saved")); window.Sound && window.Sound.success(); render();
+      } catch (e) { console.error(e); toast(t("fail")); window.Sound && window.Sound.error(); b.disabled = false; }
     });
     $$("[data-task]").forEach(b => b.onclick = async () => {
       const [kind, id] = b.dataset.task.split("|"); b.disabled = true;
       try {
         await db.collection("taskCompletions").doc(`${kind}_${id}_${me.id}`).set({ classId: c.id, taskId: id, taskKind: kind, studentId: me.id, status: "done", updatedAt: FV.serverTimestamp() });
         tasks.push({ id: `${kind}_${id}_${me.id}`, classId: c.id, taskId: id, taskKind: kind, studentId: me.id, status: "done" });
-        toast(t("taskDone")); render();
-      } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+        toast(t("taskDone")); window.Sound && window.Sound.success(); render();
+      } catch (e) { console.error(e); toast(t("fail")); window.Sound && window.Sound.error(); b.disabled = false; }
     });
   },
   messages(c) {

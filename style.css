@@ -952,3 +952,70 @@ a.widget:active{transform:scale(.98)}
   .widget-head::after{color:CanvasText}
   .ripple{display:none!important}
 }
+
+/* ---------- Opt-in UI sound: speaker toggle (sound.js) ---------- */
+:root .icon-btn.sound-btn::before{content:"🔇"}
+:root .icon-btn.sound-btn[aria-pressed=true]::before{content:"🔊"}
+
+/* ---------- Public home: calm 2-layer gradient mesh ----------
+   Two very soft colour fields drift for 40s. The wrapper shifts a little with
+   scroll (CSS scroll timeline, or the rAF fallback in index.html) so the page
+   feels alive without moving the text. will-change stays on the layers only. */
+.clc-mesh{position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;overflow:hidden;
+  transform:translate3d(0,var(--mesh-y,0),0)}
+.clc-mesh i{position:absolute;display:block;width:110vmax;height:110vmax;border-radius:50%;pointer-events:none;
+  opacity:.62;will-change:transform}
+.clc-mesh i:first-child{top:-38vmax;left:-32vmax;
+  background:radial-gradient(closest-side,rgba(66,118,210,.30),rgba(66,118,210,0) 72%),
+             radial-gradient(55% 55% at 72% 42%,rgba(122,96,214,.14),rgba(122,96,214,0) 72%);
+  animation:meshDriftA 40s ease-in-out infinite alternate}
+.clc-mesh i:last-child{right:-38vmax;bottom:-42vmax;
+  background:radial-gradient(closest-side,rgba(201,150,43,.18),rgba(201,150,43,0) 70%),
+             radial-gradient(55% 55% at 32% 54%,rgba(47,143,107,.13),rgba(47,143,107,0) 72%);
+  animation:meshDriftB 40s ease-in-out infinite alternate}
+:root[data-theme=dark] .clc-mesh i{opacity:.48}
+@keyframes meshDriftA{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(4%,3%,0) scale(1.07)}}
+@keyframes meshDriftB{from{transform:translate3d(3%,2%,0) scale(1.05)}to{transform:translate3d(-4%,-3%,0) scale(.97)}}
+@keyframes meshScroll{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-14vh,0)}}
+@supports (animation-timeline:scroll()){
+  .clc-mesh{animation:meshScroll linear both;animation-timeline:scroll(root)}
+}
+@media (prefers-reduced-motion:reduce){.clc-mesh{display:none!important}}
+html[data-saver] .clc-mesh{display:none!important}
+@media print{.clc-mesh{display:none!important}}
+
+/* ---------- Student class page: schedule hero + quiet cards ---------- */
+.class-hero{padding:20px}
+.class-hero .note{margin-bottom:6px}
+.class-when{display:block;font-size:clamp(19px,4.6vw,24px);line-height:1.28;letter-spacing:-.01em;font-weight:600;color:var(--accent-t)}
+.class-tz{display:block;margin-top:4px;font-size:13px;color:rgba(255,255,255,.78)}
+.class-yourtimes{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22);display:flex;align-items:flex-start;justify-content:space-between;gap:16px;font-size:13px}
+.class-yourtimes>span:first-child{color:rgba(255,255,255,.76);flex:none}
+.class-ytimes{display:grid;gap:4px;text-align:right}
+.class-ytime{display:block;font-weight:500;color:var(--accent-t)}
+.class-ytime small{font-size:11px;opacity:.8;white-space:nowrap;margin-left:4px}
+.class-board{margin-top:16px;margin-bottom:6px}
+.class-board .widget-head::after{content:none}
+.class-board .widget{padding:16px}
+.class-board .w-metric b{font-size:26px}
+.class-board .pbar{margin:10px 0 2px}
+.class-pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.class-pay-grid small{display:block;color:var(--sub);font-size:12px}
+.class-pay-grid b{display:block;margin-top:2px;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.class-teacher{display:flex;align-items:center;gap:14px;text-align:left}
+.class-teacher .grow{min-width:0;flex:1}
+.class-teacher .grow small{display:block;color:var(--sub);font-size:13px}
+.class-teacher .grow b{display:block;font-size:17px;overflow-wrap:anywhere}
+.class-teacher::after{margin-left:auto;color:var(--sub);font-size:24px}
+.class-avatar{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:linear-gradient(145deg,var(--accent),var(--accent-2));color:#fff;font-size:15px;font-weight:600;letter-spacing:.02em}
+.class-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.class-links .btn{justify-content:center;text-align:center;padding:11px 14px}
+@media(max-width:720px){
+  .class-board{grid-template-columns:1fr}
+  .class-board>.widget-wide{grid-column:auto}
+}
+@media(forced-colors:active){
+  .class-hero{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+  .class-avatar{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+}

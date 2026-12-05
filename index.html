@@ -35,6 +35,23 @@
 </head>
 <body>
 
+<div class="clc-mesh" aria-hidden="true"><i></i><i></i></div>
+<script>
+(function () {
+  var root = document.documentElement;
+  try { if (navigator.connection && navigator.connection.saveData) { root.setAttribute("data-saver", ""); return; } } catch (e) {}
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (window.CSS && CSS.supports && CSS.supports("animation-timeline", "scroll()")) return;   // CSS drives the scroll shift
+  var mesh = document.querySelector(".clc-mesh"); if (!mesh) return;
+  var y = 0, queued = false;
+  function paint() { queued = false; mesh.style.setProperty("--mesh-y", (-Math.min(y * 0.16, 260)).toFixed(1) + "px"); }
+  function onScroll() { y = window.scrollY || window.pageYOffset || 0; if (!queued) { queued = true; requestAnimationFrame(paint); } }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll, { passive: true });
+  paint();
+})();
+</script>
+
 <a class="skip-link" href="#main" data-i18n="skip"></a>
 
 <header class="bar">
@@ -54,6 +71,7 @@
       <button data-lang="my" aria-pressed="false" lang="my">မြန်မာ</button>
     </div>
     <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"></button>
+    <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-label="Sound" aria-pressed="false"></button>
     <button class="btn small" id="loginBtn" data-i18n="login"></button>
   </div>
 </header>
@@ -179,6 +197,7 @@
 <script src="firebase-config.js" defer></script>
 <script src="defaults.js" defer></script>
 <script src="common.js" defer></script>
+<script src="sound.js" defer></script>
 <script src="app.js" defer></script>
 <script src="festive.js" defer></script>
 <script src="pwa.js" defer></script>
