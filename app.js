@@ -24,9 +24,12 @@ const DAYS = {
 
 const T = {
   en: {
-    skip:"Skip to main content", nav_about:"About", nav_programs:"Programs", nav_schedule:"Schedule", nav_verify:"Certificate check", nav_enrol:"Enrol", login:"Log in",
+    skip:"Skip to content",
+    nav_about:"About", nav_programs:"Programs", nav_schedule:"Schedule", nav_verify:"Certificate check", nav_enrol:"Enrol", login:"Log in",
     hero_title:"Learn together. Grow together.",
     hero_sub:"English and life-skills learning for youths in Myanmar, with volunteer teachers who care.",
+    hero_kicker:"English & life skills · Myanmar",
+    trust_since:"Since 2021", trust_teachers:"Volunteer teachers", trust_who:"Myanmar youth & adults",
     cta_enrol:"Enrol now", cta_programs:"See programs",
     about_h:"About CLC",
     about_p:"Circle Learning Centre began in 2021 as a Facebook page. Since then, volunteer teachers have helped youths and adults who struggle with English to speak with confidence.",
@@ -48,8 +51,7 @@ const T = {
     rev_h:"What our students say", rev_p:"Reviews from students who completed a CLC class.", rev_none:"Reviews from our students will appear here soon.", rev_more:"Read more",
     r_student:"Student", r_teacher:"Teacher", r_admin:"Admin",
     l_id:"ID", l_pw:"Password", l_signin:"Sign in", l_google:"Continue with Google",
-    l_soon:"Your ID and password are given by the CLC admin.", close:"Close", logout:"Log out", free:"Free", mmk:"MMK",
-    l_forgot:"Forgot password? CLC ID accounts are reset by the CLC admin. Email password reset does not work for them.",
+    l_soon:"Your ID and password are given by the CLC admin.", close:"Close", logout:"Log out",
     l_bad:"Wrong ID or password.", l_notadmin:"This Google account is not the CLC admin.", l_in:"Signed in.", e_fail:"Could not send. Check your internet and try again.",
     f_sending:"Sending…",
     f_slow:"This is taking a while. Your form is still being sent, so please do not send it again.",
@@ -57,9 +59,12 @@ const T = {
     e_denied:"We could not accept this form. Please check your details and try again. If it keeps happening, message us on Facebook."
   },
   my: {
-    skip:"အဓိကအကြောင်းအရာသို့ ကျော်သွားရန်", nav_about:"အကြောင်း", nav_programs:"သင်တန်းများ", nav_schedule:"အချိန်ဇယား", nav_verify:"လက်မှတ်စစ်ဆေးရန်", nav_enrol:"စာရင်းသွင်း", login:"ဝင်ရန်",
+    skip:"အကြောင်းအရာသို့ ကျော်သွားရန်",
+    nav_about:"အကြောင်း", nav_programs:"သင်တန်းများ", nav_schedule:"အချိန်ဇယား", nav_verify:"လက်မှတ်စစ်ဆေးရန်", nav_enrol:"စာရင်းသွင်း", login:"ဝင်ရန်",
     hero_title:"အတူလေ့လာသင်ယူရင်း အတူတိုးတက်ကြမယ်",
     hero_sub:"အင်္ဂလိပ်စာ သင်ယူလိုသော မြန်မာနိုင်ငံသားတိုင်း အဖိုးအခ အသက်သာဆုံးနည်းလမ်းဖြင့် အင်္ဂလိပ်စာတတ်ရမည်။",
+    hero_kicker:"အင်္ဂလိပ်စာနှင့် ဘဝကျွမ်းကျင်မှု · မြန်မာ",
+    trust_since:"၂၀၂၁ ခုနှစ်ကတည်းက", trust_teachers:"စေတနာ့ဝန်ထမ် ဆရာများ", trust_who:"မြန်မာ လူငယ်နှင့် လူကြီးများ",
     cta_enrol:"စာရင်းသွင်းမည်", cta_programs:"သင်တန်းများကြည့်မည်",
     about_h:"CLC အကြောင်း",
     about_p:"Circle Learning Centre ကို ၂၀၂၁ ခုနှစ်တွင် Facebook စာမျက်နှာအဖြစ် စတင်ခဲ့ပါသည်။ စေတနာ့ဝန်ထမ်း ဆရာများက အင်္ဂလိပ်စာ အခက်အခဲရှိသော လူငယ်နှင့် လူကြီးများ ယုံကြည်မှုရှိရှိ စကားပြောနိုင်လာစေရန် ကူညီခဲ့ကြသည်။",
@@ -81,8 +86,7 @@ const T = {
     rev_h:"ကျောင်းသားများ၏ အမြင်", rev_p:"CLC အတန်းများ ပြီးဆုံးခဲ့သော ကျောင်းသားများ၏ အမြင်များ။", rev_none:"ကျောင်းသားများ၏ အမြင်များကို ဤနေရာတွင် မကြာမီ ပြသပါမည်။", rev_more:"ဆက်ဖတ်ရန်",
     r_student:"ကျောင်းသား", r_teacher:"ဆရာ", r_admin:"အက်ဒမင်",
     l_id:"ID", l_pw:"စကားဝှက်", l_signin:"ဝင်မည်", l_google:"Google ဖြင့် ဆက်လုပ်မည်",
-    l_soon:"ID နှင့် စကားဝှက်ကို CLC အက်ဒမင်က ပေးပါမည်။", close:"ပိတ်မည်", logout:"ထွက်မည်", free:"အခမဲ့", mmk:"ကျပ်",
-    l_forgot:"စကားဝှက် မေ့နေပါသလား။ CLC ID အကောင့်များကို CLC အက်ဒမင်ကသာ ပြန်သတ်မှတ်ပေးနိုင်ပါသည်။ အီးမေးလ်ဖြင့် ပြန်သတ်မှတ်၍ မရပါ။",
+    l_soon:"ID နှင့် စကားဝှက်ကို CLC အက်ဒမင်က ပေးပါမည်။", close:"ပိတ်မည်", logout:"ထွက်မည်",
     l_bad:"ID သို့မဟုတ် စကားဝှက် မှားနေပါသည်။", l_notadmin:"ဤ Google အကောင့်သည် CLC အက်ဒမင် မဟုတ်ပါ။", l_in:"ဝင်ရောက်ပြီးပါပြီ။", e_fail:"ပို့မရပါ။ အင်တာနက်စစ်ပြီး ပြန်ကြိုးစားပါ။",
     f_sending:"ပို့နေပါသည်…",
     f_slow:"အချိန်ကြာနေပါသည်။ သင့်လျှောက်လွှာကို ပို့နေဆဲဖြစ်သဖြင့် ထပ်မံမပို့ပါနှင့်။",
@@ -106,17 +110,19 @@ function renderLang() {
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
 
   $("#programList").innerHTML = DATA.programs.map((p, i) => `
-    <li class="prog-item"><button type="button" class="prog" data-course="${i}">
-      <span class="dot" aria-hidden="true">${esc(p.icon)}</span>
-      <span class="t"><b>${esc(p[lang])}</b><small>${esc(p[lang + "_d"])}</small></span>
-    </button></li>`).join("");
+    <li class="prog">
+      <button class="prog-go" type="button" data-course="${i}">
+        <span class="dot" aria-hidden="true">${esc(p.icon)}</span>
+        <span class="t"><b>${esc(p[lang])}</b><small>${esc(p[lang + "_d"])}</small></span>
+      </button>
+    </li>`).join("");
 
   $("#scheduleList").innerHTML = DATA.schedule.length ? DATA.schedule.slice().sort((x, y) => firstKey(x) - firstKey(y)).map(s => {
     const p = DATA.programs.find(y => y.id === s.programId), dur = durationText(s, lang);
     return `<li class="cls"><div class="c"><b>${esc((p ? p[lang] : "") + (s.label ? " - " + s.label : ""))}</b>
       <span class="when">${esc(whenText(s, DAYS[lang], lang))}</span>
       <small>${esc(s["venue_" + lang] || "")}${s.level ? (s["venue_" + lang] ? " · " : "") + esc(levelText(s.level, lang)) : ""}</small>
-      <small>${esc(tzLabel(s.tz || DEFAULT_TZ))}${dur ? " · " + esc(dur) : ""}</small><small>${Number(s.priceMMK || 0) === 0 ? T[lang].free : Number(s.priceMMK).toLocaleString() + " " + T[lang].mmk}</small></div></li>`; }).join("") : `<li class="empty">${T[lang].sched_none}</li>`;
+      <small>${esc(tzLabel(s.tz || DEFAULT_TZ))}${dur ? " · " + esc(dur) : ""}</small><small>${Number(s.priceMMK || 0) === 0 ? "Free" : Number(s.priceMMK).toLocaleString() + " MMK"}</small></div></li>`; }).join("") : `<li class="empty">${T[lang].sched_none}</li>`;
 
   const gl = [["guest", "g_guest"], ["student", "g_student"], ["teacher", "g_teacher"]].filter(([k]) => safeUrl(DATA.guides[k]));
   $("#guide").hidden = !gl.length;
@@ -142,7 +148,7 @@ $$("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.
 /* ---------- Theme (follows the phone/computer until you choose) ---------- */
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
-  $('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#F2F2F7";
+  $('meta[name="theme-color"]').content = THEME_COLORS[t] || THEME_COLORS.light;
 }
 setTheme(store.get("clc_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").onclick = () => {
@@ -172,7 +178,6 @@ $("#programList").addEventListener("click", e => {
 const enrolBtn = $("#enrolBtn");
 function setSending(on) {
   enrolBtn.disabled = on;
-  enrolBtn.setAttribute("aria-disabled", on ? "true" : "false");
   enrolBtn.dataset.i18n = on ? "f_sending" : "f_submit";   // keeps the right language if the page re-renders
   enrolBtn.textContent = T[lang][enrolBtn.dataset.i18n];
 }
@@ -183,8 +188,6 @@ $("#enrolForm").addEventListener("submit", async e => {
   const f = e.target;
   if (f.website && f.website.value) { f.reset(); $("#enrolOk").hidden = false; return; }   // honeypot: bots fill this hidden field
   const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.contact.value.trim());
-  f.name.setAttribute("aria-invalid", f.name.value.trim() ? "false" : "true");
-  f.contact.setAttribute("aria-invalid", okEmail ? "false" : "true");
   if (!f.name.value.trim()) { f.name.focus(); return; }
   if (!okEmail) { f.contact.focus(); toast(T[lang].f_bad); return; }
   const schol = f.scholarship.value, essay = schol === "none" ? "" : f.essay.value.trim(), st = essayStats(essay);
@@ -208,12 +211,7 @@ $("#enrolForm").addEventListener("submit", async e => {
 
 /* ---------- Login sheet ---------- */
 const scrim = $("#scrim");
-const openSheet = () => { scrim.hidden = false; $("#signIn").focus(); };
-/* ?login=1 opens the sheet. ?next=student.html goes to that portal after a successful sign-in. */
-const loginQuery = new URLSearchParams(location.search);
-const autoLogin = loginQuery.get("login") === "1";
-const nextParam = (loginQuery.get("next") || "").replace(/^\.?\//, "");
-const nextPage = /^(student|teacher|admin)\.html$/.test(nextParam) ? nextParam : "";
+const openSheet = () => { scrim.hidden = false; trapFocus(scrim); };
 /* ---------- Reviews: equal-size cards that scroll sideways; "Read more" shows the whole review ---------- */
 // Show "Read more" only on cards whose text is cut off.
 function markClamped() {
@@ -224,17 +222,17 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(markClampe
 const qStep = () => { const c = $("#quoteList .quote"); return c ? c.offsetWidth + 14 : 300; };
 $("#qPrev").onclick = () => $("#quoteList").scrollBy({ left: -qStep(), behavior: "smooth" });
 $("#qNext").onclick = () => $("#quoteList").scrollBy({ left: qStep(), behavior: "smooth" });
-const revScrim = $("#revScrim"), closeReview = () => { revScrim.hidden = true; };
+const revScrim = $("#revScrim"), closeReview = () => { releaseTrap(revScrim); revScrim.hidden = true; };
 $("#quoteList").addEventListener("click", e => {
   const b = e.target.closest(".more"), q = b && DATA.quotes[Number(b.dataset.q)]; if (!q) return;
   const p = DATA.programs.find(x => x.id === q.programId);
   $("#revBody").innerHTML = `<div class="stars" aria-label="${esc(q.rating)}/5">${stars(Number(q.rating) || 0)}</div><blockquote>${esc(q.text)}</blockquote><p class="note">${esc(q.name)}${p ? " · " + esc(p[lang]) : ""}</p>`;
-  revScrim.hidden = false;
+  revScrim.hidden = false; trapFocus(revScrim);
 });
 revScrim.addEventListener("click", e => { if (e.target === revScrim || e.target.closest("[data-close-rev]")) closeReview(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !revScrim.hidden) closeReview(); });
 
-const closeSheet = () => { scrim.hidden = true; $("#loginBtn").focus(); };
+const closeSheet = () => { releaseTrap(scrim); scrim.hidden = true; $("#loginBtn").focus(); };
 $("#loginBtn").onclick = openSheet; $("#closeSheet").onclick = closeSheet;
 scrim.addEventListener("click", e => { if (e.target === scrim) closeSheet(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !scrim.hidden) closeSheet(); });
@@ -242,7 +240,6 @@ $$("#roleSeg button").forEach(b => b.onclick = () => {
   $$("#roleSeg button").forEach(x => x.setAttribute("aria-pressed", x === b));
   const admin = b.dataset.role === "admin";
   $("#loginForm").hidden = admin; $("#signIn").hidden = admin; $("#googleBtn").hidden = !admin;
-  $("#forgotNote").hidden = admin;
 });
 
 /* ---------- Firebase ---------- */
@@ -253,12 +250,11 @@ if (live) { firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db =
 async function loadContent() {
   if (!db) return;
   try {
-    const [pr, sc, gd, tm, settings] = await Promise.all([db.collection("programs").orderBy("order").get(), db.collection("publicSchedule").get(),
-      db.collection("siteContent").doc("guides").get().catch(() => null), db.collection("testimonials").orderBy("createdAt", "desc").limit(12).get().catch(() => null), db.collection("siteContent").doc("settings").get().catch(() => null)]);
+    const [pr, sc, gd, tm] = await Promise.all([db.collection("programs").orderBy("order").get(), db.collection("publicSchedule").get(),
+      db.collection("siteContent").doc("guides").get().catch(() => null), db.collection("testimonials").orderBy("createdAt", "desc").limit(12).get().catch(() => null)]);
     if (!pr.empty) DATA.programs = pr.docs.map(d => ({ id: d.id, ...d.data() }));
     DATA.schedule = sc.docs.map(d => d.data());
     DATA.guides = gd && gd.exists ? gd.data() : {}; DATA.quotes = tm ? tm.docs.map(d => d.data()) : [];
-    await applyMaintenance(settings && settings.exists ? settings.data() : {});
     renderLang();
   } catch (e) { console.warn("Could not load site content:", e); }
 }
@@ -293,12 +289,7 @@ if (auth) auth.onAuthStateChanged(async user => {
   $("#loginBtn").dataset.i18n = admin ? "dashboard" : portal ? "portal" : user ? "logout" : "login";
   $("#loginBtn").onclick = admin ? () => location.href = "admin.html" : portal ? () => location.href = portal : user ? () => auth.signOut() : openSheet;
   $("#logoutLink").hidden = !user;
-  if (!user) { if (autoLogin) openSheet(); renderLang(); return; }
-  closeSheet();
-  // Stay on the requested portal only when it matches this account's role; otherwise use the account's own portal.
-  const dest = nextPage && (nextPage === portal || (admin && nextPage === "admin.html")) ? nextPage : portal;
-  if (dest && (goPortal || nextPage)) location.href = dest;
-  else if (!admin && !portal) toast(T[lang].l_in);
+  if (user) { closeSheet(); if (portal && goPortal) location.href = portal; else if (!admin && !portal) toast(T[lang].l_in); }
   renderLang();
 });
 $("#logoutLink").onclick = e => { e.preventDefault(); if (auth) auth.signOut(); };
@@ -310,16 +301,6 @@ $("#logoutLink").onclick = e => { e.preventDefault(); if (auth) auth.signOut(); 
 });
 $("#yr").textContent = new Date().getFullYear();
 renderLang();
-
-/* ---------- Step 8: website maintenance mode (additive siteContent/settings; CLIENT-SIDE ONLY, not a security boundary) ---------- */
-async function applyMaintenance(s) {
-  if (!s || !s.maintenance) return;
-  if (s.maintenanceScope && s.maintenanceScope !== "public" && s.maintenanceScope !== "all") return;
-  let admin = false; try { admin = !!(auth && auth.currentUser && auth.currentUser.email === ADMIN_EMAIL); } catch {}
-  if (admin && s.allowAdminBypass !== false) return;   // admin can still see + turn it off
-  try { sessionStorage.setItem("clc_maint_msg", s.maintenanceMessage || ""); sessionStorage.setItem("clc_maint_until", s.maintenanceUntil || ""); } catch {}
-  location.replace("maintenance.html");
-}
 
 /* ---------- Gentle reveal as sections scroll into view ---------- */
 (function () {

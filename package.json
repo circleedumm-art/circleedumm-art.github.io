@@ -7,7 +7,10 @@
     "html": "html-validate \"*.html\"",
     "json": "node -e \"JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))\"",
     "i18n": "node scripts/check-i18n.mjs",
-    "check": "npm run lint && npm run html && npm run json && npm run i18n"
+    "design": "node scripts/check-design-tokens.mjs",
+    "contrast": "node scripts/audit-contrast.mjs",
+    "shell": "node scripts/check-shell.mjs",
+    "check": "npm run lint && npm run html && npm run json && npm run i18n && npm run design && npm run contrast && npm run shell"
   },
   "devDependencies": {
     "eslint": "^9.0.0",

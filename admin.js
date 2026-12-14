@@ -13,7 +13,7 @@ const FV = firebase.firestore.FieldValue;
 let enrols = [], users = [], programs = [], classes = [], members = [], reports = [], anns = [], applications = [], started = false;
 
 /* ---------- Theme ---------- */
-function setTheme(t) { document.documentElement.dataset.theme = t; $('meta[name="theme-color"]').content = t === "dark" ? "#000000" : "#F2F2F7"; }
+function setTheme(t) { document.documentElement.dataset.theme = t; $('meta[name="theme-color"]').content = THEME_COLORS[t] || THEME_COLORS.light; }
 setTheme(store.get("clc_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(t); store.set("clc_theme", t); };
 
@@ -45,12 +45,9 @@ function start() {
 /* ---------- Views ---------- */
 const mail = (to, subject, body) => `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const when = x => x && x.toDate ? x.toDate().toLocaleDateString() : "";
-const payDate = x => { const d = new Date(x); return isNaN(d) ? "—" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
-const payAmount = n => { const v = Number(n) || 0; return `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 2 })} MMK`; };
-const payBy = id => (users.find(u => u.id === id) || {}).name || "Admin";
 
 const SESS_L = { session: "Session", optional: "optional", none: "— none —", needTimes: "Each session needs a day, a start time and an end time.", sameTime: "Start and end time cannot be the same." };
-const VIEWS = { enrolments: "Enrolments", students: "Students", teachers: "Teachers", classes: "Classes", announcements: "Announcements", site: "Site", reports: "Reports", applications: "Class applications", settings: "Settings" };
+const VIEWS = { enrolments: "Enrolments", students: "Students", teachers: "Teachers", classes: "Classes", announcements: "Announcements", site: "Site", reports: "Reports", applications: "Class applications" };
 const ADD = { students: "Add student", teachers: "Add teacher", classes: "Add class", announcements: "Add announcement", site: "Add program" };
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 let siteTab = "programs", guides = {}, reviews = [];
@@ -104,7 +101,6 @@ function render() {
   const hit = o => !q || [o.name, o.email, o.course, o.loginId].join(" ").toLowerCase().includes(q);
   let html = "", empty = "";
 
-  if (v === "settings") { openSettings(); return; }
   if (v === "enrolments") {
     empty = "No enrolments yet. New ones from the website appear here instantly.";
     html = enrols.filter(hit).map(e => {
@@ -146,7 +142,7 @@ function render() {
           <small>${safeUrl(c.zoomUrl) ? "Zoom ✓" : "Zoom –"} · ${safeUrl(c.telegramUrl) ? "Telegram ✓" : "Telegram –"}</small>
           <small>${n} student${n === 1 ? "" : "s"}${c.public ? " · shown on website" : " · not on website"}</small></div>
           <span class="pill s-${st === "completed" ? "enrolled" : "active"}">${esc(st)}</span>
-          <div class="acts">${btn("members", "Students & payments")}${btn("records", "Exams & grades")}${btn("editClass", "Edit")}${btn("delClass", "Delete", "danger")}</div></li>`;
+          <div class="acts">${btn("members", "Students")}${btn("records", "Exams & grades")}${btn("editClass", "Edit")}${btn("delClass", "Delete", "danger")}</div></li>`;
       }).join("") + (classes.length ? certBackfillRow() : "");
   } else if (v === "announcements") {
     empty = "No announcements yet. Tap “Add announcement” to write one.";
@@ -184,12 +180,11 @@ function render() {
       <button class="btn small danger" data-act="delReview" data-id="${r.id}">Delete</button></div></li>`).join("");
   } else {
     empty = `No programs yet. <br><br><button class="btn small" data-act="seed">Load starter programs</button>`;
-    html = programs.filter(p => hit({ name: p.en + " " + p.my })).map(p => `<li class="item"><span class="dot" aria-hidden="true">${esc(p.icon)}</span>
+    html = programs.filter(p => hit({ name: p.en + " " + p.my })).map(p => `<li class="item"><span class="dot">${esc(p.icon)}</span>
       <div class="grow"><b>${esc(p.en)}</b><small>${esc(p.my)}</small><small>${esc(p.en_d)}</small></div>
       <div class="acts"><button class="btn small ghost" data-act="editProg" data-id="${p.id}">Edit</button>
       <button class="btn small danger" data-act="delProg" data-id="${p.id}">Delete</button></div></li>`).join("");
   }
-  const list = $("#list"); if (list) list.setAttribute("aria-busy", "false");
   $("#list").innerHTML = html || `<li class="empty"><div>${empty}</div></li>`;
 }
 addEventListener("hashchange", render);
@@ -206,25 +201,25 @@ $("#list").addEventListener("click", async e => {
     if (act === "approve") { await db.collection("enrolments").doc(id).update({ status: "approved" }); openCreate({ role: "student", name: en.name, email: en.email, enrolId: id }); }
     if (act === "create") openCreate({ role: "student", name: en.name, email: en.email, enrolId: id });
     if (act === "reject") await db.collection("enrolments").doc(id).update({ status: "rejected" });
-    if (act === "delEnrol" && await confirmSheet(`Delete the enrolment from ${en.name}?`)) await db.collection("enrolments").doc(id).delete();
+    if (act === "delEnrol" && confirm(`Delete the enrolment from ${en.name}?`)) await db.collection("enrolments").doc(id).delete();
     if (act === "toggle") await db.collection("users").doc(id).update({ status: us.status === "inactive" ? "active" : "inactive" });
     if (act === "seed") { const b = db.batch(); DEFAULT_PROGRAMS.forEach((p, i) => b.set(db.collection("programs").doc(), { ...p, order: i + 1 })); await b.commit(); }
     if (act === "editProg") openProgram(programs.find(x => x.id === id));
-    if (act === "delProg" && await confirmSheet("Delete this program? Existing classes keep working but will show “Program”.")) await db.collection("programs").doc(id).delete();
+    if (act === "delProg" && confirm("Delete this program? Existing classes keep working but will show “Program”.")) await db.collection("programs").doc(id).delete();
     if (act === "editClass") openClass(classes.find(x => x.id === id));
     if (act === "members") openMembers(classes.find(x => x.id === id));
     if (act === "records") openRecords(classes.find(x => x.id === id));
     if (act === "preview") openPreview(us);
     if (act === "reply") openReply(reports.find(x => x.id === id));
     if (act === "toggleReport") { const r = reports.find(x => x.id === id); await db.collection("reports").doc(id).update({ status: r.status === "resolved" ? "new" : "resolved" }); }
-    if (act === "delReport" && await confirmSheet("Delete this report?")) await db.collection("reports").doc(id).delete();
+    if (act === "delReport" && confirm("Delete this report?")) await db.collection("reports").doc(id).delete();
     if (act === "editAnn") openAnnouncement(anns.find(x => x.id === id));
-    if (act === "delAnn" && await confirmSheet("Delete this announcement?")) await db.collection("announcements").doc(id).delete();
+    if (act === "delAnn" && confirm("Delete this announcement?")) await db.collection("announcements").doc(id).delete();
     if (act === "essay") openEssay(en);
     if (act === "editGuides") openGuides();
     if (act === "publish") await publishReview(reviews.find(x => x.id === id));
     if (act === "unpublish") { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.update(db.collection("reviews").doc(id), { status: "pending" }); await b.commit(); toast("Unpublished"); }
-    if (act === "delReview" && await confirmSheet("Delete this review?")) { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.delete(db.collection("reviews").doc(id)); await b.commit(); }
+    if (act === "delReview" && confirm("Delete this review?")) { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.delete(db.collection("reviews").doc(id)); await b.commit(); }
     if (act === "delClass") await deleteClass(classes.find(x => x.id === id));
     if (act === "backfillCerts") await backfillCertificates();
   } catch (err) { console.error(err); toast("Something went wrong. Try again."); }
@@ -258,7 +253,7 @@ $$("[data-close]").forEach(b => b.onclick = () => { cScrim.hidden = true; dScrim
 addEventListener("keydown", e => { if (e.key === "Escape") { cScrim.hidden = true; dScrim.hidden = true; } });
 
 $("#cSave").onclick = async () => {
-  const err = m => { $("#cErr").textContent = m; $("#cErr").hidden = false; const s = $("#cSave"); if (s) s.setAttribute("aria-describedby", "cErr"); };
+  const err = m => { $("#cErr").textContent = m; $("#cErr").hidden = false; };
   const role = F("role").value, loginId = F("loginId").value.trim().toLowerCase(), name = F("name").value.trim(),
         email = F("email").value.trim(), password = F("password").value;
   if (!/^[a-z0-9]{3,20}$/.test(loginId)) return err("Login ID: 3–20 letters or numbers, no spaces.");
@@ -292,15 +287,16 @@ function showDone({ role, loginId, name, email, password }) {
 /* ---------- Generic sheet for programs / classes / members ---------- */
 const modal = $("#modal");
 function sheet(title, body, closeLabel = "Cancel") {
-  modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><h3>${esc(title)}</h3>${body}
-    <p class="note center err" id="mErr" hidden role="alert" aria-live="assertive"></p><button class="link" data-mclose>${closeLabel}</button></div>`;
+  modal.innerHTML = `<div class="sheet admin" role="dialog" aria-modal="true"><div class="grab"></div><h3>${esc(title)}</h3>${body}
+    <p class="note center err" id="mErr" hidden></p><button class="link" data-mclose>${closeLabel}</button></div>`;
   modal.hidden = false;
+  trapFocus(modal);
   $("[data-mclose]", modal).onclick = closeModal;
 }
-function closeModal() { modal.hidden = true; modal.innerHTML = ""; }
+function closeModal() { releaseTrap(modal); modal.hidden = true; modal.innerHTML = ""; }
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
-const mErr = m => { const p = $("#mErr"); p.textContent = m; p.hidden = false; const b = $("#mSave", $("#modal") || document); if (b) b.setAttribute("aria-describedby", "mErr"); };
+const mErr = m => { const p = $("#mErr"); p.textContent = m; p.hidden = false; };
 const opts = (arr, sel) => arr.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(sel) ? "selected" : ""}>${esc(t)}</option>`).join("");
 
 /* ---------- Programs ---------- */
@@ -347,7 +343,7 @@ function openClass(c = {}) {
       <label><span>Zoom link</span><input name="zoomUrl" placeholder="https://zoom.us/j/…" autocapitalize="none" value="${esc(c.zoomUrl)}"></label>
       <label><span>Status</span><select name="status">${opts([["active", "Active"], ["completed", "Completed"]], c.status || "active")}</select></label>
       <label><span>On website</span><select name="public">${opts([["yes", "Show on public schedule"], ["no", "Keep private"]], c.public === false ? "no" : "yes")}</select></label>
-    </form><p class="note center" id="durNote" aria-live="polite"></p><button class="btn wide" id="mSave">Save</button>`);
+    </form><p class="note center" id="durNote"></p><button class="btn wide" id="mSave">Save</button>`);
   const updDur = () => {   // live preview of the end date and number of sessions
     const f = $("#mForm").elements, sr = readSessions(f, SESS_L);
     const i = courseInfo({ startDate: f.startDate.value, durationMonths: f.durationMonths.value, sessions: sr.list || [] });
@@ -374,7 +370,7 @@ function openClass(c = {}) {
 }
 
 async function deleteClass(c) {
-  if (!c || !await confirmSheet("Delete this class and remove its students from it?")) return;
+  if (!c || !confirm("Delete this class and remove its students from it?")) return;
   const b = db.batch();
   b.delete(db.collection("classes").doc(c.id)); b.delete(db.collection("publicSchedule").doc(c.id));
   members.filter(m => m.classId === c.id).forEach(m => b.delete(db.collection("memberships").doc(m.id)));
@@ -389,24 +385,15 @@ async function deleteClass(c) {
 function openMembers(c) {
   const cur = new Set(members.filter(m => m.classId === c.id).map(m => m.studentId));
   const stu = users.filter(u => u.role === "student" && (u.status !== "inactive" || cur.has(u.id))).sort((a, b) => (a.loginId || "").localeCompare(b.loginId || ""));
-  const memberOf = uid => members.find(m => m.classId === c.id && m.studentId === uid);
-  const historyFor = m => {
-    const h = Array.isArray(m?.paymentHistory) ? m.paymentHistory.slice().sort((a, b) => String(b.recordedAt || "").localeCompare(String(a.recordedAt || ""))) : [];
-    if (!h.length) return "";
-    return `<details class="pay-hist"><summary>Payment history · ${h.length} record${h.length === 1 ? "" : "s"}</summary><ul>${h.map(p => `<li><span>${esc(payDate(p.recordedAt))}</span><b>${esc(payAmount(p.amountMMK))}</b><small>${esc(payBy(p.recordedBy))}</small></li>`).join("")}</ul></details>`;
-  };
-  sheet(`Students & payments · ${progName(c.programId)}`, `
-    <ul class="group" style="margin-top:14px">${stu.map(u => {
-      const m = memberOf(u.id);
-      return `<li class="pay-row"><label class="chk"><input type="checkbox" value="${u.id}" ${cur.has(u.id) ? "checked" : ""}>
-      <span><b>${esc(u.name)}</b><small>ID: ${esc(u.loginId)}</small><small>Paid / payment total (MMK): <input type="number" min="0" step="1" data-paid="${u.id}" value="${Number(m?.paidMMK || 0)}"></small></span></label>${historyFor(m)}</li>`;
-    }).join("") || `<li class="empty"><div>No students yet. Create student accounts first.</div></li>`}</ul>
+  sheet(`Students · ${progName(c.programId)}`, `
+    <ul class="group" style="margin-top:14px">${stu.map(u => `<li><label class="chk"><input type="checkbox" value="${u.id}" ${cur.has(u.id) ? "checked" : ""}>
+      <span><b>${esc(u.name)}</b><small>ID: ${esc(u.loginId)}</small><small>Paid (MMK): <input type="number" min="0" step="1" data-paid="${u.id}" value="${Number(members.find(m=>m.classId===c.id&&m.studentId===u.id)?.paidMMK||0)}"></small></span></label></li>`).join("") || `<li class="empty"><div>No students yet. Create student accounts first.</div></li>`}</ul>
     <button class="btn wide" id="mSave">Save</button>`);
   $("#mSave").onclick = async () => {
     const now = new Set($$('#modal input[type=checkbox]:checked').map(i => i.value)), b = db.batch();
      for (const uid of now) { const paid = Number($(`#modal [data-paid="${uid}"]`)?.value || 0); if (!Number.isInteger(paid) || paid < 0) return mErr("Payment must be a non-negative whole number."); }
      now.forEach(uid => { const paidInput = $(`#modal [data-paid="${uid}"]`), paidMMK = Number(paidInput?.value || 0); if (!cur.has(uid)) { const u = stu.find(x => x.id === uid);
-      b.set(db.collection("memberships").doc(`${c.id}_${uid}`), { classId: c.id, studentId: uid, studentName: u.name, loginId: u.loginId, status: "enrolled", paidMMK, paymentHistory: paidMMK ? [{ amountMMK: paidMMK, recordedAt: new Date().toISOString(), recordedBy: auth.currentUser.uid }] : [], createdAt: firebase.firestore.FieldValue.serverTimestamp() }); } else { const m=members.find(x=>x.classId===c.id&&x.studentId===uid); if(m && paidMMK!==Number(m.paidMMK||0)) b.update(db.collection("memberships").doc(m.id),{paidMMK,paymentHistory:firebase.firestore.FieldValue.arrayUnion({amountMMK:paidMMK-Number(m.paidMMK||0),recordedAt:new Date().toISOString(),recordedBy:auth.currentUser.uid})}); } });
+      b.set(db.collection("memberships").doc(`${c.id}_${uid}`), { classId: c.id, studentId: uid, studentName: u.name, loginId: u.loginId, status: "enrolled", paidMMK, paymentHistory: paidMMK ? [{ amountMMK: paidMMK, recordedAt: new Date().toISOString(), recordedBy: auth.currentUser.uid }] : [], createdAt: firebase.firestore.FieldValue.serverTimestamp() }); } else { const m=members.find(x=>x.classId===c.id&&x.studentId===uid); if(m && paidMMK!==Number(m.paidMMK||0)) b.update(db.collection("memberships").doc(m.id),{paidMMK,paymentHistory:firebase.firestore.FieldValue.arrayUnion({amountMMK:paidMMK,recordedAt:new Date().toISOString(),recordedBy:auth.currentUser.uid})}); } });
     cur.forEach(uid => { if (!now.has(uid)) b.delete(db.collection("memberships").doc(`${c.id}_${uid}`)); });
     try { await b.commit(); closeModal(); toast("Class students updated"); } catch (e) { console.error(e); mErr("Could not save. Try again."); }
   };
@@ -524,31 +511,6 @@ function openReply(r) {
   };
 }
 
-/* ---------- Step 8: Admin Settings + website maintenance mode (additive siteContent/settings; CLIENT-SIDE ONLY) ---------- */
-async function openSettings() {
-  const ref = db.collection("siteContent").doc("settings");
-  let cur = {}; try { const d = await ref.get(); cur = d.exists ? d.data() : {}; } catch {}
-  $("#list").innerHTML = `<li class="item"><div class="grow" style="width:100%">
-    <p class="sub">Website maintenance</p>
-    <form id="setForm" class="group form" novalidate>
-      <label class="chk top"><input type="checkbox" name="maintenance" ${cur.maintenance ? "checked" : ""}><span><b>Maintenance mode</b><small>Show maintenance page to visitors. Admin can still bypass. Client-side only; data still protected by firestore.rules; not a security boundary.</small></span></label>
-      <label><span>Message</span><input name="maintenanceMessage" maxlength="500" value="${esc(cur.maintenanceMessage || "")}" placeholder="We'll be back soon"></label>
-      <label><span>Expected back</span><input name="maintenanceUntil" maxlength="100" value="${esc(cur.maintenanceUntil || "")}" placeholder="e.g. 2026-12-01 09:00"></label>
-      <label><span>Scope</span><select name="maintenanceScope"><option value="public" ${cur.maintenanceScope !== "all" ? "selected" : ""}>Public site</option><option value="all" ${cur.maintenanceScope === "all" ? "selected" : ""}>Everything (public + portals)</option></select></label>
-      <label class="chk top"><input type="checkbox" name="allowAdminBypass" ${cur.allowAdminBypass !== false ? "checked" : ""}><span><b>Allow admin bypass</b><small>Admin can still access to turn it off.</small></span></label>
-    </form>
-    <button class="btn wide" id="setSave" style="margin-top:12px">Save settings</button>
-    <p class="note" id="setMsg" aria-live="polite" hidden></p>
-  </div></li>`;
-  $("#setSave").onclick = async () => {
-    const f = $("#setForm").elements, b = $("#setSave"); b.disabled = true;
-    const d = { maintenance: !!f.maintenance.checked, maintenanceMessage: f.maintenanceMessage.value.trim(), maintenanceUntil: f.maintenanceUntil.value.trim(), maintenanceScope: f.maintenanceScope.value, allowAdminBypass: !!f.allowAdminBypass.checked, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
-    try { await ref.set(d, { merge: true }); const m = $("#setMsg"); m.textContent = "Saved"; m.hidden = false; }
-    catch (e) { console.error(e); const m = $("#setMsg"); m.textContent = "Could not save. Try again."; m.hidden = false; }
-    finally { b.disabled = false; }
-  };
-}
-
 /* ---------- Switch between Programs / Videos / Reviews on the Site tab ---------- */
 $("#subseg").addEventListener("click", e => { const b = e.target.closest("[data-sub]"); if (b) { siteTab = b.dataset.sub; render(); } });
 
@@ -586,7 +548,7 @@ function openGuides() {
 /* ---------- Publish a student review as a testimonial (first name only) ---------- */
 async function publishReview(r) {
   if (!r) return;
-  const name = await promptSheet("Name to show on the website (first name is best):", (r.studentName || "").split(" ")[0]);
+  const name = prompt("Name to show on the website (first name is best):", (r.studentName || "").split(" ")[0]);
   if (name === null) return;
   const b = db.batch();
   b.set(db.collection("testimonials").doc(r.id), { name: name.trim() || "A CLC student", programId: r.programId || "", rating: r.rating, text: r.text, createdAt: firebase.firestore.FieldValue.serverTimestamp() });

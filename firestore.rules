@@ -76,14 +76,7 @@ service cloud.firestore {
     match /exams/{id} {
       allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
       allow create: if teaches(request.resource.data.classId)
-        && request.resource.data.keys().hasOnly(['classId','title','date','time','venue','link','kind','instructions','createdAt'])
-        && request.resource.data.get('kind', 'exam') in ['exam','assignment']
-        && httpsOrEmpty(request.resource.data.get('link', ''))
-        && request.resource.data.get('instructions', '') is string && request.resource.data.get('instructions', '').size() <= 3000
-        && request.resource.data.title is string && request.resource.data.title.size() <= 120;
-      allow update: if teaches(resource.data.classId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','date','time','venue','link','kind','instructions','updatedAt'])
-        && request.resource.data.get('kind', 'exam') in ['exam','assignment']
+        && request.resource.data.keys().hasOnly(['classId','title','date','time','venue','link'])
         && httpsOrEmpty(request.resource.data.get('link', ''))
         && request.resource.data.title is string && request.resource.data.title.size() <= 120;
       allow delete: if teaches(resource.data.classId);
@@ -97,13 +90,7 @@ service cloud.firestore {
         && request.resource.data.title is string && request.resource.data.title.size() <= 120
         && request.resource.data.score is number && request.resource.data.max is number
         && request.resource.data.max > 0 && request.resource.data.score >= 0
-        && request.resource.data.score <= request.resource.data.max
-        && request.resource.data.get('kind', 'manual') in ['manual','assignment','exam','homework']
-        && request.resource.data.get('refId', '') is string && request.resource.data.get('refId', '').size() <= 120;
-      allow update: if teaches(resource.data.classId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','score','max','comment','kind','refId','updatedAt'])
-        && request.resource.data.score is number && request.resource.data.max is number
-        && request.resource.data.max > 0 && request.resource.data.score >= 0 && request.resource.data.score <= request.resource.data.max;
+        && request.resource.data.score <= request.resource.data.max;
       allow delete: if teaches(resource.data.classId);
     }
 
@@ -157,7 +144,7 @@ service cloud.firestore {
         && ((resource.data.studentId == request.auth.uid && inClass(resource.data.classId))
           || teaches(resource.data.classId));
       allow create: if signedIn() && active()
-        && request.resource.data.keys().hasOnly(['homeworkId','classId','studentId','studentName','response','url','urls','status','submittedAt'])
+        && request.resource.data.keys().hasOnly(['homeworkId','classId','studentId','studentName','response','url','status','submittedAt'])
         && request.resource.data.studentId == request.auth.uid
         && id == request.resource.data.homeworkId + '_' + request.auth.uid
         && inClass(request.resource.data.classId)
@@ -165,7 +152,6 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/homework/$(request.resource.data.homeworkId)).data.classId == request.resource.data.classId
         && request.resource.data.response is string && request.resource.data.response.size() <= 3000
         && httpsOrEmpty(request.resource.data.get('url', ''))
-        && request.resource.data.get('urls', []) is list && request.resource.data.get('urls', []).size() <= 20
         && request.resource.data.status == 'submitted'
         && request.resource.data.submittedAt == request.time;
       allow create: if signedIn() && active()
@@ -184,7 +170,7 @@ service cloud.firestore {
         && request.resource.data.completedAt == request.time;
       allow update: if signedIn() && active() && (
         (resource.data.studentId == request.auth.uid && inClass(resource.data.classId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['response','url','urls','status','submittedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['response','url','status','submittedAt'])
           && request.resource.data.response is string && request.resource.data.response.size() <= 3000
           && httpsOrEmpty(request.resource.data.get('url', ''))
           && request.resource.data.status == 'submitted'
@@ -203,52 +189,13 @@ service cloud.firestore {
     }
 
     // Class materials are links added by the teacher; only class members and the teacher can read them.
-    // `day` + `start` (optional) pin a resource to one weekly session. `kind` is "file" or "video".
     match /materials/{id} {
       allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
       allow create: if teaches(request.resource.data.classId)
-        && request.resource.data.keys().hasOnly(['classId','title','url','day','start','kind','createdAt'])
+        && request.resource.data.keys().hasOnly(['classId','title','url','createdAt'])
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
-        && request.resource.data.url is string && request.resource.data.url.matches('^https://.{3,500}$')
-        && request.resource.data.get('kind', 'file') in ['file','video']
-        && request.resource.data.get('day', -1) is int && request.resource.data.get('day', -1) >= -1 && request.resource.data.get('day', -1) <= 6
-        && request.resource.data.get('start', '') is string && request.resource.data.get('start', '').size() <= 5;
-      allow update: if teaches(resource.data.classId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','url','day','start','kind','updatedAt'])
-        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
-        && request.resource.data.url is string && request.resource.data.url.matches('^https://.{3,500}$')
-        && request.resource.data.get('kind', 'file') in ['file','video']
-        && request.resource.data.get('day', -1) is int && request.resource.data.get('day', -1) >= -1 && request.resource.data.get('day', -1) <= 6;
+        && request.resource.data.url is string && request.resource.data.url.matches('^https://.{3,500}$');
       allow delete: if teaches(resource.data.classId);
-    }
-
-    // Comments on a lesson file. Class members and the teacher can read; the author or teacher can delete.
-    match /materialComments/{id} {
-      allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
-      allow create: if signedIn() && active()
-        && request.resource.data.keys().hasOnly(['classId','materialId','studentId','studentName','text','createdAt'])
-        && request.resource.data.studentId == request.auth.uid
-        && inClass(request.resource.data.classId)
-        && exists(/databases/$(database)/documents/materials/$(request.resource.data.materialId))
-        && get(/databases/$(database)/documents/materials/$(request.resource.data.materialId)).data.classId == request.resource.data.classId
-        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
-        && request.resource.data.createdAt == request.time;
-      allow delete: if signedIn() && active()
-        && (resource.data.studentId == request.auth.uid || teaches(resource.data.classId));
-    }
-
-    // A student marks a link-based assignment/exam as done. Only that record is writable by the student.
-    match /taskCompletions/{id} {
-      allow read: if signedIn() && active() && (resource.data.studentId == request.auth.uid || teaches(resource.data.classId));
-      allow create, update: if signedIn() && active()
-        && request.resource.data.keys().hasOnly(['classId','taskId','taskKind','studentId','status','updatedAt'])
-        && request.resource.data.studentId == request.auth.uid
-        && inClass(request.resource.data.classId)
-        && request.resource.data.taskKind in ['exam','assignment','homework']
-        && request.resource.data.status == 'done'
-        && request.resource.data.updatedAt == request.time
-        && id == request.resource.data.taskKind + '_' + request.resource.data.taskId + '_' + request.auth.uid;
-      allow delete: if signedIn() && active() && resource.data.studentId == request.auth.uid;
     }
 
     // Teacher profile shown to students: name, intro and intro-video link only (no phone or email).
@@ -261,22 +208,7 @@ service cloud.firestore {
         && httpsOrEmpty(request.resource.data.introVideo);
     }
 
-    // Student contact profile. The student writes it; teachers can read it for their roster.
-    // Students cannot read each other's profiles. The name must match the account document.
-    match /studentProfiles/{uid} {
-      allow read: if signedIn() && active() && (request.auth.uid == uid || role() == 'teacher');
-      allow create, update: if signedIn() && active() && request.auth.uid == uid
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student'
-        && request.resource.data.keys().hasOnly(['name','about','phone','location','updatedAt'])
-        && request.resource.data.name is string
-        && request.resource.data.name == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name
-        && request.resource.data.phone is string && request.resource.data.phone.size() <= 40
-        && request.resource.data.location is string && request.resource.data.location.size() <= 120
-        && request.resource.data.about is string && request.resource.data.about.size() <= 1000
-        && request.resource.data.updatedAt == request.time;
-    }
-
-    // Messages between a student and their class teacher. The portals load threads on demand (no live listener).
+    // Messages between a student and their class teacher (not real time).
     match /messages/{id} {
       allow read: if signedIn() && active()
         && (resource.data.studentId == request.auth.uid || resource.data.teacherId == request.auth.uid);
@@ -293,11 +225,6 @@ service cloud.firestore {
             && teaches(request.resource.data.classId)
             && exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.resource.data.studentId)))
         );
-      // Phase 7b read receipts (additive): a participant may only set readAt; cannot change anything else; cannot weaken.
-      allow update: if signedIn() && active()
-        && (resource.data.studentId == request.auth.uid || resource.data.teacherId == request.auth.uid)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
-        && request.resource.data.readAt == request.time;
     }
 
     // Reports to the admin. The sender can read their own reports and the admin's reply.
@@ -339,10 +266,8 @@ service cloud.firestore {
         || (resource.data.audience == 'class' && (inClass(resource.data.classId) || teaches(resource.data.classId)))
         || resource.data.fromUid == request.auth.uid);
       allow create: if signedIn() && active() && role() == 'teacher'
-        && request.resource.data.keys().hasOnly(['title','text','audience','classId','fromUid','fromName','fromRole','publishAt','createdAt'])
-        && request.resource.data.audience in ['students','class']
-        && (request.resource.data.audience != 'class' || (
-             request.resource.data.classId is string && teaches(request.resource.data.classId)))
+        && request.resource.data.keys().hasOnly(['title','text','audience','fromUid','fromName','fromRole','publishAt','createdAt'])
+        && request.resource.data.audience == 'students'
         && request.resource.data.fromUid == request.auth.uid
         && request.resource.data.fromRole == 'teacher'
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120

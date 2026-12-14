@@ -5,24 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circle Learning Centre – Page moved</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F2F2F7">
+<meta name="theme-color" content="#E2E6EE">
 <link rel="icon" type="image/png" href="/logo.png">
-<style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;font-family:Inter,system-ui,"Noto Sans Myanmar",sans-serif;background:#F2F2F7;color:#0B1B3A;text-align:center}
-  main{max-width:400px}
-  img{width:72px;height:72px;margin-bottom:14px}
-  h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px;line-height:1.6;color:#55627D}
-  a.btn{display:inline-block;font-weight:600;border-radius:999px;padding:12px 26px;background:#243155;color:#fff;text-decoration:none}
-  @media(prefers-color-scheme:dark){body{background:#000;color:#F2F5FA}p{color:#9AA7C2}a.btn{background:#8FB0F5;color:#001533}}
-</style>
+<script>
+  // Match the theme the rest of the site saved, then the OS preference.
+  try { var st = localStorage.getItem("clc_theme"); if (!st) st = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; if (st === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').content = "#171F30"; } } catch (e) {}
+</script>
+<link rel="stylesheet" href="/style.css">
 </head>
-<body>
-<main>
-  <img src="/logo.png" alt="" width="72" height="72" decoding="async">
+<body class="status-page">
+<main class="status-card">
+  <img class="logo-img" src="/logo-96.png" alt="">
   <h1>Taking you to our website…</h1>
   <p>Circle Learning Centre has a new web address. If you are not redirected, tap the button.</p>
   <p lang="my">Circle Learning Centre ၏ ဝက်ဘ်လိပ်စာ အသစ် ဖြစ်ပါသည်။ အလိုအလျောက် မရောက်ပါက ခလုတ်ကို နှိပ်ပါ။</p>
-  <a class="btn" href="/">Go to homepage / ပင်မစာမျက်နှာ</a>
+  <div class="actions"><a class="btn" href="/">Go to homepage / ပင်မစာမျက်နှာ</a></div>
 </main>
 <script>
   // Old links looked like /CLC-Web/ or /CLC-Web/student.html. Send them to the same page at the new address.
@@ -35,6 +32,10 @@
       location.replace("/");
     }
   })();
+</script>
+<script>
+  // Show the light-on-navy logo when the saved theme is dark.
+  (function(){try{if(document.documentElement.dataset.theme==="dark"){var i=document.querySelector(".status-card .logo-img");if(i){i.src="/logo-dark-96.png";i.onerror=function(){i.src="/logo-96.png";};}}}catch(e){}})();
 </script>
 </body>
 </html>

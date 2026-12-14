@@ -29,9 +29,16 @@
   const pad = n => String(n).padStart(2, "0");
   const now = new Date(), Y = now.getFullYear(), MD = pad(now.getMonth() + 1) + "-" + pad(now.getDate());
   function activeEvent() {
-    // OPT-IN (Step 3): no automatic festive on calendar days. Add ?decor=<id> (e.g. ?decor=christmas) to enable; ?decor=off disables. Admin-controlled flag can be wired in Step 8.
     const forced = new URLSearchParams(location.search).get("decor");
-    if (forced && forced !== "off") return forced;
+    if (forced) return forced === "off" ? null : forced;
+    for (const [id, a, b] of EVENTS) if (a <= b ? MD >= a && MD <= b : MD >= a || MD <= b) return id;
+    const fm = THADINGYUT_FULL_MOON[Y];
+    if (fm) {
+      const d = new Date(fm + "T00:00"), t0 = new Date(Y, now.getMonth(), now.getDate());
+      const diff = Math.round((t0 - d) / 864e5);
+      if (diff >= -2 && diff <= 1) return "thadingyut";
+    }
+    for (const [festival, dates] of Object.entries(LUNAR_FESTIVALS)) { const full = dates[Y]; if (full) { const diff = Math.round((new Date(full + "T00:00") - new Date(Y, now.getMonth(), now.getDate())) / 864e5); if (diff >= -2 && diff <= 1) return festival; } }
     return null;
   }
   const id = activeEvent();
@@ -89,7 +96,7 @@
       <rect x="82" y="10" width="9" height="62" rx="2" fill="#F4B400" transform="rotate(18 86 40)"/><polygon points="84,74 93,72 90,84" fill="#F1C9A0" transform="rotate(18 86 40)"/></svg>`,
     spark: `<svg viewBox="0 0 120 90" width="100%" height="100%">${star(30, 50, 20, "#FFD54A")}${star(80, 30, 26, "#F4B400")}${star(96, 70, 12, "#FFE082")}${star(58, 12, 8, "#FFF")}</svg>`
   };
-  // [artwork, where, width in px (desktop), width in px (phone), swing/float animation]
+  // [artwork, where, width in px (desktop), width in px (phone), motion class (now static)]
   const ORNAMENTS = {
     christmas:    [["tree", "bl", 96, 64, "float"], ["gifts", "bl2", 70, 48, ""]],
     newyear:      [["spark", "tr", 110, 74, "float"]],
@@ -108,20 +115,13 @@
   .fx-tl{left:0}.fx-tl2{left:calc(var(--w) + 34px)}.fx-tr{right:0}.fx-tr2{right:calc(var(--w) + 34px)}
   .fx-bl,.fx-bl2{bottom:max(8px,env(safe-area-inset-bottom))}.fx-bl{left:8px}.fx-bl2{left:calc(var(--w) + 40px)}
   @media(max-width:720px){.fx-orn{width:var(--ws)}.fx-bl,.fx-bl2{bottom:calc(84px + env(safe-area-inset-bottom))}.fx-tl2,.fx-tr2{display:none}}
-  .fx-swing{transform-origin:50% 0;animation:fxSwing 4.2s ease-in-out infinite alternate}
-  .fx-swing2{transform-origin:50% 0;animation:fxSwing 5.1s ease-in-out -1.6s infinite alternate}
-  .fx-sway{transform-origin:100% 0;animation:fxSway 6s ease-in-out infinite alternate}
+  /* The seasonal artwork is static: no swing, float or spin loops. */
+  .fx-swing,.fx-swing2,.fx-sway,.fx-float,.fx-spin{transform-origin:50% 0}
   .fx-tl.fx-sway{transform-origin:0 0}
-  .fx-float{animation:fxFloat 3.6s ease-in-out infinite alternate}
-  .fx-spin{animation:fxSpin 24s linear infinite}
-  @keyframes fxSwing{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
-  @keyframes fxSway{from{transform:rotate(-1.5deg)}to{transform:rotate(2deg)}}
-  @keyframes fxFloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-  @keyframes fxSpin{to{transform:rotate(360deg)}}
-  .fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15;transition:opacity 2s}
+  .fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15;transition:opacity var(--dur-2) var(--ease-out)}
   .fx-pill{position:fixed;left:50%;top:var(--pt,70px);transform:translate(-50%,-8px);z-index:25;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);
     padding:8px 8px 8px 16px;border-radius:999px;color:#fff;font-size:14px;font-weight:600;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.22);
-    opacity:0;transition:opacity .6s,transform .6s}
+    opacity:0;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
   .fx-pill.on{opacity:1;transform:translate(-50%,0)}
   .fx-pill button{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.25);color:#fff;font-size:14px;line-height:1;cursor:pointer}
   @media(prefers-reduced-motion:reduce){.fx-orn{animation:none!important}.fx-canvas{display:none}}
@@ -156,4 +156,75 @@
     stopped = true; pill.remove(); ornEls.forEach(e => e.remove()); cvs && cvs.remove();
   };
 
-  })();
+  /* ---------------- 6. Falling effects and fireworks (canvas) ---------------- */
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || innerWidth < 500;
+  const COUNT = weak ? 22 : 38;
+  const CONFETTI = ["#E53950", "#F4B400", "#2E9F8F", "#4DA3FF", "#8E5BD8", "#F2994A"];
+  const MODE = {
+    christmas:    { fall: "snow" },
+    thingyan:     { fall: "petal" },
+    newyear:      { fall: "confetti", fire: ["#E53950", "#F4B400", "#4DA3FF", "#8E5BD8", "#2E9F8F"] },
+    independence: { fall: "confetti" },
+    mayday:       { fall: "confetti", colors: ["#B3261E", "#D69A1F", "#F2994A", "#8B1A14"] },
+    teachers:     { fall: "emoji", emoji: ["✏️", "📚", "🍎", "⭐"] },
+    thadingyut:   { fire: ["#FF9F1C", "#FF6FA5", "#FFD54A", "#F26B3A", "#B26BFF"] }
+  }[id] || {};
+  cvs = document.createElement("canvas"); cvs.className = "fx-canvas"; cvs.setAttribute("aria-hidden", "true");
+  document.body.appendChild(cvs);
+  const ctx = cvs.getContext("2d"); if (!ctx) return;
+  let W = 0, H = 0, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  const size = () => { W = innerWidth; H = innerHeight; cvs.width = W * dpr; cvs.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener("resize", size);
+  const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const make = first => {
+    const p = { x: rnd(0, W), y: first ? rnd(-20, H) : rnd(-40, -10), ph: rnd(0, 6.28), rot: rnd(0, 6.28), vr: rnd(-.05, .05) };
+    switch (MODE.fall) {
+      case "snow":    p.r = rnd(1.6, 4.2); p.vy = rnd(.5, 1.3); p.sw = rnd(.3, 1); break;
+      case "petal":   p.r = rnd(4, 7); p.vy = rnd(.7, 1.5); p.sw = rnd(.6, 1.6); p.c = pick(["#F6C515", "#F9D030", "#FADA45", "#F2A900"]); break;
+      case "confetti": p.w = rnd(5, 9); p.h = rnd(3, 6); p.vy = rnd(.9, 1.9); p.sw = rnd(.4, 1.2); p.c = pick(MODE.colors || CONFETTI); break;
+      case "emoji":   p.s = rnd(16, 24); p.vy = rnd(.5, 1.1); p.sw = rnd(.3, .9); p.ch = pick(MODE.emoji); break;
+    }
+    return p;
+  };
+  const items = MODE.fall ? Array.from({ length: MODE.fall === "emoji" ? Math.round(COUNT / 3) : COUNT }, () => make(true)) : [];
+  const sparks = []; let nextBurst = 400;
+  const burst = () => {
+    const cx = rnd(W * .15, W * .85), cy = rnd(H * .12, H * .5), c = pick(MODE.fire), n = weak ? 22 : 34;
+    for (let i = 0; i < n; i++) { const a = i / n * 6.283 + rnd(-.1, .1), v = rnd(1.6, 3.4); sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c }); }
+  };
+
+  const draw = t => {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of items) {
+      p.y += p.vy; p.ph += .03; p.x += Math.sin(p.ph) * p.sw; p.rot += p.vr;
+      if (p.y > H + 20) Object.assign(p, make(false), { x: rnd(0, W) });
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (MODE.fall === "snow") { ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.shadowColor = "rgba(90,130,190,.55)"; ctx.shadowBlur = 3; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, 6.283); ctx.fill(); }
+      else if (MODE.fall === "petal") { ctx.fillStyle = p.c; ctx.globalAlpha = .9; ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.283); ctx.fill(); }
+      else if (MODE.fall === "confetti") { ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+      else if (MODE.fall === "emoji") { ctx.font = p.s + "px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.ch, 0, 0); }
+      ctx.restore();
+    }
+    if (MODE.fire) {
+      if (t > nextBurst) { burst(); nextBurst = t + rnd(1300, 2600); }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]; s.x += s.vx; s.y += s.vy; s.vy += .045; s.vx *= .985; s.life -= .014;
+        if (s.life <= 0) { sparks.splice(i, 1); continue; }
+        ctx.globalAlpha = s.life; ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, 2.2 * s.life + .6, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  };
+
+  let last = 0; const t0 = performance.now();
+  const loop = t => {
+    if (stopped) return;
+    if (t - t0 > 90000) { cvs.style.opacity = 0; setTimeout(() => cvs.remove(), 500); return; }   // save battery
+    requestAnimationFrame(loop);
+    if (document.hidden || t - last < 33) return;   // about 30 frames a second
+    last = t; draw(t - t0);
+  };
+  requestAnimationFrame(loop);
+})();
