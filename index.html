@@ -145,9 +145,13 @@
   <section id="verify" class="wrap">
     <p class="kicker" data-i18n="verify_kicker">Certificate check</p>
     <h2 data-i18n="verify_h">Verify a certificate</h2><p class="body" data-i18n="verify_p">Enter the certificate number to check whether it was issued by Circle Learning Centre.</p>
-    <form id="verifyForm" action="certificate.html" method="get" class="group form" novalidate>
-      <label class="has-err"><span id="verifyCodeLbl"><span data-i18n="verify_code">Certificate number</span> <span class="req" aria-hidden="true">*</span></span><input name="code" required autocomplete="off" placeholder="CLC-YYYY-…" aria-labelledby="verifyCodeLbl" aria-describedby="verifyCodeErr"><span class="field-err" id="verifyCodeErr" hidden></span></label>
-      <button class="btn" type="submit" data-i18n="verify_btn">Check certificate</button>
+    <form id="verifyForm" action="certificate.html" method="get" class="group form cert-check" novalidate>
+      <label for="verifyCode"><span id="verifyCodeLbl"><span data-i18n="verify_code">Certificate number</span> <span class="req" aria-hidden="true">*</span></span></label>
+      <div class="cert-check-row">
+        <input id="verifyCode" name="code" required autocomplete="off" placeholder="CLC-YYYY-…" aria-describedby="verifyCodeErr">
+        <button class="btn" type="submit" data-i18n="verify_btn">Check certificate</button>
+      </div>
+      <p class="field-err" id="verifyCodeErr" hidden></p>
     </form>
   </section>
 

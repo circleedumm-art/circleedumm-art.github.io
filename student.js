@@ -26,7 +26,7 @@ const T = {
     pw: "Change password", cur: "Current password", nw: "New password", change: "Change password", pwOk: "Password changed",
     pwBad: "Current password is wrong, or the new one is too short (minimum 6).", loadFail: "Could not load some of your data.",
     inactive: "Your account is inactive. Please contact the CLC admin.", cert: "Certificate of Completion", certify: "This certifies that", done: "has successfully completed",
-    date: "Date", no: "Certificate no.", material: "Material", open: "Open", noAtt: "No attendance recorded yet.", examLink: "Exam link",
+    date: "Date", no: "Certificate no.", material: "Material", open: "Open", noResources: "No class resources yet. Your teacher will add them here.", noAtt: "No attendance recorded yet.", examLink: "Exam link",
     teacherProfile: "Teacher profile", watchIntro: "Watch intro video", noIntro: "No intro video yet.", noAbout: "No introduction yet.",
     msgTeacher: "Message your teacher", noThreads: "You have no teacher to message yet.", newMsgs: "new", lastMsg: "Last", sessions: "sessions" },
   my: { classes: "အတန်းများ", schedule: "အချိန်ဇယား", progress: "တိုးတက်မှု", messages: "မက်ဆေ့ချ်", profile: "ကိုယ်ရေး", site: "ဝက်ဘ်ဆိုက်", logout: "ထွက်မည်",
@@ -37,7 +37,7 @@ const T = {
     pw: "စကားဝှက် ပြောင်းရန်", cur: "လက်ရှိ စကားဝှက်", nw: "စကားဝှက်အသစ်", change: "စကားဝှက် ပြောင်းမည်", pwOk: "စကားဝှက် ပြောင်းပြီးပါပြီ",
     pwBad: "လက်ရှိ စကားဝှက် မှားနေပါသည် သို့မဟုတ် အသစ်သည် တိုလွန်းသည် (အနည်းဆုံး ၆ လုံး)။", loadFail: "အချက်အလက် အချို့ ဖတ်မရပါ။",
     inactive: "သင့်အကောင့်ကို ရပ်ဆိုင်းထားပါသည်။ CLC အက်ဒမင်ကို ဆက်သွယ်ပါ။", cert: "ပြီးဆုံးကြောင်း လက်မှတ်", certify: "ဤလက်မှတ်ဖြင့် ထောက်ခံပါသည်", done: "သည် အောင်မြင်စွာ ပြီးဆုံးခဲ့ပါသည်",
-    date: "ရက်စွဲ", no: "လက်မှတ်အမှတ်", material: "သင်ခန်းစာ ဖိုင်", open: "ဖွင့်မည်", noAtt: "တက်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။", examLink: "စာမေးပွဲ လင့်ခ်",
+    date: "ရက်စွဲ", no: "လက်မှတ်အမှတ်", material: "သင်ခန်းစာ ဖိုင်", open: "ဖွင့်မည်", noResources: "အတန်း သင်ခန်းစာ ဖိုင် မရှိသေးပါ။ ဆရာက ဤနေရာတွင် ထည့်ပေးပါမည်။", noAtt: "တက်ရောက်မှု မှတ်တမ်း မရှိသေးပါ။", examLink: "စာမေးပွဲ လင့်ခ်",
     teacherProfile: "ဆရာ ပရိုဖိုင်", watchIntro: "မိတ်ဆက်ဗီဒီယို ကြည့်မည်", noIntro: "မိတ်ဆက်ဗီဒီယို မရှိသေးပါ။", noAbout: "မိတ်ဆက် မရှိသေးပါ။",
     msgTeacher: "ဆရာထံ မက်ဆေ့ချ်ပို့ရန်", noThreads: "မက်ဆေ့ချ်ပို့ရန် ဆရာ မရှိသေးပါ။", newMsgs: "အသစ်", lastMsg: "နောက်ဆုံး", sessions: "ကြိမ်" }
 };
@@ -130,16 +130,17 @@ addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 /* ---------- Views ---------- */
 const VIEW = {
   classes() {
-    const card = r => {
-      const c = r.c, done = r.m.status === "completed", lv = levelText(c.level, lang), mats = materials.filter(x => x.classId === c.id);
-      return `<p class="sub">${esc(cTitle(c))}</p><ul class="group">
-        ${li(`<div class="grow"><small>${esc(scheduleLine(c, DAYS[lang], lang))}</small><small>${esc(tzLabel(c.tz || DEFAULT_TZ))}</small><small>Class fee: ${Number(c.priceMMK || 0) === 0 ? "Free" : Number(c.priceMMK).toLocaleString() + " MMK"} · Paid: ${Number(r.m.paidMMK || 0).toLocaleString()} MMK · Balance: ${Math.max(0, Number(c.priceMMK || 0) - Number(r.m.paidMMK || 0)).toLocaleString()} MMK</small>${c.startDate ? `<small>${esc(durationText(c, lang))}</small>` : ""}${sessionsOf(c).map(x => yourTime(x, c)).join("")}${c["venue_" + lang] ? `<small>${esc(c["venue_" + lang])}</small>` : ""}${done ? `<small>${t("completed")}: ${fmt(r.m.completedAt)}</small>` : ""}</div>${lv ? `<span class="pill s-enrolled">${esc(lv)}</span>` : ""}`)}
-        ${c.teacherId ? `<li class="item go" tabindex="0" data-teacher="${c.teacherId}"><div class="grow"><small>${t("teacher")}</small><b>${esc(c.teacherName || "")}</b></div></li>` : ""}
-        ${!done && (safeUrl(c.telegramUrl) || safeUrl(c.zoomUrl)) ? li(`<div class="rowlinks">${linkBtn(c.telegramUrl, "✈️ " + t("tg"), "")}${linkBtn(c.zoomUrl, "🎥 " + t("zoom"), "")}</div>`) : ""}
-        ${mats.map(m => li(`<div class="grow"><small>📎 ${t("material")}</small><b>${esc(m.title)}</b></div>${linkBtn(m.url, t("open"))}`)).join("")}</ul>`;
+    /* A class is a short, ordered path: the resources are the steps, oldest
+       first, so a student can follow one lesson after another. */
+    const path = r => {
+      const steps = materials.filter(x => x.classId === r.c.id)
+        .sort((a, b) => ts(a.createdAt) - ts(b.createdAt))
+        .map((m, i) => `<li class="item"><span class="res-n" aria-hidden="true">${i + 1}</span>
+          <div class="grow"><b>${esc(m.title)}</b><small>📎 ${t("material")}</small></div>${linkBtn(m.url, t("open"))}</li>`);
+      return `<p class="sub">${esc(cTitle(r.c))}</p><ol class="group res-steps">${steps.join("") || `<li class="empty"><div>${t("noResources")}</div></li>`}</ol>`;
     };
     const en = rows.filter(r => r.m.status !== "completed").sort(byDay), co = rows.filter(r => r.m.status === "completed");
-    return helpRow() + (en.length ? `<h3 class="sec">${t("enrolled")}</h3>` + en.map(card).join("") : group("", [], t("noClass"))) + (co.length ? `<h3 class="sec">${t("completed")}</h3>` + co.map(card).join("") : "");
+    return helpRow() + (en.length ? `<h3 class="sec">${t("enrolled")}</h3>` + en.map(path).join("") : group("", [], t("noClass"))) + (co.length ? `<h3 class="sec">${t("completed")}</h3>` + co.map(path).join("") : "");
   },
   schedule() {
     const act = rows.filter(r => r.m.status !== "completed" && r.c.status !== "completed").sort(byDay);

@@ -291,6 +291,13 @@ overridden to `rgba(154,166,188,.6)` (3.30:1 on the dark clay). This strengthens
 the edge rather than weakening it. Light mode measures 3.20:1 on `--bg` and
 3.24:1 on `--surface` (`scripts/audit-contrast.mjs`).
 
+**One-field check rows — `.cert-check`.** The certificate-number field and its
+submit share one flex row: the label sits above, `.cert-check-row` holds the
+field (`flex:1`) and the button (`flex:none`) with a 10px gap, so the button
+holds the right corner and reads like a search box. The button never drops to a
+second line or runs into the card edge, at any width. The error message is a
+`<p class="field-err">` sibling of the row, not a child of the label.
+
 ### 5.3 Cards and grouped lists — `.group`, `.group > li`
 
 ```
@@ -302,6 +309,11 @@ press:     .prog/.go/.item :active → background:var(--fill) + --clay-inset-sm
 ```
 `overflow:hidden` stays on `.group`: without it a row's hover/focus background
 squares off the card corners. Cards never nest more than one raised level (§3.3).
+
+A student class is an ordered `<ol class="group res-steps">`: each material is
+one step, oldest first, and the row carries a 32px `.res-n` disc with the
+number. The disc is `aria-hidden` and the order lives in the `<ol>`, so the
+sequence still reads correctly when the discs are hidden.
 
 ### 5.4 Segmented control — `.seg`
 

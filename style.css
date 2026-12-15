@@ -505,6 +505,15 @@ h3{font-size:20px;text-align:center}
 :root[data-theme=dark] .s-enrolled{background:rgba(72,99,182,.32)}
 .s-rejected,.s-inactive{background:rgba(181,71,63,.13);color:var(--bad-text)}
 .empty{justify-content:center;color:var(--sub);text-align:center;padding:28px 16px!important;border:0;border-radius:var(--r-lg);background:var(--sunken);box-shadow:var(--clay-inset-deep)}
+/* ---------- Student portal: a class is a numbered resource path ----------
+   The class card used to carry schedule, fee and payment details. A class now
+   reads as an ordered <ol>: a small inset disc carries the step number, the
+   row keeps its 44px target and the material link stays at the right. The
+   order lives in the markup, so it still reads correctly with the discs off. */
+.res-n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  background:var(--sunken);color:var(--link);box-shadow:var(--clay-inset-sm);
+  font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1;
+  font-variant-numeric:tabular-nums}
 /* Loading placeholders are wells; depth only changes through a slow opacity
    pulse, never through a moving shadow. */
 .skeleton{display:block;min-height:1em;background:var(--sunken);border:0;border-radius:var(--r-md);box-shadow:var(--clay-inset);animation:skeletonPulse 2.4s var(--ease) infinite}
@@ -834,6 +843,44 @@ h3{font-size:20px;text-align:center}
 #verify .group .btn,
 #verify > .form .btn {
   justify-self: start;
+}
+
+/* ---------- Certificate check: one search-box row ----------
+   The submit used to drop to a second line and run into the card edge. The
+   label sits above, the field fills the row and the button holds the right
+   corner, so the block reads as one search box at every width. Used by the
+   home-page section and by certificate.html. */
+.cert-check {
+  padding: 13px 16px;
+}
+.cert-check > label {
+  display: block;
+  padding: 0 0 8px 2px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.cert-check > label > span {
+  width: auto;
+}
+.cert-check-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.cert-check-row > .btn {
+  flex: none;
+}
+.cert-check > .field-err {
+  margin: 8px 0 0 2px;
+  color: var(--bad-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+@media (max-width: 600px) {
+  .cert-check-row > .btn {
+    padding-inline: 16px;
+  }
 }
 
 /* Keep section heading underlines aligned to the left edge of the boxes */
