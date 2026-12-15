@@ -50,12 +50,29 @@ Object.assign(T.my, COMMON_T.my, {
 const t = k => T[lang][k] ?? k;
 
 /* ---------- Theme, language, toast ---------- */
-function setTheme(x) { document.documentElement.dataset.theme = x; $('meta[name="theme-color"]').content = THEME_COLORS[x] || THEME_COLORS.light; }
+function syncThemeBtn() {
+  const b = $("#themeBtn"); if (!b) return;
+  const dark = document.documentElement.dataset.theme === "dark";
+  const label = t(dark ? "theme_light" : "theme_dark");
+  b.setAttribute("aria-label", label);
+  b.setAttribute("aria-pressed", String(dark));
+  b.title = label;
+}
+function setTheme(x) { document.documentElement.dataset.theme = x; $('meta[name="theme-color"]').content = THEME_COLORS[x] || THEME_COLORS.light; syncThemeBtn(); }
 setTheme(store.get("clc_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").onclick = () => { const x = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(x); store.set("clc_theme", x); };
 $$("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("clc_lang", lang); render(); });
 $("#logout").onclick = () => auth.signOut();
-function toast(msg) { const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.id); toast.id = setTimeout(() => el.hidden = true, 3500); }
+function toast(msg, kind) {
+  const el = $("#toast"), isErr = kind === "error";
+  el.textContent = msg;
+  el.setAttribute("role", isErr ? "alert" : "status");
+  el.setAttribute("aria-live", isErr ? "assertive" : "polite");
+  el.hidden = false;
+  clearTimeout(toast.id);
+  toast.id = setTimeout(() => el.hidden = true, isErr ? 8000 : 3500);
+  if (isErr && window.clcSound) window.clcSound.error();
+}
 
 /* ---------- Load ---------- */
 auth.onAuthStateChanged(async u => {
@@ -79,7 +96,7 @@ async function load() {
       db.collection("reports").where("fromUid", "==", me.id).get().catch(() => null), db.collection("teacherProfiles").doc(me.id).get().catch(() => null)]);
     msgs = mg ? docs(mg) : []; reports = rp ? docs(rp) : []; tp = pf && pf.exists ? pf.data() : {};
     try { const gd = await db.collection("siteContent").doc("guides").get(); guides = gd.exists ? gd.data() : {}; } catch (e) { console.warn(e); }
-  } catch (e) { console.error(e); toast(t("loadFail")); }
+  } catch (e) { console.error(e); toast(t("loadFail"), "error"); }
 }
 async function classData(id) {
   if (cache[id]) return cache[id];
@@ -104,11 +121,14 @@ function render() {
   document.documentElement.lang = lang;
   $$("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $$("[data-sound-toggle]").forEach(b => b.setAttribute("aria-label", t("sound_effects")));
+  syncThemeBtn();
   if (!me || !ready) return;
   const token = ++rt, [v, id, tab] = (location.hash || "#classes").slice(1).split("/");
   $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === (v === "profile" ? "#profile" : v === "messages" ? "#messages" : v === "announcements" ? "#announcements" : "#classes")));
   const got = () => ann.filter(a => a.fromUid !== me.id && annIsLive(a)), nNew = annUnseen(me.id, got()), al = $('.tabs a[href="#announcements"]');
   if (al && nNew && v !== "announcements") al.textContent += ` (${nNew})`;
+  syncTabCapsule();
   if (v === "announcements") { $("#title").textContent = t("announcements"); $("#view").innerHTML = announceHtml(); bindAnnounce(); annMarkSeen(me.id, got()); return; }
   if (v === "messages") { $("#title").textContent = t("messages"); $("#view").innerHTML = messagesHtml(); bindMessages(); return; }
   if (v === "profile") { $("#title").textContent = t("profile"); $("#view").innerHTML = profileHtml(); bindProfile(); return; }
@@ -141,7 +161,7 @@ async function renderClass(c, tab, token) {
 }
 const SLT = () => ({ session: t("session"), optional: t("optional"), none: t("none"), needTimes: t("needTimes"), sameTime: t("sameTime") });
 const SUBS = ["att", "grades", "exams", "mat", "info"];
-const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast(t("fail")); } };
+const guard = fn => async (...a) => { try { await fn(...a); } catch (e) { console.error(e); toast(t("fail"), "error"); } };
 
 /* ---------- Class tabs ---------- */
 const STATES = ["present", "late", "absent", "excused"];
@@ -217,7 +237,7 @@ const BIND = {
     $("#asave").onclick = guard(async () => {
       const date = $("#adate").value; if (!date) return;
       const ids = new Set(live(c).map(m => m.studentId)), records = Object.fromEntries(Object.entries(cur).filter(([k]) => ids.has(k)));
-      if (!Object.keys(records).length) return toast(t("noMarks"));
+      if (!Object.keys(records).length) return toast(t("noMarks"), "error");
       const b = db.batch();
       b.set(db.collection("attendance").doc(`${c.id}_${date}`), { classId: c.id, date, records, teacherId: me.id, updatedAt: FV.serverTimestamp() });
       Object.entries(records).forEach(([sid, status]) => b.set(db.collection("attendanceEntries").doc(`${c.id}_${date}_${sid}`), { classId: c.id, date, studentId: sid, status }));
@@ -235,7 +255,7 @@ const BIND = {
     const add = $("#gadd"); if (!add) return;
     add.onclick = guard(async () => {
       const f = $("#gf").elements, m = mem(c).find(x => x.studentId === f.student.value), score = parseFloat(f.score.value), max = parseFloat(f.max.value);
-      if (!f.title.value.trim() || isNaN(score) || isNaN(max) || max <= 0 || score < 0 || score > max) return toast(t("badScore"));
+      if (!f.title.value.trim() || isNaN(score) || isNaN(max) || max <= 0 || score < 0 || score > max) return toast(t("badScore"), "error");
       const g = { classId: c.id, studentId: m.studentId, studentName: m.studentName, title: f.title.value.trim(), score, max, comment: f.comment.value.trim(), createdAt: FV.serverTimestamp() };
       const ref = await db.collection("grades").add(g); d.grades.push({ ...g, id: ref.id }); render();
     });
@@ -246,8 +266,8 @@ const BIND = {
       await db.collection("exams").doc(b.dataset.dele).delete(); d.exams = d.exams.filter(x => x.id !== b.dataset.dele); render();
     }));
     $("#eadd").onclick = guard(async () => {
-      const f = $("#ef").elements; if (!f.title.value.trim() || !f.date.value) return toast(t("needExam"));
-      if (f.link.value.trim() && !safeUrl(f.link.value)) return toast(t("badUrl"));
+      const f = $("#ef").elements; if (!f.title.value.trim() || !f.date.value) return toast(t("needExam"), "error");
+      if (f.link.value.trim() && !safeUrl(f.link.value)) return toast(t("badUrl"), "error");
       const e = { classId: c.id, title: f.title.value.trim(), date: f.date.value, time: f.time.value.trim(), venue: f.venue.value.trim(), link: safeUrl(f.link.value) };
       const ref = await db.collection("exams").add(e); d.exams.push({ ...e, id: ref.id }); render();
     });
@@ -255,8 +275,8 @@ const BIND = {
   info(c,d) {
     bindAttChart();
     $("#tsave").onclick = guard(async () => {
-      const f = $("#tf").elements, sr = readSessions(f, SLT()); if (sr.error) return toast(sr.error);
-      if ((f.telegramUrl.value.trim() && !safeUrl(f.telegramUrl.value)) || (f.zoomUrl.value.trim() && !safeUrl(f.zoomUrl.value))) return toast(t("badUrl"));
+      const f = $("#tf").elements, sr = readSessions(f, SLT()); if (sr.error) return toast(sr.error, "error");
+      if ((f.telegramUrl.value.trim() && !safeUrl(f.telegramUrl.value)) || (f.zoomUrl.value.trim() && !safeUrl(f.zoomUrl.value))) return toast(t("badUrl"), "error");
       const ch = { ...scheduleFields(sr.list, f.tz.value), venue_en: f.venue_en.value.trim(), venue_my: f.venue_my.value.trim() || f.venue_en.value.trim(), level: f.level.value };
       const priv = { telegramUrl: safeUrl(f.telegramUrl.value), zoomUrl: safeUrl(f.zoomUrl.value) };
       const b = db.batch();
@@ -283,7 +303,7 @@ BIND.mat = (c, d) => {
   }));
   $("#madd").onclick = guard(async () => {
     const f = $("#mf").elements, url = safeUrl(f.url.value);
-    if (!f.title.value.trim() || !url) return toast(t("badUrl"));
+    if (!f.title.value.trim() || !url) return toast(t("badUrl"), "error");
     const m = { classId: c.id, title: f.title.value.trim(), url, createdAt: FV.serverTimestamp() };
     const ref = await db.collection("materials").add(m); d.mats.push({ ...m, id: ref.id }); render();
   });
@@ -330,7 +350,7 @@ function profileHtml() {
 function bindProfile() {
   $("#ps").onclick = guard(async () => {
     const f = $("#pf").elements, d = { phone: f.phone.value.trim(), location: f.location.value.trim(), about: f.about.value.trim() };
-    if (f.introVideo.value.trim() && !safeUrl(f.introVideo.value)) return toast(t("badUrl"));
+    if (f.introVideo.value.trim() && !safeUrl(f.introVideo.value)) return toast(t("badUrl"), "error");
     const prof = { name: me.name, about: d.about.slice(0, 1000), introVideo: safeUrl(f.introVideo.value), updatedAt: FV.serverTimestamp() };
     await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() });
     await db.collection("teacherProfiles").doc(me.id).set(prof);   // the part your students can see
@@ -338,11 +358,11 @@ function bindProfile() {
   });
   $("#pws").onclick = async () => {
     const f = $("#pwf").elements, u = auth.currentUser;
-    if (f.nw.value.length < 6) return toast(t("pwBad"));
+    if (f.nw.value.length < 6) return toast(t("pwBad"), "error");
     try {
       await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, f.cur.value));
       await u.updatePassword(f.nw.value); $("#pwf").reset(); toast(t("pwOk"));
-    } catch (e) { console.error(e); toast(t("pwBad")); }
+    } catch (e) { console.error(e); toast(t("pwBad"), "error"); }
   };
 }
 
@@ -361,18 +381,18 @@ function announceHtml() {
 function bindAnnounce() {
   $("#asend").onclick = async () => {
     const f = $("#af").elements, title = f.title.value.trim(), text = f.text.value.trim();
-    if (!title || !text) return toast(t("annNeed"));
+    if (!title || !text) return toast(t("annNeed"), "error");
     const b = $("#asend"); b.disabled = true;
     const d = { title, text, audience: "students", fromUid: me.id, fromName: me.name, fromRole: "teacher", publishAt: FV.serverTimestamp(), createdAt: FV.serverTimestamp() };
     try {
       const ref = await db.collection("announcements").add(d), now = { ms: Date.now() };
       ann.unshift({ id: ref.id, ...d, publishAt: now, createdAt: now }); toast(t("annSent")); render();
-    } catch (e) { console.error(e); toast(t("fail")); b.disabled = false; }
+    } catch (e) { console.error(e); toast(t("fail"), "error"); b.disabled = false; }
   };
   $$("[data-ann-del]").forEach(b => b.onclick = async () => {
     if (!confirm(t("annConfirmDel"))) return;
     try { await db.collection("announcements").doc(b.dataset.annDel).delete(); ann = ann.filter(a => a.id !== b.dataset.annDel); render(); }
-    catch (e) { console.error(e); toast(t("fail")); }
+    catch (e) { console.error(e); toast(t("fail"), "error"); }
   });
 }
 /* ---------- Attendance chart (Class tab) ---------- */

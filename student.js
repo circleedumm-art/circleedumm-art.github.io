@@ -52,12 +52,29 @@ Object.assign(T.my, COMMON_T.my, {
 const t = k => T[lang][k] ?? k;
 
 /* ---------- Theme & language ---------- */
-function setTheme(x) { document.documentElement.dataset.theme = x; $('meta[name="theme-color"]').content = THEME_COLORS[x] || THEME_COLORS.light; }
+function syncThemeBtn() {
+  const b = $("#themeBtn"); if (!b) return;
+  const dark = document.documentElement.dataset.theme === "dark";
+  const label = t(dark ? "theme_light" : "theme_dark");
+  b.setAttribute("aria-label", label);
+  b.setAttribute("aria-pressed", String(dark));
+  b.title = label;
+}
+function setTheme(x) { document.documentElement.dataset.theme = x; $('meta[name="theme-color"]').content = THEME_COLORS[x] || THEME_COLORS.light; syncThemeBtn(); }
 setTheme(store.get("clc_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").onclick = () => { const x = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(x); store.set("clc_theme", x); };
 $$("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set("clc_lang", lang); render(); });
 $("#logout").onclick = () => auth.signOut();
-function toast(msg) { const el = $("#toast"); el.textContent = msg; el.hidden = false; clearTimeout(toast.id); toast.id = setTimeout(() => el.hidden = true, 3500); }
+function toast(msg, kind) {
+  const el = $("#toast"), isErr = kind === "error";
+  el.textContent = msg;
+  el.setAttribute("role", isErr ? "alert" : "status");
+  el.setAttribute("aria-live", isErr ? "assertive" : "polite");
+  el.hidden = false;
+  clearTimeout(toast.id);
+  toast.id = setTimeout(() => el.hidden = true, isErr ? 8000 : 3500);
+  if (isErr && window.clcSound) window.clcSound.error();
+}
 
 /* ---------- Load ---------- */
 auth.onAuthStateChanged(async u => {
@@ -182,11 +199,14 @@ function render() {
   document.documentElement.lang = lang;
   $$("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   $$("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  $$("[data-sound-toggle]").forEach(b => b.setAttribute("aria-label", t("sound_effects")));
+  syncThemeBtn();
   if (!me || !ready) return;
   const h = (location.hash || "#classes").slice(1), v = VIEW[h] ? h : "classes";
   $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + v));
   const nNew = annUnseen(me.id, ann.filter(a => annIsLive(a))), al = $('.tabs a[href="#announcements"]');
   if (al && nNew && v !== "announcements") al.textContent += ` (${nNew})`;
+  syncTabCapsule();
   $("#title").textContent = v === "classes" ? `${t("hi")}, ${me.name.split(" ")[0]}` : t(v);
   $("#view").innerHTML = VIEW[v]();
   if (v === "announcements") annMarkSeen(me.id, ann.filter(a => annIsLive(a)));
@@ -259,7 +279,7 @@ $("#view").addEventListener("click", e => {
           image: { type: "jpeg", quality: .98 },
           html2canvas: { scale: 3, useCORS: true, backgroundColor: "#ffffff", width: 1122, height: 793, windowWidth: 1122, windowHeight: 793, scrollX: 0, scrollY: 0 },
           jsPDF: { unit: "mm", format: [297, 210], orientation: "landscape" }, pagebreak: { mode: [] } }).from($(".certdoc")).save();
-      } catch (e) { console.error(e); toast(t("fail")); }
+      } catch (e) { console.error(e); toast(t("fail"), "error"); }
     };
   }
 });
@@ -270,15 +290,15 @@ function bindProfile() {
   $("#ps").onclick = async () => {
     const f = $("#pf").elements, d = { phone: f.phone.value.trim(), location: f.location.value.trim(), about: f.about.value.trim() };
     try { await db.collection("users").doc(me.id).update({ ...d, updatedAt: FV.serverTimestamp() }); Object.assign(me, d); toast(t("saved")); }
-    catch (e) { console.error(e); toast(t("fail")); }
+    catch (e) { console.error(e); toast(t("fail"), "error"); }
   };
   $("#pws").onclick = async () => {
     const f = $("#pwf").elements, u = auth.currentUser;
-    if (f.nw.value.length < 6) return toast(t("pwBad"));
+    if (f.nw.value.length < 6) return toast(t("pwBad"), "error");
     try {
       await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, f.cur.value));
       await u.updatePassword(f.nw.value); $("#pwf").reset(); toast(t("pwOk"));
-    } catch (e) { console.error(e); toast(t("pwBad")); }
+    } catch (e) { console.error(e); toast(t("pwBad"), "error"); }
   };
 }
 
@@ -294,9 +314,9 @@ function openReview(cid) {
   $$("#sp button").forEach(b => b.onclick = () => { rating = Number(b.dataset.n); $$("#sp button").forEach(x => x.classList.toggle("on", Number(x.dataset.n) <= rating)); });
   $("#rvs").onclick = async () => {
     const text = $("#rvf").elements.text.value.trim();
-    if (!rating || text.length < 10) return toast(t("reviewShort"));
+    if (!rating || text.length < 10) return toast(t("reviewShort"), "error");
     const d = { classId: cid, programId: r.c.programId || "", studentId: me.id, studentName: me.name, rating, text, allowPublic: $("#rvp").checked, status: "pending", createdAt: FV.serverTimestamp() };
     try { await db.collection("reviews").doc(`${cid}_${me.id}`).set(d); reviews.push({ ...d, createdAt: { ms: Date.now() } }); closeModal(); toast(t("reviewThanks")); render(); }
-    catch (e) { console.error(e); toast(t("fail")); }
+    catch (e) { console.error(e); toast(t("fail"), "error"); }
   };
 }

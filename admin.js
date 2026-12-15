@@ -13,11 +13,28 @@ const FV = firebase.firestore.FieldValue;
 let enrols = [], users = [], programs = [], classes = [], members = [], reports = [], anns = [], applications = [], started = false;
 
 /* ---------- Theme ---------- */
-function setTheme(t) { document.documentElement.dataset.theme = t; $('meta[name="theme-color"]').content = THEME_COLORS[t] || THEME_COLORS.light; }
+function syncThemeBtn() {
+  const b = $("#themeBtn"); if (!b) return;
+  const dark = document.documentElement.dataset.theme === "dark";
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  b.setAttribute("aria-label", label);
+  b.setAttribute("aria-pressed", String(dark));
+  b.title = label;
+}
+function setTheme(t) { document.documentElement.dataset.theme = t; $('meta[name="theme-color"]').content = THEME_COLORS[t] || THEME_COLORS.light; syncThemeBtn(); }
 setTheme(store.get("clc_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
 $("#themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; setTheme(t); store.set("clc_theme", t); };
 
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.id); toast.id = setTimeout(() => t.hidden = true, 3500); }
+function toast(msg, kind) {
+  const t = $("#toast"), isErr = kind === "error";
+  t.textContent = msg;
+  t.setAttribute("role", isErr ? "alert" : "status");
+  t.setAttribute("aria-live", isErr ? "assertive" : "polite");
+  t.hidden = false;
+  clearTimeout(toast.id);
+  toast.id = setTimeout(() => t.hidden = true, isErr ? 8000 : 3500);
+  if (isErr && window.clcSound) window.clcSound.error();
+}
 
 /* ---------- Gate ---------- */
 auth.onAuthStateChanged(u => {
@@ -29,7 +46,7 @@ $("#logout").onclick = () => auth.signOut();
 
 function start() {
   if (started) return; started = true;
-  const fail = e => { console.error(e); toast("Could not load data. Check your Firestore rules."); };
+  const fail = e => { console.error(e); toast("Could not load data. Check your Firestore rules.", "error"); };
   db.collection("enrolments").orderBy("createdAt", "desc").onSnapshot(s => { enrols = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail);
   db.collection("users").onSnapshot(s => { users = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail);
   db.collection("programs").orderBy("order").onSnapshot(s => { programs = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); }, fail);
@@ -92,7 +109,9 @@ async function backfillCertificates() {
 
 function render() {
   const v = view();
+  syncThemeBtn();
   $$(".tabs a").forEach(a => a.setAttribute("aria-current", a.hash === "#" + v));
+  syncTabCapsule();
   $("#title").textContent = VIEWS[v];
   const sub = $("#subseg"); sub.hidden = v !== "site";
   if (v === "site") sub.innerHTML = [["programs", "Programs"], ["videos", "Videos"], ["reviews", "Reviews"]].map(([k, l]) => `<button data-sub="${k}" aria-pressed="${k === siteTab}">${l}</button>`).join("");
@@ -222,7 +241,7 @@ $("#list").addEventListener("click", async e => {
     if (act === "delReview" && confirm("Delete this review?")) { const b = db.batch(); b.delete(db.collection("testimonials").doc(id)); b.delete(db.collection("reviews").doc(id)); await b.commit(); }
     if (act === "delClass") await deleteClass(classes.find(x => x.id === id));
     if (act === "backfillCerts") await backfillCertificates();
-  } catch (err) { console.error(err); toast("Something went wrong. Try again."); }
+  } catch (err) { console.error(err); toast("Something went wrong. Try again.", "error"); }
 });
 
 /* ---------- Create account ---------- */
@@ -280,7 +299,7 @@ function showDone({ role, loginId, name, email, password }) {
   const msg = `Hello ${name},\n\nYour Circle Learning Centre ${role} account is ready.\n\nWebsite: ${url}\nLogin ID: ${loginId}\nPassword: ${password}\n\nPlease log in and complete your profile.\n\nCircle Learning Centre`;
   $("#dId").textContent = loginId; $("#dPw").textContent = password;
   const m = $("#dMail"); m.hidden = !email; m.href = email ? mail(email, "Your Circle Learning Centre login", msg) : "#";
-  $("#dCopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("Message copied"); } catch { toast("Copy failed – select the text instead"); } };
+  $("#dCopy").onclick = async () => { try { await navigator.clipboard.writeText(msg); toast("Message copied"); } catch { toast("Copy failed – select the text instead", "error"); } };
   dScrim.hidden = false;
 }
 
@@ -324,7 +343,7 @@ function openProgram(p = {}) {
 
 /* ---------- Classes ---------- */
 function openClass(c = {}) {
-  if (!programs.length) { toast("Add a program first (Programs tab)."); return; }
+  if (!programs.length) { toast("Add a program first (Programs tab).", "error"); return; }
   const teachers = users.filter(u => u.role === "teacher" && (u.status !== "inactive" || u.id === c.teacherId));
   sheet(c.id ? "Edit class" : "New class", `
     <form id="mForm" class="group form" style="margin-top:14px" novalidate>

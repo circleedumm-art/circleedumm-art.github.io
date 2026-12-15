@@ -5,24 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Circle Learning Centre – Maintenance</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F2F2F7">
-<link rel="icon" type="image/png" href="logo.png">
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#E2E6EE">
+<link rel="icon" type="image/png" href="/logo.png">
+<script>
+  // Match the theme the rest of the site saved, then the OS preference.
+  try { var st = localStorage.getItem("clc_theme"); if (!st) st = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; if (st === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').content = "#171F30"; } } catch (e) {}
+</script>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<main class="wrap top" id="main" tabindex="-1" role="status" aria-live="polite" style="max-width:560px;margin:12vh auto">
-  <a class="brand" href="index.html" aria-label="Circle Learning Centre"><img class="logo-img" src="logo.png" alt="" width="32" height="32" decoding="async"><span class="brand-name">Circle Learning Centre</span></a>
-  <h1 style="font-size:clamp(28px,6vw,40px);margin:18px 0 8px">We’re undergoing maintenance</h1>
-  <p class="lead">Please check back soon. We’re improving the website.</p>
-  <p lang="my">ဝက်ဘ်ဆိုက် ပြုပြင်ထိန်းသိမ်းနေပါသည်။ မကြာမီ ပြန်လာပါ။</p>
-  <p id="msg" class="body" hidden></p>
-  <p id="until" class="note" hidden></p>
-  <p class="note">This is a temporary message. No student data is shown.</p>
-  <div class="actions" style="margin-top:18px"><a class="btn ghost" href="index.html">Retry</a><a class="btn small ghost" href="admin.html">Admin</a></div>
+<main class="status-page" id="main" tabindex="-1" role="status" aria-live="polite">
+  <div class="status-card">
+    <a class="brand" href="index.html" aria-label="Circle Learning Centre"><img class="logo-img" src="logo-96.png" alt="" width="32" height="32" decoding="async"><span class="brand-name">Circle Learning Centre</span></a>
+    <h1>We’re undergoing maintenance</h1>
+    <p class="lead">Please check back soon. We’re improving the website.</p>
+    <p lang="my">ဝက်ဘ်ဆိုက် ပြုပြင်ထိန်းသိမ်းနေပါသည်။ မကြာမီ ပြန်လာပါ။</p>
+    <p id="msg" class="body" hidden></p>
+    <p id="until" class="note" hidden></p>
+    <p class="note">This is a temporary message. No student data is shown.</p>
+    <div class="actions"><a class="btn ghost" href="index.html">Retry</a><a class="btn small ghost" href="admin.html">Admin</a></div>
+  </div>
 </main>
 <script>
 (function(){try{var m=sessionStorage.getItem("clc_maint_msg");if(m){document.getElementById("msg").textContent=m;document.getElementById("msg").hidden=false;}
  var u=sessionStorage.getItem("clc_maint_until");if(u){document.getElementById("until").textContent=(document.documentElement.lang==="my"?"ခန့်မှန်းချိန်: ":"Expected back: ")+u;document.getElementById("until").hidden=false;}}catch(e){}})();
+</script>
+<script>
+  // Show the light-on-navy logo when the saved theme is dark.
+  (function(){try{if(document.documentElement.dataset.theme==="dark"){var i=document.querySelector(".status-card .logo-img");if(i){i.src="logo-dark-96.png";i.onerror=function(){i.src="logo-96.png";};}}}catch(e){}})();
 </script>
 </body>
 </html>

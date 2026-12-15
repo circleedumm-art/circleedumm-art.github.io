@@ -326,6 +326,35 @@ const SIGNER = { name: "Min Khant Kyaw @ Peter", short: "Min Khant Kyaw", title:
 const signatureBlock = lang => `<div class="sign"><img src="signature.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sig-text',textContent:'${SIGNER.short}'}))">
   <div class="line"></div><b>${_esc(SIGNER.name)}</b><span>${_esc(SIGNER.title[lang] || SIGNER.title.en)}</span><span>Circle Learning Centre</span></div>`;
 
+/* ---------- Liquid tab capsule ----------
+   One pill slides under the current tab. It is pure decoration: the links keep
+   their own [aria-current], so the nav still reads correctly without CSS or
+   before this runs. Call syncTabCapsule() whenever aria-current moves. */
+function syncTabCapsule() {
+  document.querySelectorAll(".tabs").forEach(nav => {
+    const cur = nav.querySelector('a[aria-current]:not([aria-current="false"])');
+    let cap = nav.querySelector(".tab-capsule");
+    if (!cur) { if (cap) cap.style.opacity = "0"; return; }
+    if (!cap) {
+      cap = document.createElement("span");
+      cap.className = "tab-capsule";
+      cap.setAttribute("aria-hidden", "true");
+      nav.appendChild(cap);
+    }
+    const nr = nav.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+    if (!cr.width || !cr.height) { cap.style.opacity = "0"; return; }
+    cap.style.width = `${cr.width}px`;
+    cap.style.height = `${cr.height}px`;
+    cap.style.transform = `translate(${cr.left - nr.left}px, ${cr.top - nr.top}px)`;
+    cap.style.opacity = "1";
+    nav.classList.add("has-capsule");
+  });
+}
+addEventListener("resize", syncTabCapsule);
+addEventListener("orientationchange", syncTabCapsule);
+document.addEventListener("DOMContentLoaded", syncTabCapsule);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTabCapsule);
+
 /* ---------- Strings used by more than one page ---------- */
 const COMMON_T = {
   en: { noMsgs: "No messages yet.", skip: "Skip to content", typeMsg: "Write a message…", send: "Send", close: "Close", fail: "Something went wrong. Try again.",
@@ -333,6 +362,7 @@ const COMMON_T = {
     subject: "Subject", message: "Message", sendReport: "Send report", noReports: "No reports yet.", reportSent: "Report sent", adminReply: "Admin reply", resolved: "Resolved", open: "Open",
     session: "Session", optional: "optional", none: "— none —", needTimes: "Each session needs a day, a start time and an end time.", sameTime: "Start and end time cannot be the same.",
     help: "How to use this website", watch: "Watch video", duration: "Course length", tz: "Time zone", yourTime: "Your time", overall: "Overall", gradeLbl: "Grade", tg: "Telegram group", zoom: "Join Zoom", materials: "Class materials", level: "Level", present: "Present", late: "Late", absent: "Absent", excused: "Excused", attendance: "Attendance", teacher: "Teacher",
+    theme_dark: "Switch to dark mode", theme_light: "Switch to light mode", sound_effects: "Sound effects",
     announcements: "Announcements", annNone: "No announcements yet.", annNew: "New", annAdmin: "CLC Admin", annTeacher: "Teacher", annTitleLbl: "Title", annMsgLbl: "Message",
     annWrite: "Write an announcement", annHelp: "Every CLC student will see announcements you send here.", annSend: "Send to all students", annSent: "Announcement sent",
     annMine: "Announcements I sent", annReceived: "From CLC", annDelete: "Delete", annConfirmDel: "Delete this announcement?", annNeed: "Please write a title and a message." },
@@ -341,6 +371,7 @@ const COMMON_T = {
     subject: "ခေါင်းစဉ်", message: "စာသား", sendReport: "ပို့မည်", noReports: "ပို့ထားသော အစီရင်ခံစာ မရှိသေးပါ။", reportSent: "ပို့ပြီးပါပြီ", adminReply: "အက်ဒမင် အဖြေ", resolved: "ဖြေရှင်းပြီး", open: "စောင့်ဆိုင်းနေ",
     session: "အတန်းချိန်", optional: "ရွေးချယ်ခွင့်", none: "— မရှိ —", needTimes: "အတန်းချိန်တိုင်းတွင် နေ့၊ စတင်ချိန်နှင့် ပြီးဆုံးချိန် လိုအပ်ပါသည်။", sameTime: "စတင်ချိန်နှင့် ပြီးဆုံးချိန် မတူရပါ။",
     help: "ဝက်ဘ်ဆိုက် အသုံးပြုပုံ", watch: "ဗီဒီယို ကြည့်မည်", duration: "သင်တန်းကာလ", tz: "အချိန်ဇုန်", yourTime: "သင့်ဒေသအချိန်", overall: "စုစုပေါင်း", gradeLbl: "အမှတ်", tg: "Telegram အဖွဲ့", zoom: "Zoom ဝင်ရန်", materials: "သင်ခန်းစာ ဖိုင်များ", level: "အဆင့်", present: "တက်ရောက်", late: "နောက်ကျ", absent: "ပျက်ကွက်", excused: "ခွင့်ယူ", attendance: "တက်ရောက်မှု", teacher: "ဆရာ",
+    theme_dark: "အမှောင်မုဒ်သို့ ပြောင်းမည်", theme_light: "အလင်းမုဒ်သို့ ပြောင်းမည်", sound_effects: "အသံများ",
     announcements: "ကြေညာချက်များ", annNone: "ကြေညာချက် မရှိသေးပါ။", annNew: "အသစ်", annAdmin: "CLC အက်ဒမင်", annTeacher: "ဆရာ", annTitleLbl: "ခေါင်းစဉ်", annMsgLbl: "စာသား",
     annWrite: "ကြေညာချက် ရေးရန်", annHelp: "ဤနေရာမှ ပို့သော ကြေညာချက်ကို CLC ကျောင်းသားအားလုံး မြင်ရပါမည်။", annSend: "ကျောင်းသားအားလုံးသို့ ပို့မည်", annSent: "ပို့ပြီးပါပြီ",
     annMine: "ကျွန်ုပ်ပို့ထားသော ကြေညာချက်များ", annReceived: "CLC မှ", annDelete: "ဖျက်မည်", annConfirmDel: "ဤကြေညာချက်ကို ဖျက်မလား။", annNeed: "ခေါင်းစဉ်နှင့် စာသား ရေးပါ။" }

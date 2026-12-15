@@ -68,17 +68,22 @@
       <button data-lang="en" aria-pressed="true">EN</button>
       <button data-lang="my" aria-pressed="false">မြန်မာ</button>
     </div>
-    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"></button>
-    <button class="icon-btn sound-toggle-head" id="soundToggleHead" type="button" aria-pressed="false" aria-label="Sound effects off">♪</button>
+    <button class="icon-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Switch to dark mode"></button>
     <button class="btn small" id="loginBtn" data-i18n="login">Log in</button>
   </div>
 </header>
 
 <main id="top" tabindex="-1">
   <section class="hero">
-<div class="petals" aria-hidden="true"><i style="--l:8%;--d:0s"></i><i style="--l:24%;--d:3s"></i><i style="--l:46%;--d:6s"></i><i style="--l:63%;--d:2s"></i><i style="--l:80%;--d:8s"></i><i style="--l:92%;--d:5s"></i></div>
-<div class="rings" aria-hidden="true"><i></i><i></i><i></i></div>
-<div class="kanote" aria-hidden="true"><svg viewBox="0 0 300 420" role="presentation"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M255 386C150 350 122 286 178 228c42-44 106-49 78-108-15-33-51-32-67-5-15 26 3 49 24 44 17-4 18-23 7-30"/><path d="M235 354c-76-23-110-67-76-112 20-27 57-33 62-62M187 229c-34-27-74-23-90 7-14 25 2 54 28 50 19-3 23-25 10-35M145 279c-40 13-66 2-72-22-6-23 13-41 33-33"/><path d="M224 343c-15-43 2-71 31-78 26-6 47 11 40 31-5 15-23 18-31 7"/></g><g fill="currentColor"><path d="M180 115c-27-38-13-67 5-79 21 29 20 53-5 79Z"/><path d="M180 115c37-26 66-13 76 7-28 20-52 19-76-7Z"/><path d="M180 115c27 37 13 66-7 76-20-28-19-52 7-76Z"/><path d="M180 115c-37 27-66 13-76-7 28-20 52-19 76 7Z"/><circle cx="180" cy="115" r="8"/><path d="M93 235c-19-25-8-44 4-52 14 19 14 35-4 52ZM97 235c25-18 44-8 51 4-18 14-35 13-51-4ZM97 235c18 25 8 44-4 51-14-18-13-35 4-51Z"/><circle cx="97" cy="235" r="6"/></g></svg></div>
+    <div class="hero-art" aria-hidden="true">
+      <img class="hero-mark" src="logo.png" alt="" width="512" height="512" decoding="async">
+      <img class="hero-mark hero-mark-dark" src="logo-dark.png" alt="" width="512" height="512" decoding="async" loading="lazy">
+      <div class="study-keys">
+        <span class="study-key"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 6.5C10.5 5 8.5 4.5 5 4.5v12c3.5 0 5.5.5 7 2 1.5-1.5 3.5-2 7-2v-12c-3.5 0-5.5.5-7 2Z"/><path d="M12 6.5v12"/></svg></span>
+        <span class="study-key"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></span>
+        <span class="study-key"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.2 19 6v6c0 4.4-2.9 7.4-7 8.8-4.1-1.4-7-4.4-7-8.8V6Z"/><path d="m9.2 11.6 2 2 3.6-3.7"/></svg></span>
+      </div>
+    </div>
     <div class="hero-inner">
       <p class="kicker" data-i18n="hero_kicker">English &amp; life skills · Myanmar</p>
       <h1 data-i18n="hero_title">Learn together. Grow together.</h1>
@@ -88,7 +93,6 @@
         <a class="btn ghost" href="#programs" data-i18n="cta_programs">See programs</a>
       </div>
       <ul class="trust">
-        <li data-i18n="trust_since">Since 2021</li>
         <li data-i18n="trust_teachers">Volunteer teachers</li>
         <li data-i18n="trust_who">Myanmar youth &amp; adults</li>
       </ul>
@@ -96,8 +100,9 @@
   </section>
 
   <section id="about" class="wrap">
+    <p class="kicker" data-i18n="about_kicker">Our story</p>
     <h2 data-i18n="about_h">About CLC</h2>
-    <p class="body" data-i18n="about_p">Circle Learning Centre began in 2021 as a Facebook page. Since then, volunteer teachers have helped youths and adults who struggle with English to speak with confidence.</p>
+    <p class="body" data-i18n="about_p">Circle Learning Centre began as a Facebook page. Since then, volunteer teachers have helped youths and adults who struggle with English to speak with confidence.</p>
     <ul class="group facts">
       <li><span data-i18n="f1_k">Founded</span><b data-i18n="f1_v">2021</b></li>
       <li><span data-i18n="f2_k">Founder</span><b data-i18n="f2_v">Mr. Peter</b></li>
@@ -105,13 +110,28 @@
     </ul>
   </section>
 
+  <section class="impact" aria-labelledby="bandTitle">
+    <div class="impact-inner">
+      <p class="band-kicker" id="bandTitle" data-i18n="band_k">Your learning path</p>
+      <ul class="band-facts">
+        <li><b data-i18n="band_1">Learn</b><span data-i18n="band_1_l">English &amp; life skills in class</span></li>
+        <li><b data-i18n="band_2">Practise</b><span data-i18n="band_2_l">Speak in the conversation club</span></li>
+        <li><b data-i18n="band_3">Certify</b><span data-i18n="band_3_l">Check your CLC certificate online</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section id="programs" class="wrap">
+    <p class="kicker" data-i18n="prog_kicker">What we teach</p>
     <h2 data-i18n="prog_h">Programs</h2>
+    <p class="body" data-i18n="prog_p">English and life-skills programs for youths and adults in Myanmar. Choose a program to start your enrolment.</p>
     <ul class="group" id="programList"></ul>
   </section>
 
   <section id="schedule" class="wrap">
+    <p class="kicker" data-i18n="sched_kicker">Open classes</p>
     <h2 data-i18n="sched_h">Class schedule</h2>
+    <p class="body" data-i18n="sched_p">Classes shown on the website appear here with their day, time and place.</p>
     <p class="note" data-i18n="sched_note">Times may change – please check before you join.</p>
     <ul class="group" id="scheduleList"></ul>
   </section>
@@ -123,24 +143,34 @@
   </section>
 
   <section id="verify" class="wrap">
+    <p class="kicker" data-i18n="verify_kicker">Certificate check</p>
     <h2 data-i18n="verify_h">Verify a certificate</h2><p class="body" data-i18n="verify_p">Enter the certificate number to check whether it was issued by Circle Learning Centre.</p>
-    <form action="certificate.html" method="get" class="group form">
-      <label><span data-i18n="verify_code">Certificate number</span><input name="code" required autocomplete="off" placeholder="CLC-YYYY-…"></label>
+    <form id="verifyForm" action="certificate.html" method="get" class="group form" novalidate>
+      <label class="has-err"><span id="verifyCodeLbl"><span data-i18n="verify_code">Certificate number</span> <span class="req" aria-hidden="true">*</span></span><input name="code" required autocomplete="off" placeholder="CLC-YYYY-…" aria-labelledby="verifyCodeLbl" aria-describedby="verifyCodeErr"><span class="field-err" id="verifyCodeErr" hidden></span></label>
       <button class="btn" type="submit" data-i18n="verify_btn">Check certificate</button>
     </form>
   </section>
 
   <section id="enrol" class="wrap">
+    <p class="kicker" data-i18n="enrol_kicker">Join a class</p>
     <h2 data-i18n="enrol_h">Enrol in a class</h2>
     <p class="body" data-i18n="enrol_p">Send your details. A teacher or admin will review them and email you your login ID and password once approved.</p>
+    <div class="steps-block">
+      <p class="steps-title" id="stepsTitle" data-i18n="steps_h">How enrolment works</p>
+      <ol class="steps" aria-labelledby="stepsTitle">
+        <li><span class="step-n" aria-hidden="true">1</span><div><b data-i18n="step1">Choose a program</b><small data-i18n="step1_d">Pick the class that fits you.</small></div></li>
+        <li><span class="step-n" aria-hidden="true">2</span><div><b data-i18n="step2">Send your details</b><small data-i18n="step2_d">Fill in the enrolment form.</small></div></li>
+        <li><span class="step-n" aria-hidden="true">3</span><div><b data-i18n="step3">Get your login by email</b><small data-i18n="step3_d">Once approved, we email your ID and password.</small></div></li>
+      </ol>
+    </div>
     <ul class="group" style="margin:16px 0"><li class="item"><div class="grow"><b data-i18n="alumni_h">Already a CLC student?</b><small data-i18n="alumni_p">Sign in to your student portal to apply for another class. We will link your request to your existing student account.</small></div><a class="btn small" href="student.html#classes" data-i18n="alumni_cta">Sign in and apply</a></li></ul>
     <form id="enrolForm" class="group form" novalidate>
       <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <label><span data-i18n="f_name">Full name</span><input name="name" required maxlength="100" autocomplete="name"></label>
-      <label><span data-i18n="f_contact">Email address</span><input name="contact" type="email" inputmode="email" required maxlength="150" autocomplete="email"></label>
+      <label class="has-err"><span id="nameLbl"><span data-i18n="f_name">Full name</span> <span class="req" aria-hidden="true">*</span></span><input name="name" required maxlength="100" autocomplete="name" aria-labelledby="nameLbl" aria-describedby="nameErr"><span class="field-err" id="nameErr" hidden></span></label>
+      <label class="has-err"><span id="contactLbl"><span data-i18n="f_contact">Email address</span> <span class="req" aria-hidden="true">*</span></span><input name="contact" type="email" inputmode="email" required maxlength="150" autocomplete="email" aria-labelledby="contactLbl" aria-describedby="contactErr"><span class="field-err" id="contactErr" hidden></span></label>
       <label><span data-i18n="f_course">Program</span><select name="course" id="courseSelect"></select></label>
       <label><span data-i18n="f_schol">Scholarship (optional)</span><select name="scholarship" id="scholSel"></select></label>
-      <label class="essay" id="essayLbl" hidden><span data-i18n="f_essay"></span><textarea name="essay" id="essay" rows="8" maxlength="3000"></textarea></label>
+      <label class="essay has-err" id="essayLbl" hidden><span id="essayLblTxt" data-i18n="f_essay"></span><textarea name="essay" id="essay" rows="8" maxlength="3000" aria-labelledby="essayLblTxt" aria-describedby="essayErr"></textarea><span class="field-err" id="essayErr" hidden></span></label>
       <label><span data-i18n="f_note">Note</span><textarea name="note" rows="3" maxlength="500"></textarea></label>
     </form>
     <p class="note warn" id="scholNote" hidden data-i18n="schol_warn"></p>
@@ -148,20 +178,57 @@
     <p class="note" data-i18n="f_email_note">If you are chosen for a CLC class, we will send the notification to this email. Please use an email you check often.</p>
     <p class="note" data-i18n="f_privacy">Your name and email are used only to process your enrolment and to contact you.</p>
     <button class="btn wide" id="enrolBtn" type="submit" form="enrolForm" data-i18n="f_submit">Send enrolment</button>
-    <p class="ok" id="enrolOk" hidden data-i18n="f_ok"></p>
+    <div class="ok panel" id="enrolOk" role="status" aria-live="polite" tabindex="-1" hidden>
+      <p class="ok-title" data-i18n="f_ok_title">Enrolment received</p>
+      <p class="ok-lead" data-i18n="f_ok">Received. If you are chosen for a CLC class, we will notify you by email.</p>
+      <p class="ok-next" data-i18n="f_next_title">What happens next</p>
+      <ol class="ok-steps">
+        <li data-i18n="f_next_1">A teacher or admin reviews your details.</li>
+        <li data-i18n="f_next_2">If you are chosen, we email your login ID and password.</li>
+        <li data-i18n="f_next_3">Sign in to your student portal to see your class.</li>
+      </ol>
+      <p class="ok-ref" id="enrolRef" hidden><span data-i18n="f_ref">Reference</span>: <b id="enrolRefId"></b></p>
+    </div>
   </section>
 
   <section id="reviews" class="wrap">
+    <p class="kicker" data-i18n="rev_kicker">Student reviews</p>
     <h2 data-i18n="rev_h">What our students say</h2>
     <p class="body" data-i18n="rev_p">Reviews from students who completed a CLC class.</p>
+    <p class="rev-summary" id="revSummary" hidden></p>
     <div class="qnav"><button type="button" id="qPrev" aria-label="Previous reviews">‹</button><button type="button" id="qNext" aria-label="Next reviews">›</button></div>
     <div class="quotes" id="quoteList" tabindex="0" role="region" aria-label="Reviews"></div>
+    <div class="qdots" id="qDots" role="group" aria-label="Review pages"></div>
   </section>
 </main>
 
 <footer class="wrap foot">
-  <span>© <span id="yr"></span> Circle Learning Centre</span>
-  <span class="links"><a href="#" id="fb">Facebook</a><a href="#" id="yt">YouTube</a><a href="#" id="tt">TikTok</a><a href="#" id="installLink" hidden>Install app</a><a href="#" id="logoutLink" hidden data-i18n="logout"></a></span>
+  <div class="foot-grid">
+    <div class="foot-col">
+      <p class="foot-title" data-i18n="foot_contact">Contact &amp; social</p>
+      <p class="foot-note" id="footFbNote" data-i18n="foot_fb_note">Questions? Message us on Facebook.</p>
+      <p class="links"><a href="#" id="fb">Facebook</a><a href="#" id="yt">YouTube</a><a href="#" id="tt">TikTok</a></p>
+    </div>
+    <nav class="foot-col" aria-labelledby="footLinksTitle">
+      <p class="foot-title" id="footLinksTitle" data-i18n="foot_links">Quick links</p>
+      <ul class="foot-list">
+        <li><a href="#about" data-i18n="nav_about">About</a></li>
+        <li><a href="#programs" data-i18n="nav_programs">Programs</a></li>
+        <li><a href="#schedule" data-i18n="nav_schedule">Schedule</a></li>
+        <li><a href="#verify" data-i18n="nav_verify">Certificate check</a></li>
+        <li><a href="#enrol" data-i18n="nav_enrol">Enrol</a></li>
+        <li><a href="#reviews" data-i18n="foot_reviews">Reviews</a></li>
+        <li><a href="#top" data-i18n="foot_top">Back to top</a></li>
+      </ul>
+    </nav>
+    <div class="foot-col">
+      <p class="foot-title" data-i18n="foot_lang">Language &amp; theme</p>
+      <p class="foot-note" data-i18n="foot_lang_note">Use the EN / မြန်မာ switch and the moon button in the header to change language and theme.</p>
+      <p class="foot-pref"><button class="foot-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Sound effects"><svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="sound-waves" d="M16 9a5 5 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m16 9 5 6m0-6-5 6"/></svg><span data-i18n="sound_effects">Sound effects</span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button></p>
+      <p class="foot-actions"><a href="#" id="installLink" hidden data-i18n="foot_install">Install app</a><a href="#" id="logoutLink" hidden data-i18n="logout"></a></p>
+    </div>
+  </div>
+  <p class="foot-copy">© <span id="yr"></span> Circle Learning Centre</p>
 </footer>
 
 <!-- Login sheet -->
