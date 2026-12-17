@@ -197,6 +197,17 @@ h2{font-size:28px;letter-spacing:-.01em;margin-bottom:12px}
 /* Portal page title: the display face and one rhythm on every tab. */
 #title{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0 0 18px}
 :root[lang=my] #title{letter-spacing:0;line-height:1.45}
+/* Student portal: one page-header row with a calm display title, a short
+   data-led subtitle and one left edge shared by every tab's content. */
+.page-head{position:relative;display:flex;flex-direction:column;gap:6px;margin:0 0 20px;padding-bottom:18px}
+.page-head::before{content:"";width:36px;height:4px;border-radius:999px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--meter),var(--gold))}
+.page-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line-soft)}
+.page-head #title{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:0;overflow-wrap:anywhere}
+:root[lang=my] .page-head #title{font-weight:400;letter-spacing:0;line-height:1.45}
+.page-sub{margin:0;color:var(--sub);font-size:15px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+:root[lang=my] .page-sub{line-height:1.7}
+.page-sub:empty{display:none}
 h3{font-size:20px;text-align:center}
 .body{color:var(--sub);margin-bottom:20px;max-width:60ch}
 .note{font-size:13px;color:var(--sub);margin:-4px 0 10px 4px}.note.center{text-align:center;margin-top:12px}
@@ -467,6 +478,7 @@ h3{font-size:20px;text-align:center}
 
 /* ---------- Admin ---------- */
 .wrap.top{padding-top:calc(92px + env(safe-area-inset-top));max-width:860px}
+.wrap.top.student-shell{padding-top:calc(100px + env(safe-area-inset-top));padding-bottom:28px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.head h2{margin:0}
 /* The admin filter is a real form field, so it takes the field well and the
    1px rim that satisfies WCAG 1.4.11 (a 6% wash has no visible edge). */
@@ -479,6 +491,7 @@ h3{font-size:20px;text-align:center}
    the colour and weight change carries the state where the inset cannot
    (forced colours, high contrast). See DESIGN_SYSTEM §5.13. */
 .tabs a[aria-current=true],.tabs a[aria-current=location]{background:var(--tint);color:var(--text)}
+.tabs.seven a[aria-current=true],.tabs.seven a[aria-current=location],
 .tabs.eight a[aria-current=true],.tabs.eight a[aria-current=location]{font-weight:600;box-shadow:var(--clay-inset-sm)}
 /* Liquid capsule: one pill slides under the current tab (syncTabCapsule in
    common.js). It only draws the ink; the link keeps the text and the
@@ -530,7 +543,9 @@ h3{font-size:20px;text-align:center}
 .chk b{display:block;font-weight:600}
 .tabs.five a{white-space:nowrap}
 @media(max-width:720px){.tabs.five a{font-size:12px;padding:8px 0}}
-.sub{font-size:13px;color:var(--sub);margin:22px 0 6px 4px;font-weight:600}
+.sub{font-size:13px;color:var(--sub);margin:20px 0 8px 4px;font-weight:600}
+#view{min-width:0}
+#view>*{min-width:0}
 .info li{justify-content:space-between}.info span{color:var(--sub)}.info b{font-weight:500;text-align:right;overflow-wrap:anywhere}
 .item .grow+b{white-space:nowrap}
 /* A grade score is a metric, not body copy: a deep well and the display face. */
@@ -553,7 +568,9 @@ h3{font-size:20px;text-align:center}
 .btn.small.wide{margin-top:10px}
 
 /* ---------- Upgrade: charts, messages, links ---------- */
-.sec{font-family:var(--font-display);font-size:20px;font-weight:700;margin:26px 0 2px;letter-spacing:-.01em;text-align:left}
+.sec{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.25;margin:30px 0 10px;letter-spacing:-.01em;text-align:left}
+.sec:first-child{margin-top:0}
+:root[lang=my] .sec{font-weight:400;letter-spacing:0;line-height:1.5}
 .pbar{height:8px;border-radius:4px;background:var(--sunken);overflow:hidden;margin:8px 0;box-shadow:var(--clay-inset-sm)}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--meter),var(--ok));border-radius:4px}
 .att{gap:16px!important}.att svg{display:block;flex:none;color:var(--text)}
 .thread{max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 4px 4px;margin-top:10px}
@@ -1061,6 +1078,51 @@ body.install-open {
 .hw-st-reviewed{background:rgba(47,143,107,.16);color:var(--ok-text)}
 .hw-late{background:rgba(181,71,63,.13);color:var(--bad-text)}
 
+/* ---------- Student homework: assignment cards, filters, one folded form ----------
+   The list is a stack of raised cards (§5.3). Inside a card everything is flat:
+   the status word drops its chip shadow, the instructions keep a reading
+   measure and the submission form is a details block, so twelve assignments
+   still scan before anything opens. */
+.hw-summary{margin:0 0 10px 2px;font-size:14px;font-weight:600;line-height:1.5;color:var(--sub)}
+.hw-cards{list-style:none;display:grid;gap:14px;margin:0;padding:0}
+.hw-card{display:grid;gap:8px;min-width:0;padding:16px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.hw-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hw-card-title{flex:1;min-width:0;font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+:root[lang=my] .hw-card-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.hw-card .pill{flex:none;box-shadow:none}
+.hw-card .hw-meta{margin:0;font-size:14px;line-height:1.4}
+.hw-due{font-size:14px;line-height:1.4;color:var(--sub);overflow-wrap:anywhere}
+/* Overdue and soon are words first (the tag carries the text), colour second. */
+.hw-due-tag{font-size:13px;font-weight:600;margin-left:6px}
+.hw-due-tag.is-overdue{color:var(--bad-text)}
+.hw-due-tag.is-soon{color:var(--warn-text)}
+.hw-score{margin:0;font-size:14px;line-height:1.4;color:var(--sub)}
+.hw-score b{color:var(--text)}
+.hw-fb{display:grid;gap:2px;padding:10px 12px;border-radius:var(--r-sm);background:var(--sunken);
+  box-shadow:var(--clay-inset-sm);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.hw-fb b{font-size:13px;color:var(--sub)}
+.hw-links{display:flex;flex-wrap:wrap;gap:8px}
+.hw-sub{border-radius:var(--r-md)}
+.hw-sub>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;list-style:none;cursor:pointer;
+  border-radius:var(--r-md);background:var(--fill);color:var(--link);font-size:15px;font-weight:600}
+.hw-sub>summary::-webkit-details-marker{display:none}
+.hw-sub>summary::after{content:"›";margin-left:auto;color:var(--sub);font-size:20px;line-height:1;
+  transition:transform var(--dur-1) var(--ease-out)}
+.hw-sub[open]>summary::after{transform:rotate(90deg)}
+@media(hover:hover){.hw-sub>summary:hover{background:var(--tint)}}
+.hw-sub-body{padding-top:12px}
+/* The form is flat inside the raised card; only its fields keep a well. */
+#view .hw-card .group.form{margin:0;background:none;border-radius:0;box-shadow:none;overflow:visible}
+#view .hw-card .group.form>label{padding:8px 0}
+#view .hw-card .group.form>label+label::before{left:0;right:0}
+.hw-none{margin:0}
+.hw-load .hw-card{gap:10px}
+.hw-load .skeleton{height:14px}
+.hw-load .skeleton:first-child{height:20px;width:58%}
+.hw-load .skeleton:last-child{width:38%}
+/* Burmese small text keeps the taller leading (DESIGN_SYSTEM §6, 320px). */
+:root[lang=my] .hw-summary,:root[lang=my] .hw-card .hw-meta,:root[lang=my] .hw-due{line-height:1.7}
+
 /* ---------- Teacher screens: dense marking and grading rows ----------
    A marking/grading row is one flat pass of the +4% surface inside the raised
    group. Only the fields the teacher types into are wells; a row never adds a
@@ -1165,8 +1227,190 @@ body.install-open {
 .w-sub{margin-top:8px;font-size:13px;color:var(--sub)}
 @media(max-width:720px){.dash-board{grid-template-columns:1fr}.dash-board>.widget-hero,.dash-board>.widget-wide{grid-column:auto}}
 
-/* ---------- Certificate of Completion: A4 landscape, 297 x 210 mm (1122 x 793 px at 96 dpi) ----------
-   A certificate is a document, not app UI: white paper, no clay and no pattern.
+/* ---------- Student dashboard: continue-learning hero + course cards ---------- */
+.ios-hero .ios-title{font-family:var(--font-display);font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 4px;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .ios-hero .ios-title{font-weight:400;letter-spacing:0;line-height:1.5}
+.ios-hero .ios-sub{margin:0 0 2px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .ios-hero .ios-sub{line-height:1.7}
+.ios-hero .ios-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;font-size:14px;font-weight:600}
+.ios-hero .btn.wide{margin:14px 0}
+.ios-hero .ios-grid{margin-top:12px}
+.ios-hero :focus-visible{outline-color:var(--tint)}
+:root[data-theme=dark] .ios-hero :focus-visible{outline-color:var(--accent-t)}
+.course-list{display:grid;gap:14px}
+/* The card is one link to the class workspace: title, status, teacher,
+   schedule, material count and attendance stay here, the rest moves to
+   #classes/<id>. One raised surface, a 44px target and a one-step hover. */
+.course-card{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:14px 16px;
+  background:var(--surface);border-radius:var(--r-lg);color:var(--text);text-decoration:none;
+  transition:box-shadow var(--dur-1) var(--ease-out)}
+.course-card::after{content:"›";flex:none;color:var(--sub);font-size:22px;line-height:1.2}
+@media(hover:hover){.course-card:hover{box-shadow:var(--clay-raised-hover)}}
+.course-card:focus-visible{outline-offset:-2px}
+.course-main{flex:1;min-width:0;display:grid;gap:2px}
+.course-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.course-top b{font-weight:600;overflow-wrap:anywhere}
+.course-main small{display:block;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .course-main small{line-height:1.7}
+.course-card .pill{flex:none;box-shadow:none}
+.course-att{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:13px;font-weight:600;color:var(--sub)}
+.course-att .pbar{display:block;flex:1;margin:0}
+
+/* ---------- Student course workspace (#classes/<id>) ----------
+   Stacked sections, one raised card each, so a phone reads top to bottom and
+   nothing hides behind a tab. The status line sits above the facts card. */
+.course-topline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px 2px}
+.course-topline small{color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .course-topline small{line-height:1.7}
+/* One chip per dated session. The status word carries the state; the dot only
+   repeats it, so the strip still reads in forced colours. */
+.course-sess{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.course-sess li{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;
+  border-radius:999px;background:var(--sunken);box-shadow:var(--clay-inset-sm);
+  color:var(--sub);font-size:13px;font-weight:600}
+.course-sess li>span{color:var(--text);font-weight:500}
+:root[lang=my] .course-sess li{line-height:1.7}
+.course-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}
+/* A narrow 320px row gives the lesson title ~90px, so a long word may not
+   reach the button beside it. Titles may break anywhere; the number and the
+   button keep their size. */
+.res-steps .grow b,.course-cert .grow b{overflow-wrap:anywhere}
+/* A completed class puts a long button beside a long certificate title; below
+   560px the title takes the row and the button follows it. */
+@media(max-width:560px){.course-cert>.grow{flex:1 1 100%}}
+
+/* ---------- Student weekly timetable + exam timeline ----------
+   One block per weekday that has a session, each a heading and one raised list
+   (§5.3), so the week reads top to bottom on a phone. "Today" is a tinted pill
+   with a word in it, never colour alone. An exam row keeps the flat row and
+   gets a sunken date block as the timeline anchor; the status word stays a
+   pill, so past and upcoming survive forced colours. */
+.sch-days{display:grid;gap:16px}
+.sch-day{min-width:0}
+.sch-dayhead{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 2px 8px}
+.sch-dayname{font-family:var(--font-display);font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.01em;margin:0;color:var(--text);overflow-wrap:anywhere}
+:root[lang=my] .sch-dayname{font-weight:400;letter-spacing:0;line-height:1.6}
+.sch-day.is-today .sch-dayname{color:var(--link)}
+.pill.sch-today{background:var(--tint);color:var(--link)}
+.sch-slot .c b{overflow-wrap:anywhere}
+.sch-list .rowlinks{margin-top:6px}
+.sch-exam{align-items:flex-start}
+/* The status word sits beside the exam title, so a narrow row keeps its full
+   width for the class name and the date/time line. */
+.sch-exam-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sch-exam-top b{overflow-wrap:anywhere}
+.sch-exam-top .pill{flex:none}
+.sch-date{flex:none;display:grid;place-items:center;width:52px;min-height:52px;padding:5px 4px;border-radius:var(--r-md);
+  background:var(--sunken);box-shadow:var(--clay-inset-sm);text-align:center;font-variant-numeric:tabular-nums}
+.sch-date b{font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.1}
+.sch-date small{font-size:11px;line-height:1.3;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+:root[lang=my] .sch-date small{text-transform:none;letter-spacing:0;line-height:1.5}
+
+/* ---------- Student progress (#progress): one card per class ----------
+   Attendance, grades and certificates each read as a Coursera-style card: the
+   card is the one raised surface and the grade/session rows inside it stay flat
+   (§5.3), so nothing stacks raised-inside-raised. The attendance chart keeps the
+   shared .att donut (its stroke attributes are remapped to tokens below) and the
+   shared .att-key legend, so light, dark and forced colours match the rest. */
+.pg-list{display:grid;gap:14px;margin-top:10px}
+.pg-card{min-width:0;padding:16px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pg-title{font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+:root[lang=my] .pg-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.pg-head .pill{flex:none;box-shadow:none}
+.pg-att{display:flex;align-items:flex-start;gap:16px;margin-top:10px}
+.pg-donut{flex:none}
+.pg-donut svg{width:96px;height:96px}
+.pg-grow{flex:1;min-width:0}
+.pg-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+.pg-line span{color:var(--sub)}
+.pg-line b{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.pg-note{margin:8px 0 0;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .pg-note{line-height:1.7}
+.pg-card .att-keys{margin:6px 0 0}
+.pg-card .att-key b{font-weight:600;font-variant-numeric:tabular-nums}
+.pg-rows{list-style:none;margin:10px 0 0;padding:0}
+.pg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;min-width:0}
+.pg-row+.pg-row{border-top:1px solid var(--line-soft)}
+.pg-row .pg-grow b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pg-row .pg-grow small{display:block;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .pg-row .pg-grow small{line-height:1.7}
+.pg-score{white-space:nowrap;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.pg-row .pill{flex:none;box-shadow:none}
+.pg-cert .btn{margin-top:12px}
+/* A 320px phone still gets a readable chart and a full-width legend: the donut
+   shrinks one step and the card keeps its 14px padding. */
+@media(max-width:400px){
+  .pg-card{padding:14px}
+  .pg-att{gap:12px}
+  .pg-donut svg{width:88px;height:88px}
+}
+
+/* ---------- Student inbox: announcements feed and teacher threads ----------
+   Announcements and messages are card feeds on one raised surface each. The
+   card carries the unread/new word as a pill (never colour alone), the body
+   keeps a readable measure, and the thread card is one full-width 44px button
+   so the sheet opens from touch and keyboard alike. The report form and the
+   thread sheet keep their existing markup and behaviour. */
+.view-note{margin:-4px 0 12px 2px;color:var(--sub);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+:root[lang=my] .view-note{line-height:1.7}
+.ann-list,.msg-list{list-style:none;display:grid;gap:14px;margin:10px 0 0;padding:0}
+.ann-card{display:grid;gap:8px;min-width:0;padding:16px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.ann-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ann-title{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .ann-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.ann-card .pill{flex:none;box-shadow:none}
+.ann-meta{display:flex;flex-wrap:wrap;gap:2px 8px;margin:0;color:var(--sub);font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.ann-meta span+span::before{content:"·";margin-right:8px;color:var(--sub)}
+:root[lang=my] .ann-meta{line-height:1.7}
+.ann-body{max-width:68ch;margin:0;color:var(--text);font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[lang=my] .ann-body{line-height:1.8}
+.msg-row{min-width:0}
+.msg-card{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:14px 16px;border:0;border-radius:var(--r-lg);
+  background:var(--surface);color:var(--text);text-align:left;cursor:pointer;box-shadow:var(--clay-raised);
+  transition:box-shadow var(--dur-1) var(--ease-out),background-color var(--dur-1) var(--ease-out)}
+@media(hover:hover){.msg-card:hover{box-shadow:var(--clay-raised-hover)}}
+.msg-card:active{background:var(--fill);box-shadow:var(--clay-inset-sm);transition-duration:var(--dur-press)}
+.msg-card:focus-visible{outline:2px solid var(--link);outline-offset:-2px;border-radius:var(--r-lg)}
+.msg-ava{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:var(--sunken);color:var(--link);box-shadow:var(--clay-inset-sm);
+  font-family:var(--font-display);font-weight:700;font-size:18px;line-height:1}
+.msg-main{flex:1;min-width:0;display:grid;gap:2px}
+.msg-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 10px;min-width:0}
+.msg-who{font-weight:600;overflow-wrap:anywhere}
+.msg-top .pill{flex:none;box-shadow:none}
+.msg-class{display:block;color:var(--link);font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.msg-prev{display:block;color:var(--sub);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+:root[lang=my] .msg-class,:root[lang=my] .msg-prev,:root[lang=my] .msg-time{line-height:1.7}
+.msg-time{display:block;color:var(--sub);font-size:12px;line-height:1.4}
+.msg-go{flex:none;color:var(--sub);font-size:22px;line-height:1.2}
+.empty-copy{min-width:0;max-width:46ch}
+.empty-copy b{display:block;color:var(--text);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.empty-copy span{display:block;margin-top:4px;color:var(--sub);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+:root[lang=my] .empty-copy b{line-height:1.6}
+:root[lang=my] .empty-copy span{line-height:1.7}
+@media(max-width:400px){
+  .ann-card,.msg-card{padding:14px}
+  .msg-ava{width:40px;height:40px;font-size:16px}
+}
+
+/* ---------- Student profile: identity card, details, edit forms ----------
+   One raised surface for the identity card; the initials avatar is an inset
+   well so nothing stacks raised-inside-raised. The status word stays a pill
+   (never colour alone) and the read-only group keeps the flat .info rows. */
+.pf-card{display:flex;align-items:center;gap:14px;min-width:0;margin:0 0 14px;padding:16px;
+  background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.pf-ava{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;
+  background:var(--sunken);color:var(--link);box-shadow:var(--clay-inset-deep);
+  font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1;letter-spacing:.02em}
+.pf-main{flex:1;min-width:0}
+.pf-name{margin:0;font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.25;
+  letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .pf-name{font-weight:400;letter-spacing:0;line-height:1.6}
+.pf-card .pill{flex:none;box-shadow:none}
+@media(max-width:400px){.pf-card{padding:14px}.pf-ava{width:48px;height:48px;font-size:18px}}
+
+/* A certificate is a document, not app UI: white paper, no clay and no pattern.
    Colours stay literal (not theme tokens) so the paper is unchanged in dark mode. */
 .sheet.wide{max-width:min(920px,96vw)}
 .cd-wrap{position:relative;width:100%;overflow:hidden;border-radius:6px;box-shadow:var(--shadow);background:#fff;margin:14px 0 4px}
@@ -1295,11 +1539,11 @@ body.install-open {
     --field-rim:rgba(230,234,242,.55);
     --contrast-edge:rgba(230,234,242,.55);
   }
-  .group,.sheet,.toast,.quote,.widget,.setup-card,.install-bar,.empty,.hw-group,.hw-students,
-  .clc-notice-card,.ios-metric,.dot,.step-n,.att-dot,.att-key i,.qnav button,.btn,.pill,.icon-btn,
+  .group,.sheet,.toast,.quote,.widget,.course-card,.pg-card,.ann-card,.msg-card,.pf-card,.pf-ava,.setup-card,.install-bar,.empty,.hw-group,.hw-card,.hw-sub>summary,.hw-students,
+  .clc-notice-card,.ios-metric,.dot,.step-n,.att-dot,.att-key i,.qnav button,.btn,.pill,.icon-btn,.course-sess li,
   .seg,.seg button[aria-pressed=true],.hw-chip[aria-pressed=true],.skeleton,.toggle-track,.ok.panel,
   .form input,.form select,.form textarea,.search,.chk input[type=checkbox],
-  .pbar,.att-bar,.hw-prog,.tabs a[aria-current=true],.tabs a[aria-current=location]{
+  .pbar,.att-bar,.hw-prog,.sch-date,.tabs a[aria-current=true],.tabs a[aria-current=location]{
     border:1px solid var(--contrast-edge);
   }
   /* Glass becomes opaque clay: no blur to hide a low-contrast edge. */
@@ -1315,11 +1559,11 @@ body.install-open {
    box-shadow. A CanvasText border is what keeps a card, a field, a chip and an
    icon button visible. State is already word + weight, so it survives. */
 @media(forced-colors:active){
-  .group,.sheet,.toast,.quote,.widget,.setup-card,.install-bar,.empty,.hw-group,.hw-students,
-  .clc-notice-card,.ios-hero,.ios-metric,.dot,.step-n,.att-dot,.att-key i,.qnav button,.btn,.pill,
+  .group,.sheet,.toast,.quote,.widget,.course-card,.pg-card,.ann-card,.msg-card,.pf-card,.pf-ava,.setup-card,.install-bar,.empty,.hw-group,.hw-card,.hw-sub>summary,.hw-students,
+  .clc-notice-card,.ios-hero,.ios-metric,.dot,.step-n,.att-dot,.att-key i,.qnav button,.btn,.pill,.course-sess li,
   .icon-btn,.seg,.seg button[aria-pressed=true],.hw-chip,.hw-chip[aria-pressed=true],.hw-badge,
   .skip-link,.form input,.form select,.form textarea,.search,.chk input[type=checkbox],
-  .pbar,.att-bar,.hw-prog,.skeleton,.toggle-track,.ok.panel,.tabs a[aria-current=true],.tabs a[aria-current=location]{
+  .pbar,.att-bar,.hw-prog,.sch-date,.skeleton,.toggle-track,.ok.panel,.tabs a[aria-current=true],.tabs a[aria-current=location]{
     border:1px solid CanvasText;
   }
   .bar::before,.tabs,.scrim{-webkit-backdrop-filter:none;backdrop-filter:none}

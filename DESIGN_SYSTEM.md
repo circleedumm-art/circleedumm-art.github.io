@@ -315,6 +315,12 @@ one step, oldest first, and the row carries a 32px `.res-n` disc with the
 number. The disc is `aria-hidden` and the order lives in the `<ol>`, so the
 sequence still reads correctly when the discs are hidden.
 
+The student portal's card families (`.course-card`, `.hw-card`, `.pg-card`,
+`.ann-card`, `.msg-card`, `.pf-card`) are one raised `--surface` card at
+`--r-lg`; pills, rows and inner wells stay flat or inset. `.pf-ava` is the
+inset initials well and `.pf-name` the card heading. Empty states inside
+`.group` use `.empty-copy` (bold primary line, optional `span` hint).
+
 ### 5.4 Segmented control — `.seg`
 
 ```
@@ -446,8 +452,9 @@ happened to end. The rules below are the contract for that surface only. They do
 
 - Active tab: `--tint` + `--clay-inset-sm` (pressed into the clay) + `--text` at
   weight 600, so the state survives forced colours where an inset disappears.
-  Session 11 installed this for `.tabs.eight`; `.tabs.seven` and `.tabs.nine`
-  adopt it when their own session next touches the bar.
+  Session 11 installed this for `.tabs.eight`; the student portal's `.tabs.seven`
+  adopted it in its final profile/QA pass, and `.tabs.nine` adopts it when its
+  own session next touches the bar.
 - Eight admin labels plus the brand and the controls do not fit one header row
   below ~1200px. Below that the destinations become a 4-column, 2-row grid with
   a 12px label and a 44px target; at ≤720px the same grid is the fixed bottom

@@ -46,10 +46,17 @@
   </div>
 </header>
 
-<main class="wrap top" id="main" tabindex="-1">
-  <h2 id="title"></h2>
+<main class="wrap top student-shell" id="main" tabindex="-1">
+  <div class="page-head">
+    <h2 id="title" tabindex="-1"></h2>
+    <p class="page-sub" id="pageSub"></p>
+  </div>
   <div id="view"></div>
 </main>
+
+<footer class="wrap foot foot-mini">
+  <p class="foot-pref"><button class="foot-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Sound effects"><svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="sound-waves" d="M16 9a5 5 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m16 9 5 6m0-6-5 6"/></svg><span data-i18n="sound_effects"></span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button></p>
+</footer>
 
 <div class="scrim" id="modal" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
@@ -68,5 +75,6 @@
 <script src="festive.js" defer></script>
 <script src="pwa.js" defer></script>
 <script src="ripple.js" defer></script>
+<script src="sound.js" defer></script>
 </body>
 </html>

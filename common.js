@@ -82,7 +82,7 @@ function donut(c) {
   return `<svg viewBox="0 0 120 120" width="108" height="108" role="img" aria-label="${c.pct ?? 0}%"><circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(120,120,128,.25)" stroke-width="16"/>${segs}
     <text x="60" y="67" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${c.pct === null ? "–" : c.pct + "%"}</text></svg>`;
 }
-const pctBar = p => `<div class="pbar"><i style="width:${p ?? 0}%"></i></div>`;
+const pctBar = (p, label) => `<div class="pbar"${label ? ` role="progressbar" aria-label="${_esc(label)}" aria-valuenow="${p ?? 0}" aria-valuemin="0" aria-valuemax="100"` : ""}><i style="width:${p ?? 0}%"></i></div>`;
 
 /* ---------- Messages (not real time: loaded when opened) ---------- */
 const ts = d => d && d.toMillis ? d.toMillis() : (d && d.ms) || 0;
