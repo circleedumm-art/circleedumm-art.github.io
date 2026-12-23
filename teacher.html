@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLC – Teacher portal</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E2E6EE">
+<script>
+  try {
+    var st = localStorage.getItem("clc_theme");
+    if (!st) st = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = st;
+    if (st === "dark") document.querySelector('meta[name="theme-color"]').content = "#171F30";
+    var sl = localStorage.getItem("clc_lang");
+    if (sl === "en" || sl === "my") document.documentElement.lang = sl;
+  } catch (e) {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CLC">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="style.css">
+</head>
+<body hidden>
+
+<a class="skip-link" href="#main" data-i18n="skip"></a>
+
+<header class="bar">
+  <a class="brand" href="index.html" aria-label="Circle Learning Centre">
+    <img class="logo-img" src="logo-96.png" alt="" width="32" height="32" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'logo'}))"><span class="brand-name">Teacher Portal</span>
+  </a>
+  <nav class="tabs" aria-label="Portal">
+    <a href="#classes" data-i18n="classes"></a>
+    <a href="#announcements" data-i18n="announcements"></a>
+    <a href="#messages" data-i18n="messages"></a>
+    <a href="#profile" data-i18n="profile"></a>
+  </nav>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Language">
+      <button data-lang="en" aria-pressed="true">EN</button>
+      <button data-lang="my" aria-pressed="false">မြန်မာ</button>
+    </div>
+    <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"></button>
+    <a class="btn small ghost hide-m" href="index.html" data-i18n="site"></a>
+    <button class="btn small" id="logout" data-i18n="logout"></button>
+  </div>
+</header>
+
+<main class="wrap top teacher-shell" id="main" tabindex="-1">
+  <div class="page-head">
+    <h2 id="title" tabindex="-1"></h2>
+    <p class="page-sub" id="pageSub"></p>
+  </div>
+  <div id="view"></div>
+</main>
+
+<footer class="wrap foot foot-mini">
+  <p class="foot-pref"><button class="foot-toggle" type="button" data-sound-toggle aria-pressed="false" aria-label="Sound effects"><svg class="sound-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="sound-waves" d="M16 9a5 5 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/><path class="sound-slash" d="m16 9 5 6m0-6-5 6"/></svg><span data-i18n="sound_effects"></span><span class="toggle-track" aria-hidden="true"><span class="toggle-thumb"></span></span></button></p>
+</footer>
+
+<div class="scrim" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="common.js"></script>
+<script src="teacher.js"></script>
+<script src="teacher-homework.js"></script>
+<script src="portal-notices.js"></script>
+<script src="festive.js" defer></script>
+<script src="pwa.js" defer></script>
+<script src="ripple.js" defer></script>
+<script src="sound.js" defer></script>
+</body>
+</html>

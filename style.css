@@ -1,0 +1,1764 @@
+/* ---------- Myanmar face: self-hosted Pann Yeat (Regular 400) ----------
+   The unicode-range keeps Latin letters and numerals on the system/Inter
+   faces, so only Burmese text switches to Pann Yeat. The file is cached by
+   the service worker, so the font also works offline. */
+@font-face{
+  font-family:"Pann Yeat";
+  src:url("TU01_PannYeat-Regular.ttf") format("truetype");
+  font-weight:400; font-style:normal; font-display:swap;
+  unicode-range:U+1000-109F,U+AA60-AA7F,U+A9E0-A9FF,U+200C-200D,U+25CC;
+}
+
+/* ---------- Tokens: clay surfaces, cool neutrals, soft shadow physics ----------
+   Change the look of the whole site here. --accent is the main blue. */
+:root{
+  /* Surfaces */
+  --bg:#E2E6EE; --surface:#E6EAF2; --sunken:#DCE1EA;
+  --text:#0F172A; --sub:#475569; --placeholder:#5A6578; --line:rgba(27,42,89,.14);
+  /* Softer inner hairline for list rows; the outer line stays for real edges. */
+  --line-soft:rgba(27,42,89,.08);
+  /* Brand */
+  --accent:#1B2A59; --accent-2:#2A4082; --accent-t:#DCE2FA; --link:#1B2A59;
+  --tint:#DCE2FA;
+  --gold:#B8891E; --gold-2:#E8C76A; --gold-text:#7A5810;
+  /* Gold is a fill only; --gold-text is the only gold safe for small text. */
+  --gold-fill:rgba(184,137,30,.16);
+  --ok:#1E7E6C; --ok-text:#17695A; --warn:#B7791F; --warn-text:#7F5310; --bad:#B5473F; --bad-text:#A0342D;
+  /* Danger fill is deep enough for its text twin (4.79:1); --bad itself is light in dark mode. */
+  --danger-fill:#B5473F; --on-danger:#F2F3F0;
+  /* Non-text brand ink: progress fills and icon glyphs that cannot use --accent. */
+  --meter:var(--accent); --meter-2:var(--accent-2);
+  /* Overlay veil and the floating shadow of the fixed tab bar. */
+  --scrim:rgba(27,42,89,.32); --shadow-float:0 10px 30px rgba(15,35,70,.18);
+  /* Clay shadow physics. Raised clay uses --neu-shade; wells use the deeper
+     --neu-shade-inset pair, so dark mode can sink a well without touching blur. */
+  --neu-light:rgba(255,255,255,.72); --neu-shade:rgba(163,174,194,.48); --neu-shade-deep:rgba(163,174,194,.58);
+  --neu-shade-inset:rgba(163,174,194,.48); --neu-shade-inset-deep:rgba(163,174,194,.58);
+  /* Clay recipes: the .neu-* utilities and the components below share these,
+     so a component that cannot take a utility class still uses the scale. */
+  --clay-raised:8px 8px 16px var(--neu-shade),-8px -8px 16px var(--neu-light);
+  --clay-raised-hover:10px 10px 20px var(--neu-shade-deep),-10px -10px 20px var(--neu-light);
+  --clay-raised-sm:4px 4px 8px var(--neu-shade),-4px -4px 8px var(--neu-light);
+  --clay-inset:inset 5px 5px 10px var(--neu-shade-inset),inset -5px -5px 10px var(--neu-light);
+  --clay-inset-sm:inset 3px 3px 6px var(--neu-shade-inset),inset -3px -3px 6px var(--neu-light);
+  --clay-inset-deep:inset 8px 8px 16px var(--neu-shade-inset-deep),inset -8px -8px 16px var(--neu-light);
+  /* A filled button pressed into its own colour. One recipe, both themes. */
+  --clay-pressed:inset 4px 4px 8px rgba(10,17,38,.75),inset -4px -4px 8px rgba(48,72,145,.45);
+  /* Form fields: the 1px rim is the WCAG 1.4.11 field edge (3.18:1 on the clay). */
+  --field-rim:rgba(27,42,89,.55);
+  --clay-field:inset 0 0 0 1px var(--field-rim),var(--clay-inset);
+  --clay-field-deep:inset 0 0 0 1px var(--field-rim),var(--clay-inset-deep);
+  --clay-field-bad:inset 0 0 0 1px var(--bad),var(--clay-inset);
+  --clay-field-bad-deep:inset 0 0 0 1px var(--bad),var(--clay-inset-deep);
+  /* Radii */
+  --r-xl:32px; --r-lg:24px; --r-md:16px; --r-sm:12px; --r:24px;
+  /* Aliases kept from the previous scale so existing components keep working */
+  --card:var(--surface); --fill:rgba(27,42,89,.06); --glass:rgba(226,230,238,.92);
+  --shadow:0 1px 2px rgba(15,35,70,.05),0 10px 28px rgba(15,35,70,.07);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Pann Yeat","Noto Sans Myanmar",system-ui,sans-serif;
+  --font-display:"Plus Jakarta Sans",Inter,"Pann Yeat","Noto Sans Myanmar",system-ui,sans-serif;
+  /* Motion: one calm scale. --dur-2 covers reveals in the 350-450ms band. */
+  --dur-1:.18s; --dur-press:.1s; --dur-2:.4s; --dur-3:.6s;
+  --ease:cubic-bezier(.2,.8,.2,1); --ease-out:cubic-bezier(.16,1,.3,1);
+  --lh:1.5; color-scheme:light;
+}
+/* Dark neumorphism: same lighting model, its own physics. The clay is navy
+   #171F30, the highlight is 5% white, and a well sinks further than a raised
+   card (deeper shade alpha, identical offset:blur). */
+:root[data-theme=dark]{
+  --bg:#171F30; --surface:#1C2537; --sunken:#131A28; --text:#E6EAF2; --sub:#9AA6BC;
+  --placeholder:#8B96AB; --line:rgba(154,166,188,.18);
+  --line-soft:rgba(154,166,188,.14);
+  /* Buttons stay deep navy; their text twin is warm off-white (8.24:1). */
+  --accent:#2A4082; --accent-2:#3A55A0; --accent-t:#ECECE9; --link:#A9B4C8; --tint:rgba(220,226,250,.12);
+  /* Gold is readable as text on the dark clay (6.35:1); the fill stays faint so
+     --gold-text on it keeps 4.66:1. */
+  --gold:#E0B54E; --gold-2:#F3D88A; --gold-text:#C59B27; --gold-fill:rgba(224,181,78,.12);
+  --ok:#52C49A; --ok-text:#6FD3AB; --warn:#E0A84A; --warn-text:#E0A84A; --bad:#E27A72; --bad-text:#E27A72;
+  --danger-fill:#A8433C; --on-danger:#F2F3F0;
+  /* A well must read deeper than a raised card: raise the shade alpha, keep the blur. */
+  --neu-light:rgba(255,255,255,.045); --neu-shade:rgba(0,0,0,.44); --neu-shade-deep:rgba(0,0,0,.54);
+  --neu-shade-inset:rgba(0,0,0,.50); --neu-shade-inset-deep:rgba(0,0,0,.64);
+  --clay-pressed:inset 4px 4px 8px rgba(0,0,0,.8),inset -4px -4px 8px rgba(255,255,255,.06);
+  /* Same 3:1 field edge on the dark clay, where the navy rim would disappear. */
+  --field-rim:rgba(154,166,188,.6);
+  --fill:rgba(220,226,250,.08); --glass:rgba(23,31,48,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.28);
+  --shadow-float:0 10px 30px rgba(0,0,0,.55);
+  --scrim:rgba(0,0,0,.62);
+  /* Navy is 1.7:1 on the dark clay, so bars and glyphs use the light brand blue. */
+  --meter:#8FA6E8; --meter-2:#B4C2EA;
+  color-scheme:dark;
+}
+/* Burmese: Pann Yeat leads, Noto Sans Myanmar stays as the Latin fallback. */
+:root[lang=my]{ --font:"Pann Yeat","Noto Sans Myanmar",-apple-system,system-ui,sans-serif;
+  --font-display:"Pann Yeat","Plus Jakarta Sans","Noto Sans Myanmar",system-ui,sans-serif; --lh:1.85 }
+
+/* Clay utilities. Apply these instead of hand-written box shadows. */
+.neu-extruded{box-shadow:var(--clay-raised)}
+.neu-extruded-hover{box-shadow:var(--clay-raised-hover)}
+.neu-extruded-sm{box-shadow:var(--clay-raised-sm)}
+.neu-inset{box-shadow:var(--clay-inset)}
+.neu-inset-deep{box-shadow:var(--clay-inset-deep)}
+.neu-inset-sm{box-shadow:var(--clay-inset-sm)}
+.neu-primary-pressed{box-shadow:var(--clay-pressed)}
+.neu-rim{box-shadow:inset 0 0 0 1px var(--field-rim)}
+
+/* Only interactive elements that had no radius of their own get the default one. */
+.link,.prog,.chk,.go,.quote .more,.starpick button,.hw-group>summary,.hw-item>summary,.hw-stu>summary,.att-head,.form input,.form select,.form textarea{border-radius:var(--r-md)}
+
+[hidden]{display:none!important}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--text);font:400 17px/var(--lh) var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip;
+  padding-bottom:env(safe-area-inset-bottom);transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:10px}
+/* Keyboard-only skip link: a raised clay pill that drops in above the header. */
+.skip-link{position:fixed;left:16px;top:calc(8px + env(safe-area-inset-top));z-index:200;
+  display:flex;align-items:center;min-height:44px;
+  padding:10px 16px;border-radius:var(--r-md);background:var(--surface);color:var(--text);
+  box-shadow:var(--clay-raised-sm);transform:translateY(-160%);transition:transform var(--dur-1) var(--ease-out)}
+.skip-link:focus-visible{transform:none}
+
+/* ---------- Header / tab bar ---------- */
+.bar{position:fixed;inset:0 0 auto 0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(10px + env(safe-area-inset-top)) 20px 10px}
+.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);
+  -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:.5px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;padding:6px;font-weight:700;letter-spacing:.04em;color:var(--text)}
+.logo-img{width:32px;height:32px;object-fit:contain;display:block}
+.logo{width:28px;height:28px;border-radius:50%;border:5px solid var(--link);position:relative}
+.logo::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--link)}
+.tabs{position:relative;display:flex;gap:4px}
+.tabs a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:500;color:var(--sub);transition:background var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+.tabs a:hover{background:var(--fill);color:var(--text)}
+.controls{display:flex;align-items:center;gap:8px}
+/* Every control keeps the 44px target; a narrow phone must not squeeze the
+   icon buttons below it (flex-shrink used to make them 38px wide). */
+.controls>*{flex:none}
+/* Segmented control: inset track, raised clay thumb (S5 §5.4). */
+.seg{display:inline-flex;background:var(--sunken);border-radius:999px;padding:3px;box-shadow:var(--clay-inset-sm)}
+.seg button{border:0;background:none;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;color:var(--sub)}
+.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--clay-raised-sm)}
+/* Full-width segmented control: an inset track with a raised clay thumb. */
+.seg.full{display:flex;margin:14px 0;padding:4px;border-radius:999px;background:var(--sunken);box-shadow:var(--clay-inset-sm)}
+.seg.full button{flex:1;padding:10px 8px;border-radius:999px;background:none;box-shadow:none;color:var(--sub)}
+.seg.full button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--clay-raised-sm)}
+/* Header icon button: a 44px raised clay disc (S5 §5.6). */
+.icon-btn{width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);box-shadow:var(--clay-raised-sm);cursor:pointer;font-size:18px}
+.icon-btn::before{content:"☾"}:root[data-theme=dark] .icon-btn::before{content:"☀"}
+
+/* ---------- Buttons: flat navy clay controls ----------
+   The clay recipes are written out because a CSS-only change cannot add a
+   .neu-* class to the markup. The values mirror .neu-extruded etc. exactly. */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  border:0;cursor:pointer;background:var(--accent);color:var(--accent-t);
+  padding:12px 22px;border-radius:var(--r-md);font-weight:600;font-size:16px;letter-spacing:.01em;text-align:center;
+  box-shadow:var(--clay-raised-sm);
+  transition:background var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+.btn.small{min-height:44px;padding:9px 16px;font-size:14px;border-radius:999px}
+/* Secondary: same clay as the page, brand ink on top (--link is the accessible
+   twin of --accent in dark mode; the two are identical in light). */
+.btn.ghost{background:var(--surface);color:var(--link)}
+.btn.wide{display:flex;width:100%;margin-top:14px}
+/* Semantic red fill; --on-danger is 4.79:1 (light) and 5.34:1 (dark) on it. */
+.btn.danger{background:var(--danger-fill);color:var(--on-danger)}
+.link{display:flex;align-items:center;justify-content:center;width:max-content;min-height:44px;
+  margin:6px auto 0;padding:10px 14px;border:0;background:none;color:var(--link);cursor:pointer;font-size:15px}
+
+/* Hover lift only where a pointer can actually hover. */
+@media(hover:hover){
+  .btn:hover{background:var(--accent-2);transform:translateY(-1px);
+    box-shadow:var(--clay-raised)}
+  .btn.ghost:hover{background:var(--surface)}
+  .btn.danger:hover{background:var(--danger-fill)}
+}
+.btn:active{background:var(--accent-2);color:var(--accent-t);transform:none;
+  box-shadow:var(--clay-pressed);transition-duration:var(--dur-press)}
+.btn.ghost:active{background:var(--surface);color:var(--link);
+  box-shadow:var(--clay-inset-sm)}
+.btn.danger:active{background:var(--danger-fill);color:var(--on-danger);
+  box-shadow:var(--clay-pressed)}
+/* Disabled sits pressed into the clay, with no lift or press response. */
+.btn:disabled,.btn:disabled:hover,.btn:disabled:active{background:var(--accent);color:var(--accent-t);
+  box-shadow:inset 3px 3px 6px var(--neu-shade),inset -3px -3px 6px var(--neu-light);
+  opacity:.55;transform:none;cursor:default}
+.btn.ghost:disabled,.btn.ghost:disabled:hover,.btn.ghost:disabled:active{background:var(--surface);color:var(--link)}
+.btn.danger:disabled,.btn.danger:disabled:hover,.btn.danger:disabled:active{background:var(--danger-fill);color:var(--on-danger)}
+
+/* ---------- Layout ---------- */
+.wrap{max-width:760px;margin:0 auto;padding:56px 20px 8px}
+.narrow{max-width:560px}
+h1{font-size:clamp(38px,8vw,64px);line-height:1.08;letter-spacing:-.03em;font-weight:700;max-width:12ch;color:var(--text)}
+:root[lang=my] h1{line-height:1.45;letter-spacing:0;max-width:14ch}
+h2{font-size:28px;letter-spacing:-.01em;margin-bottom:12px}
+/* Portal page title: the display face and one rhythm on every tab. */
+#title{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin:0 0 18px}
+:root[lang=my] #title{letter-spacing:0;line-height:1.45}
+/* Student portal: one page-header row with a calm display title, a short
+   data-led subtitle and one left edge shared by every tab's content. */
+.page-head{position:relative;display:flex;flex-direction:column;gap:6px;margin:0 0 20px;padding-bottom:18px}
+.page-head::before{content:"";width:36px;height:4px;border-radius:999px;margin-bottom:4px;
+  background:linear-gradient(90deg,var(--meter),var(--gold))}
+.page-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line-soft)}
+.page-head #title{font-size:clamp(28px,5vw,40px);line-height:1.12;margin:0;overflow-wrap:anywhere}
+:root[lang=my] .page-head #title{font-weight:400;letter-spacing:0;line-height:1.45}
+.page-sub{margin:0;color:var(--sub);font-size:15px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+:root[lang=my] .page-sub{line-height:1.7}
+.page-sub:empty{display:none}
+h3{font-size:20px;text-align:center}
+.body{color:var(--sub);margin-bottom:20px;max-width:60ch}
+.note{font-size:13px;color:var(--sub);margin:-4px 0 10px 4px}.note.center{text-align:center;margin-top:12px}
+
+/* ---------- How enrolment works: three numbered clay discs ----------
+   The discs use the existing small raised recipe; the connector is a hairline,
+   so the strip adds rhythm without another elevation tier. */
+.steps-block{margin:4px 0 22px}
+.steps-title{font-family:var(--font-display);font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text);margin:0 0 14px}
+:root[lang=my] .steps-title{font-weight:400;letter-spacing:0;line-height:1.4}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;padding:0}
+.steps li{position:relative;display:grid;justify-items:center;gap:8px;padding:0 12px;text-align:center;min-width:0}
+.steps li:not(:last-child)::after{content:"";position:absolute;top:22px;left:calc(50% + 30px);width:calc(100% - 60px);height:1px;background:var(--line)}
+.step-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface);color:var(--link);
+  font-family:var(--font-display);font-weight:700;font-size:18px;line-height:1;box-shadow:var(--clay-raised-sm)}
+.steps b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.steps small{display:block;color:var(--sub);font-size:13px;line-height:1.4;max-width:26ch}
+:root[lang=my] .steps b{line-height:1.5}
+:root[lang=my] .steps small{line-height:1.7}
+@media(max-width:600px){
+  .steps{grid-template-columns:1fr}
+  .steps li{grid-template-columns:44px minmax(0,1fr);justify-items:start;text-align:left;gap:12px;padding:0 0 18px}
+  .steps li:not(:last-child)::after{top:44px;left:21px;width:1px;height:calc(100% - 44px)}
+  .steps li:last-child{padding-bottom:0}
+  .steps small{max-width:42ch}
+}
+
+/* ---------- Hero ---------- */
+/* Full-bleed decorative layer; the copy inside .hero-inner shares the 760px
+   content column and 20px edges of .wrap, so the h1 and #about h2 align. */
+.hero{position:relative;overflow:hidden;max-width:980px;margin:0 auto;padding:calc(130px + env(safe-area-inset-top)) 0 40px}
+.hero-inner{position:relative;z-index:1;max-width:760px;margin-inline:auto;padding-inline:20px}
+/* Bilingual kicker: gold text token (AA in both themes), tracking only in Latin. */
+.kicker{font-size:14px;font-weight:600;color:var(--gold-text);letter-spacing:.08em;text-transform:uppercase;margin:0 0 12px}
+:root[lang=my] .kicker{font-size:15px;letter-spacing:0;text-transform:none}
+.lead{font-size:21px;color:var(--sub);max-width:34ch;margin:18px 0 28px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;position:relative}
+/* Truthful trust facts: plain secondary text with a decorative gold diamond. */
+.trust{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:24px 0 0;padding:0;font-size:14px;color:var(--sub)}
+.trust li{display:flex;align-items:center;gap:16px}
+.trust li+li::before{content:"";flex:none;width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}
+/* The one high-contrast band on the page: flat brand ink, no clay shadow and
+   no glass. It separates the clay sections without adding another material. */
+.impact{background:var(--accent);color:var(--accent-t);padding:56px 20px}
+.impact-inner{max-width:760px;margin:0 auto}
+.band-kicker{font-size:14px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 22px}
+:root[lang=my] .band-kicker{font-size:15px;letter-spacing:0;text-transform:none}
+.band-facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0;padding:0}
+.band-facts b{display:block;font-family:var(--font-display);font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.band-facts span{display:block;margin-top:6px;font-size:15px;line-height:1.45}
+:root[lang=my] .band-facts b{font-weight:400;letter-spacing:0;line-height:1.3;font-size:clamp(24px,4vw,34px)}
+@media(max-width:600px){.impact{padding:40px 20px}.band-facts{grid-template-columns:1fr;gap:18px}}
+/* Hero art: the brand logo as a watermark, plus three neomorphic study tiles
+   (book, conversation, certificate). Decoration only, one clay material. */
+.hero-art{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hero-mark{position:absolute;right:-24px;top:-64px;width:min(46vw,380px);height:auto;opacity:.042;user-select:none;
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent 100%);
+  mask-image:radial-gradient(closest-side,#000 55%,transparent 100%)}
+.hero-mark-dark{display:none}
+:root[data-theme=dark] .hero-mark{display:none}
+:root[data-theme=dark] .hero-mark-dark{display:block}
+.study-keys{position:absolute;right:clamp(4px,1.6vw,24px);top:50%;transform:translateY(-50%);display:grid;gap:12px}
+.study-key{display:grid;place-items:center;width:56px;height:56px;border-radius:18px;
+  background:var(--surface);color:var(--link);box-shadow:var(--clay-raised);
+  animation:keyIn var(--dur-3) var(--ease-out) backwards}
+.study-key:nth-child(2){animation-delay:.12s}
+.study-key:nth-child(3){animation-delay:.24s}
+.study-key svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@keyframes keyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:1040px){.study-keys{display:none}}
+@media(max-width:720px){.hero-mark{right:-72px;top:44px;width:300px;opacity:.05}}
+.hero h1,.hero .lead,.actions{position:relative;z-index:1}
+
+/* ---------- Grouped lists: raised clay card, flat rows ---------- */
+.group{list-style:none;padding:0;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;border:0;box-shadow:var(--clay-raised)}
+.group>li,.group>label{display:flex;align-items:center;gap:14px;padding:13px 16px;position:relative}
+.group>li+li::before,.group>label+label::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--line-soft)}
+.facts li{justify-content:space-between}.facts span{color:var(--sub)}
+/* The program row is a real button, so Enter and Space both work and a list
+   only contains list items (no role=button on an <li>). The button owns the
+   row padding and the arrow so the whole row is one target. */
+.group>li.prog{padding:0;cursor:pointer}
+.prog-go{display:flex;align-items:center;gap:14px;width:100%;min-height:44px;padding:13px 16px;border:0;border-radius:var(--r-md);
+  background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dot{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sunken);color:var(--meter);font-size:18px;box-shadow:var(--clay-inset-deep)}
+.prog .t{flex:1;min-width:0}.prog b{display:block;font-weight:600}.prog small{display:block;color:var(--sub);font-size:14px;line-height:1.4}
+:root[lang=my] .prog small{line-height:1.7}
+.prog-go::after{content:"›";color:var(--sub);font-size:24px;transition:transform var(--dur-1) var(--ease-out)}
+/* A text affordance beside the existing arrow; the row is still one button. */
+.prog-cta{flex:none;font-size:13px;font-weight:600;color:var(--link);white-space:nowrap}
+.prog .prog-meta{color:var(--sub);font-size:13px;line-height:1.4}
+@media(max-width:600px){.prog-cta{display:none}}
+.day{align-items:flex-start!important}.day .d{flex:none;width:92px;font-weight:600}
+.day .c{flex:1}.day .c small{display:block;color:var(--sub);font-size:14px}.day .tm{color:var(--link);font-weight:500;white-space:nowrap}
+
+/* ---------- Forms ----------
+   A field is pressed into the same clay as the page: no white, no border.
+   The 1px inset rim (--clay-field) is the WCAG 1.4.11 edge, not decoration. */
+.form label{display:flex;gap:12px;align-items:center}
+.form label > span{flex:none;width:34%;color:var(--sub);font-size:15px}
+.form input,.form select,.form textarea{flex:1;min-width:0;min-height:44px;border:0;border-radius:var(--r-md);
+  background:var(--bg);color:var(--text);padding:12px 16px;text-align:left;resize:none;
+  box-shadow:var(--clay-field);outline:0;
+  transition:background-color var(--dur-1) var(--ease),box-shadow var(--dur-1) var(--ease)}
+.form textarea{text-align:left}
+.form select{direction:rtl;cursor:pointer}
+.form input::placeholder,.form textarea::placeholder{color:var(--placeholder);opacity:1}
+.form label:not(.sess):focus-within > input,.form label:not(.sess):focus-within > select,.form label:not(.sess):focus-within > textarea,
+.form input:focus,.form select:focus,.form textarea:focus{background:var(--sunken);
+  box-shadow:var(--clay-field-deep);outline:2px solid var(--accent);outline-offset:2px}
+/* Dark keeps the focus ring at 3:1; --accent is the light-mode ring. */
+:root[data-theme=dark] .form label:focus-within :is(input,select,textarea),
+:root[data-theme=dark] .form :is(input,select,textarea):focus{outline-color:var(--link)}
+/* The focus depth replaces the old --fill tint; only the label ink brightens. */
+.form label:focus-within > span{color:var(--link)}
+/* Invalid fields keep the rim, recoloured; the message uses a readable text token. */
+.form input[aria-invalid=true],.form select[aria-invalid=true],.form textarea[aria-invalid=true]{box-shadow:var(--clay-field-bad)}
+.form input[aria-invalid=true]:focus,.form select[aria-invalid=true]:focus,.form textarea[aria-invalid=true]:focus,
+.form label:not(.sess):focus-within > input[aria-invalid=true],.form label:not(.sess):focus-within > select[aria-invalid=true],.form label:not(.sess):focus-within > textarea[aria-invalid=true]{box-shadow:var(--clay-field-bad-deep)}
+.form input[type=file]{padding:9px 12px;color:var(--sub);cursor:pointer;text-align:left}
+.form input[type=file]::file-selector-button,.form input[type=file]::-webkit-file-upload-button{margin-right:12px;
+  padding:8px 14px;border:0;border-radius:var(--r-sm);background:var(--surface);color:var(--link);
+  box-shadow:var(--clay-raised-sm);font:600 14px var(--font);cursor:pointer}
+.form .req,.form label > span.req{width:auto;color:var(--bad-text);font-weight:600}
+/* Inline error under its field. It shares the field's described-by id and
+   joins the inset well with the readable danger text token. */
+.form label.has-err{flex-wrap:wrap}
+.form label > span.field-err{flex:1 1 100%;width:auto;padding-left:calc(34% + 12px);
+  color:var(--bad-text);font-size:13px;font-weight:600;line-height:1.4}
+.form label.essay > span.field-err{padding-left:0}
+@media(max-width:600px){.form label > span.field-err{padding-left:0}}
+/* Success is a sunken well with a check glyph, never a filled tint. */
+.ok{display:flex;align-items:center;gap:10px;margin-top:14px;padding:14px 16px;border-radius:var(--r-md);
+  background:var(--sunken);color:var(--ok-text);box-shadow:var(--clay-inset);text-align:left;font-size:15px}
+.ok::before{content:"✓";display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;
+  background:var(--bg);color:var(--ok-text);box-shadow:var(--clay-field);font-weight:700;line-height:1}
+/* Finished enrolment: one inset panel that says what happens next. */
+.ok.panel{display:block;padding:18px;color:var(--text)}
+.ok.panel::before{margin-bottom:10px}
+.ok-title{margin:0 0 4px;font-weight:700;color:var(--ok-text)}
+.ok-lead{margin:0;font-size:15px;color:var(--sub)}
+.ok-next{margin:12px 0 0;font-size:13px;font-weight:600;color:var(--text)}
+.ok-steps{margin:6px 0 0;padding-left:20px;color:var(--sub);font-size:14px;line-height:1.55}
+.ok-ref{margin:12px 0 0;font-size:13px;color:var(--sub)}
+.ok-ref b{font-family:ui-monospace,Menlo,monospace;color:var(--text);overflow-wrap:anywhere}
+/* Essay counter: tabular digits so the number does not jitter as you type. */
+#essayCount{text-align:right;font-variant-numeric:tabular-nums}
+#essayCount.bad{color:var(--bad-text)}
+/* A setup card is already raised; a nested form must not add another tier. */
+.setup-card .form{background:none;border-radius:0;box-shadow:none;overflow:visible}
+.setup-card .form>label{padding-inline:0}
+@media(max-width:600px){
+  .form label{flex-direction:column;align-items:stretch;gap:6px}
+  .form label > span{width:100%}
+  .form input,.form select,.form textarea{width:100%}
+  .form label.sess{flex-direction:row;gap:8px}
+  .form label.sess > span{width:100%}
+  .form label.sess select,.form label.sess input{flex:1 1 9ch}
+}
+
+/* ---------- Sheet ----------
+   The scrim is a translucent navy veil over the clay, not a blackout, so the
+   page keeps its material behind the sheet. One material per element: the
+   scrim is glass, the sheet is clay (raised). */
+.scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:opacity var(--dur-2) var(--ease-out)}
+.scrim[hidden]{display:none}
+.sheet{width:100%;max-width:460px;background:var(--bg);border:0;border-radius:var(--r-xl) var(--r-xl) 0 0;
+  padding:8px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:var(--clay-raised-hover);
+  transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
+@media(min-width:600px){.scrim{align-items:center}.sheet{border-radius:var(--r-lg)}}
+.grab{width:44px;height:6px;border-radius:999px;background:var(--sunken);box-shadow:var(--clay-inset-sm);margin:4px auto 14px}
+/* Entrance without layout shift: @starting-style supplies the pre-open frame,
+   the transition above does the move. Unsupported browsers simply appear. */
+@starting-style{
+  .scrim:not([hidden]){opacity:0}
+  .scrim:not([hidden]) .sheet{opacity:0;transform:translateY(24px)}
+  .sheet:not([hidden]){opacity:0;transform:translateY(24px)}
+}
+
+/* Footer: three quiet columns on desktop, one column on a phone. Every link
+   keeps a 44px target; nothing here is a new surface or a new colour. */
+.foot{display:block;color:var(--sub);font-size:14px;padding-top:48px;padding-bottom:40px}
+.foot-grid{display:grid;grid-template-columns:1.15fr .85fr 1fr;gap:24px 32px}
+.foot-title{font-family:var(--font-display);font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--text);margin:0 0 8px}
+:root[lang=my] .foot-title{font-weight:400;letter-spacing:0;line-height:1.5}
+.foot-note{margin:0 0 8px;line-height:1.55;max-width:34ch;overflow-wrap:anywhere}
+.foot-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.foot-list a,.foot-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--sub)}
+.foot-actions{display:flex;flex-wrap:wrap;gap:0 16px;margin:0}
+/* A real button, not a glyph: the icon ships in the HTML so it exists from
+   first paint. The track is an inset well; the thumb is the only raised part. */
+.foot-pref{margin:2px 0 0}
+.foot-toggle{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 2px;
+  border:0;background:none;color:var(--sub);font-size:14px;cursor:pointer;text-align:left}
+.foot-toggle[aria-pressed=true]{color:var(--text)}
+.foot-toggle .sound-icon{flex:none}
+.toggle-track{position:relative;flex:none;width:44px;height:24px;border-radius:999px;
+  background:var(--sunken);box-shadow:var(--clay-inset-sm)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:var(--surface);box-shadow:var(--clay-raised-sm);transition:transform var(--dur-1) var(--ease-out)}
+.foot-toggle[aria-pressed=true] .toggle-thumb{transform:translateX(20px)}
+.foot-mini{padding-top:18px;padding-bottom:20px}
+.links{display:flex;flex-wrap:wrap;gap:0 16px}
+.foot .links a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.foot-copy{margin:24px 0 0;padding-top:16px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:720px){.foot-grid{grid-template-columns:1fr;gap:14px}.foot-copy{margin-top:18px}}
+
+/* ---------- Status pages: 404, offline, maintenance ----------
+   Small standalone documents (they may be served outside the main pages), but
+   they still belong to the clay: one raised card, one well, no hard-coded
+   surface. Each page only supplies markup and a theme bootstrap. */
+.status-page{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center}
+.status-card{width:100%;max-width:420px;padding:32px 26px;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--clay-raised)}
+.status-card h1{font-family:var(--font-display);font-size:24px;line-height:1.3;letter-spacing:-.01em;margin:0 0 10px;max-width:none}
+:root[lang=my] .status-card h1{line-height:1.55;letter-spacing:0}
+.status-card p{color:var(--sub);margin:0 0 16px;line-height:1.6;max-width:none}
+.status-card [lang=my]{line-height:1.85}
+.status-card .lead{font-size:18px;color:var(--sub);margin-bottom:12px}
+.status-card .actions{justify-content:center;margin-top:18px}
+.status-card .note{text-align:center;color:var(--sub);font-size:13px;margin:14px 0 0}
+.status-card .brand{justify-content:center;width:max-content;margin:0 auto 10px;font-size:15px}
+.status-card .logo-img{width:64px;height:64px;margin:0 auto 16px}
+.status-mark{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 18px;border-radius:50%;
+  background:var(--sunken);box-shadow:var(--clay-inset-deep)}
+.status-mark::before{content:"";width:34px;height:34px;border-radius:50%;border:7px solid var(--meter)}
+
+/* ---------- Mobile: nav becomes iOS bottom tab bar ---------- */
+@media(max-width:720px){
+  .brand-name{display:none}
+  .tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));justify-content:space-around;
+    padding:6px;border-radius:24px;background:var(--glass);
+    -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:var(--shadow-float)}
+  .tabs a{flex:1 1 0;min-width:0;text-align:center;padding:8px 2px;font-size:12px;line-height:1.15;overflow-wrap:normal;word-break:normal}
+  /* Seven portal tabs stop fitting one row once the announcement count appears.
+     Two rows keep every destination visible and the count readable. */
+  .tabs.seven{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px}
+  .tabs.seven a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 2px;
+    font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+  .tabs.seven a[href="#announcements"]{grid-column:span 2}
+  /* Class sub-nav: six tabs do not fit a phone, so the inset track scrolls
+     sideways. The 10px/12px padding is the room the raised thumb's clay
+     shadow needs; without it the scroll viewport clips the top and bottom. */
+  .seg.full{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:10px 12px;scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}
+  .seg.full::-webkit-scrollbar{display:none}
+  .seg.full button{flex:0 0 auto;padding:10px 14px;white-space:nowrap;min-height:44px}
+  body{padding-bottom:90px}
+  body:has(.tabs.seven){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+/* 320px phones: the language switch, theme and login controls share one
+   row with the brand. Shrink padding only; every target keeps its 44px size. */
+@media(max-width:360px){
+  .bar{padding-inline:8px;gap:4px}
+  .brand{padding:2px;min-width:36px}
+  .logo-img{width:28px;height:28px}
+  .controls{gap:4px}
+  .controls .btn{white-space:nowrap;font-size:12px;padding-inline:10px}
+  .seg{padding:2px}
+  .seg button{min-width:36px;padding:0 7px;font-size:12px}
+  #loginBtn,#logout{padding-inline:9px}
+  .icon-btn{width:40px;height:40px;font-size:16px}
+  .tabs{left:8px;right:8px;gap:2px;padding:4px}
+  .tabs a{font-size:11px;padding:6px 1px;overflow-wrap:normal;word-break:normal;hyphens:none}
+  .cert-check-row{flex-direction:column}
+  .cert-check-row>.btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* A small raised clay slab; it floats above the page, not in it. */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;max-width:90%;
+  padding:12px 18px;border-radius:var(--r-md);background:var(--surface);color:var(--text);box-shadow:var(--clay-raised-sm);border:0;font-size:15px;text-align:center}
+.toast[hidden]{display:none}
+.err{color:var(--bad-text)}
+
+/* ---------- Admin ---------- */
+.wrap.top{padding-top:calc(92px + env(safe-area-inset-top));max-width:860px}
+.wrap.top.student-shell,.wrap.top.teacher-shell{width:min(100%,1120px);max-width:1120px;padding-top:calc(100px + env(safe-area-inset-top));padding-bottom:36px}
+.cert-verify-card{max-width:540px;text-align:left}
+.cert-verify-card .brand{margin:0 0 12px;padding-inline:0}
+.cert-verify-card .group.facts{margin:16px 0}
+.cert-verify-card .cert-check{margin:16px 0 0}
+.cert-verify-card .actions{justify-content:flex-start;margin-top:18px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.head h2{margin:0}
+/* The admin filter is a real form field, so it takes the field well and the
+   1px rim that satisfies WCAG 1.4.11 (a 6% wash has no visible edge). */
+.search{width:100%;border:0;border-radius:var(--r-md);background:var(--bg);padding:12px 16px;margin-bottom:14px;
+  min-height:44px;outline:0;color:var(--text);box-shadow:var(--clay-field)}
+.search::placeholder{color:var(--placeholder);opacity:1}
+.search:focus{background:var(--sunken);box-shadow:var(--clay-field-deep);outline:2px solid var(--accent);outline-offset:2px}
+:root[data-theme=dark] .search:focus{outline-color:var(--link)}
+/* The current destination is pressed into the clay on a dense (7-9 tab) bar;
+   the colour and weight change carries the state where the inset cannot
+   (forced colours, high contrast). See DESIGN_SYSTEM §5.13. */
+.tabs a[aria-current=true],.tabs a[aria-current=location]{background:var(--tint);color:var(--text)}
+.tabs.seven a[aria-current=true],.tabs.seven a[aria-current=location],
+.tabs.eight a[aria-current=true],.tabs.eight a[aria-current=location]{font-weight:600;box-shadow:var(--clay-inset-sm)}
+/* Liquid capsule: one pill slides under the current tab (syncTabCapsule in
+   common.js). It only draws the ink; the link keeps the text and the
+   aria-current, so the nav still reads correctly without JS. */
+.tab-capsule{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--tint);
+  box-shadow:var(--clay-inset-sm);opacity:0;pointer-events:none;
+  transition:transform var(--dur-2) var(--ease-out),width var(--dur-2) var(--ease-out),
+    height var(--dur-2) var(--ease-out),opacity var(--dur-1) var(--ease-out)}
+.tabs a{position:relative;z-index:1}
+.tabs.has-capsule a[aria-current]{background:none;box-shadow:none}
+.tabs.has-capsule a[aria-current]:hover{background:var(--fill)}
+@media(max-width:720px){.tab-capsule{border-radius:16px}}
+.item{flex-wrap:wrap}
+.item .grow{flex:1;min-width:200px}.item .grow b{display:block;font-weight:600}
+.item small{display:block;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--fill);color:var(--sub);white-space:nowrap;border:0;box-shadow:var(--clay-raised-sm)}
+/* Achievement only. Gold is a fill behind --gold-text, never white text. */
+.pill.gold{background:var(--gold-fill);color:var(--gold-text)}
+.s-pending{background:rgba(183,121,31,.16);color:var(--warn-text)}
+.s-approved,.s-active{background:rgba(47,143,107,.16);color:var(--ok-text)}
+.s-enrolled{background:rgba(30,74,148,.14);color:var(--link)}
+/* The navy wash disappears on #171F30; lift the enrolled pill instead of dimming it. */
+:root[data-theme=dark] .s-enrolled{background:rgba(72,99,182,.32)}
+.s-rejected,.s-inactive{background:rgba(181,71,63,.13);color:var(--bad-text)}
+.empty{justify-content:center;color:var(--sub);text-align:center;padding:28px 16px!important;border:0;border-radius:var(--r-lg);background:var(--sunken);box-shadow:var(--clay-inset-sm)}
+/* ---------- Student portal: a class is a numbered resource path ----------
+   The class card used to carry schedule, fee and payment details. A class now
+   reads as an ordered <ol>: a small inset disc carries the step number, the
+   row keeps its 44px target and the material link stays at the right. The
+   order lives in the markup, so it still reads correctly with the discs off. */
+.res-n{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  background:var(--sunken);color:var(--link);box-shadow:var(--clay-inset-sm);
+  font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1;
+  font-variant-numeric:tabular-nums}
+/* Loading placeholders are wells; depth only changes through a slow opacity
+   pulse, never through a moving shadow. */
+.skeleton{display:block;min-height:1em;background:var(--sunken);border:0;border-radius:var(--r-md);box-shadow:var(--clay-inset);animation:skeletonPulse 2.4s var(--ease) infinite}
+@keyframes skeletonPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.sheet{max-height:92vh;overflow-y:auto}
+.facts b{font-family:ui-monospace,Menlo,monospace;user-select:all}
+.chk{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 2px;cursor:pointer;border-radius:var(--r-md)}
+.chk input[type=checkbox]{appearance:none;-webkit-appearance:none;display:grid;place-items:center;flex:none;width:24px;height:24px;
+  border:0;border-radius:8px;background:var(--bg);box-shadow:var(--clay-field);cursor:pointer}
+.chk input[type=checkbox]::after{content:"";width:10px;height:6px;border:2px solid var(--accent-t);border-top:0;border-right:0;
+  transform:rotate(-45deg) scale(0);transition:transform var(--dur-1) var(--ease-out)}
+.chk input[type=checkbox]:checked{background:var(--accent);box-shadow:var(--clay-inset-sm)}
+.chk input[type=checkbox]:checked::after{transform:rotate(-45deg) scale(1)}
+.chk b{display:block;font-weight:600}
+.tabs.five a{white-space:nowrap}
+@media(max-width:720px){.tabs.five a{font-size:12px;padding:8px 0}}
+.sub{font-size:13px;color:var(--sub);margin:20px 0 8px 4px;font-weight:600}
+#view{min-width:0}
+#view>*{min-width:0}
+.info li{justify-content:space-between}.info span{color:var(--sub)}.info b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.item .grow+b{white-space:nowrap}
+/* A grade score is a metric, not body copy: a deep well and the display face. */
+#view .item>.grow+b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;
+  border-radius:var(--r-sm);background:var(--sunken);box-shadow:var(--clay-inset-deep);
+  font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cert{background:linear-gradient(180deg,#fff,#F6F8FC);color:#14233B;border:6px double #1E4A94;border-radius:12px;padding:28px 20px;text-align:center;margin:14px 0}
+.cert h4{font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin:10px 0 18px;color:#1E4A94}
+.cert h3{font-size:24px;margin:6px 0 10px;letter-spacing:-.01em}.cert p{margin:4px 0;color:#41536F}.cert .meta{font-size:13px;margin-top:16px;color:#5A6A82}
+:root[lang=my] .cert h4{letter-spacing:0;text-transform:none}
+@media(max-width:720px){.hide-m{display:none!important}.item .grow{min-width:0}}
+@media print{
+  body *{visibility:hidden}.cert,.cert *{visibility:visible}
+  .cert{position:fixed;inset:24px;margin:0;border-width:10px;display:flex;flex-direction:column;justify-content:center}
+  .cert h3{font-size:34px}.scrim{background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+.back{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;margin:0 0 12px 2px;padding:10px 2px;color:var(--link);font-size:15px}
+.seg.mini{flex-wrap:wrap;margin-left:auto}.seg.mini button{padding:4px 9px;font-size:13px}
+.go{cursor:pointer}.go:hover{background:var(--fill)}.go::after{content:"›";color:var(--sub);font-size:24px}
+.btn.small.wide{margin-top:10px}
+
+/* ---------- Upgrade: charts, messages, links ---------- */
+.sec{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.25;margin:30px 0 10px;letter-spacing:-.01em;text-align:left}
+.sec:first-child{margin-top:0}
+:root[lang=my] .sec{font-weight:400;letter-spacing:0;line-height:1.5}
+.pbar{height:8px;border-radius:4px;background:var(--sunken);overflow:hidden;margin:8px 0;box-shadow:var(--clay-inset-sm)}.pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--meter),var(--ok));border-radius:4px}
+.att{gap:16px!important}.att svg{display:block;flex:none;color:var(--text)}
+.thread{max-height:42vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px 4px 4px;margin-top:10px}
+.bub{max-width:82%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;border:0}
+.bub small{display:block;font-size:11px;opacity:.7;margin-top:2px}
+/* Incoming messages are clay raised out of the sheet; the sender's own words
+   are flat brand ink so the two directions never rely on shadow alone. */
+.bub.them{align-self:flex-start;background:var(--bg);color:var(--text);box-shadow:var(--clay-raised-sm);border-bottom-left-radius:6px}
+.bub.me{align-self:flex-end;background:var(--accent);color:var(--tint);border-bottom-right-radius:6px}
+/* --tint is a translucent wash in dark mode, where --accent-t is its AA twin. */
+:root[data-theme=dark] .bub.me{color:var(--accent-t)}
+.vid{position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;margin:12px 0;background:#000}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.reply{color:var(--link)!important}
+.tabs.six a{white-space:nowrap}
+@media(max-width:720px){.tabs.six a{font-size:12px;padding:8px 0}}
+.rowlinks{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Class sessions (two or three per week) ---------- */
+.form label.sess{flex-wrap:wrap}.form label.sess > span{width:100%}
+.form label.sess select,.form label.sess input{flex:1;min-width:0;text-align:left;direction:ltr}
+/* ---------- Certificate signature ---------- */
+.sign{margin-top:22px}.sign .line{border-top:1px solid #8A99B0;width:62%;margin:2px auto 6px}
+.sign img{display:block;margin:0 auto;height:56px;max-width:60%;object-fit:contain}
+.sign .sig-text{font:italic 30px "Snell Roundhand","Segoe Script","Brush Script MT",cursive;color:#16386F;line-height:1.3}
+.sign b{display:block;color:#14233B}.sign span{display:block;font-size:13px;color:#5A6A82}
+@media print{.sign{margin-top:30px}}
+
+/* ---------- Calm motion (switched off automatically for people who prefer reduced motion) ----------
+   Entrances are opacity plus an 8px rise, never more than --dur-2. */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Header and hero: the CTA is readable and clickable while the 400ms fade runs. */
+.bar{animation:fadeIn .28s var(--ease-out) both}
+.hero h1{animation:fadeUp var(--dur-2) var(--ease-out) 0s both}
+.hero .lead{animation:fadeUp var(--dur-2) var(--ease-out) .07s both}
+.hero .actions{animation:fadeUp var(--dur-2) var(--ease-out) .14s both}
+
+/* Sections on the public site fade in as you scroll to them (the small script in app.js adds .in) */
+.js .reveal{opacity:0;transform:translateY(8px);transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* Portal and dashboard pages: the first three blocks rise in, 60ms apart. */
+#view>*,.wrap.top>*:not(#view){animation:fadeUp var(--dur-2) var(--ease-out) both}
+#view>*:nth-child(2),.wrap.top>*:not(#view):nth-child(2){animation-delay:.06s}
+#view>*:nth-child(3),.wrap.top>*:not(#view):nth-child(3){animation-delay:.12s}
+#view>*:nth-child(n+4),.wrap.top>*:not(#view):nth-child(n+4){animation:none}
+
+/* Hover and press feedback: 180ms hover, 100ms press, no scale on text. */
+.tabs a,.seg button,.icon-btn,.item,.prog,.go,.pill,.search{transition:background-color var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+@media(hover:hover){
+  .icon-btn:hover{transform:translateY(-1px)}
+}
+.icon-btn:active{transform:none;box-shadow:var(--clay-inset-sm);transition-duration:var(--dur-press)}
+.prog-go::after,.go::after{transition:transform var(--dur-1) var(--ease-out)}
+.prog-go:hover::after,.go:hover::after{transform:translateX(4px)}
+.group,.cert{transition:background-color var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+.sheet,.toast{transition:background-color var(--dur-1) var(--ease-out),border-color var(--dur-1) var(--ease-out),box-shadow var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out),opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
+.form label span{transition:color var(--dur-1) var(--ease-out)}
+/* .search carries its own field well and focus rim in the admin block. */
+
+/* Progress, charts, messages, sheets, notices */
+.pbar i{transform-origin:left;animation:grow var(--dur-2) var(--ease-out) .1s both}
+.att svg{animation:fadeIn var(--dur-2) var(--ease-out) both}
+.bub{animation:fadeIn var(--dur-2) var(--ease-out) both}
+/* Scrim and sheet entrance comes from @starting-style above; the toast rises
+   into place in --dur-2. */
+.toast:not([hidden]){animation:toastIn var(--dur-2) var(--ease-out) both}
+
+@media(prefers-reduced-motion:reduce){
+  .js .reveal{opacity:1;transform:none}
+  .skeleton{animation:none}
+  .scrim,.sheet{transition:none}
+  .scrim:not([hidden]),.scrim:not([hidden]) .sheet{opacity:1;transform:none}
+}
+
+/* Row stagger: the first three rows only, 60ms apart. Long lists stay still. */
+.reveal.in .group>li,.reveal.in .quote{animation:fadeUp var(--dur-2) var(--ease-out) both}
+.reveal.in .group>li:nth-child(2),.reveal.in .quote:nth-child(2){animation-delay:.06s}
+.reveal.in .group>li:nth-child(3),.reveal.in .quote:nth-child(3){animation-delay:.12s}
+.reveal.in .group>li:nth-child(n+4),.reveal.in .quote:nth-child(n+4){animation:none}
+
+/* ---------- Public schedule: one row per class ---------- */
+.cls .c{flex:1;min-width:0}.cls .c b{display:block;font-weight:600}
+.cls .when{display:block;color:var(--link);font-weight:500;margin:2px 0}
+.cls small{display:block;color:var(--sub);font-size:14px;line-height:1.5}
+
+/* ---------- How-to videos, testimonials, scholarship ---------- */
+.group>li.guide{flex-direction:column;align-items:stretch;gap:8px}.guide b{font-weight:600}
+.quotes{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding:2px 2px 14px;scrollbar-width:thin}
+.quotes:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:var(--r)}
+.quote{flex:0 0 min(300px,82%);height:260px;box-sizing:border-box;display:flex;flex-direction:column;scroll-snap-align:start;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised);padding:18px 18px 14px;margin:0}
+.quote .stars,.stars{color:var(--gold);letter-spacing:2px;font-size:16px}
+.quote blockquote{flex:1;min-height:0;margin:8px 0 8px;line-height:1.7;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4}
+.quote .more{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:600;color:var(--link);cursor:pointer}
+.quote .more[hidden]{display:none}
+.quote figcaption{color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Review summary: real count and average, set in the only gold allowed for text. */
+.rev-summary{margin:-4px 0 14px;color:var(--gold-text);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.qnav{display:flex;gap:8px;justify-content:flex-end;margin:0 0 8px}
+.qnav[hidden]{display:none}
+/* Carousel dots: a 44px target around a 9px dot, so the strip stays tappable. */
+.qdots{display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:2px 0 0}
+.qdots[hidden]{display:none}
+.qdots button{position:relative;width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer}
+.qdots button::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;
+  background:var(--sub);transform:translate(-50%,-50%);transition:background var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+.qdots button[aria-current=true]::before{background:var(--link);transform:translate(-50%,-50%) scale(1.3)}
+.qnav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--text);font-size:20px;line-height:1;cursor:pointer;box-shadow:var(--clay-raised-sm)}
+.qnav button:hover{background:var(--fill)}
+@media(hover:none){.qnav{display:none}}
+/* Full review copy stays flat: long text never gets a clay shadow. */
+.rev-full{margin-top:14px;padding-top:2px}
+.rev-full .stars{font-size:18px;margin-bottom:2px}
+.rev-full blockquote{margin:10px 0 12px;padding:0 2px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.rev-full .note{margin:0 2px}
+.form label.essay{flex-wrap:wrap}.form label.essay > span{width:100%}.form label.essay textarea{flex:1 1 100%;text-align:left;min-height:150px}
+.note.warn{color:var(--warn-text)}.note.bad{color:var(--bad-text)}
+.starpick{display:flex;gap:6px;justify-content:center;margin:12px 0}
+.starpick button{border:0;background:none;font-size:34px;line-height:1;color:var(--fill);cursor:pointer;transition:color var(--dur-1) var(--ease-out)}
+/* An 8% wash is invisible on the dark clay; the empty star is still a control (3:1). */
+:root[data-theme=dark] .starpick button{color:var(--sub)}
+.starpick button.on{color:var(--gold)}
+.chk.top{align-items:flex-start;padding:12px 0}
+
+/* ---------- Admin: density exception (DESIGN_SYSTEM §5.13) ----------
+   An admin list is a panel of rows, not a stack of cards. Each row is one flat
+   pass of --surface, the status pill is ink, and the row's controls are ink on
+   the clay with a 44px target instead of a raised button per row. Destructive
+   controls keep their word ("Delete") and take --bad-text; colour alone never
+   carries the meaning. The page and its sheets share these rules. */
+#list .item .acts,.sheet.admin .item .acts{margin-left:auto}
+/* Any control inside an admin row is ink on the clay: the row owns the layout,
+   the control owns nothing but its own state. */
+:is(#list,.sheet.admin) .item .btn{background:var(--bg);color:var(--link);box-shadow:none;padding:10px 14px}
+:is(#list,.sheet.admin) .item .btn.ghost{background:none;color:var(--link)}
+:is(#list,.sheet.admin) .item .btn.danger{background:var(--bg);color:var(--bad-text)}
+:is(#list,.sheet.admin) .item .btn:hover{background:var(--sunken)}
+:is(#list,.sheet.admin) .item .btn:active{background:var(--sunken);color:var(--text);box-shadow:none;transform:none}
+:is(#list,.sheet.admin) .item .btn.danger:active{color:var(--bad-text)}
+:is(#list,.sheet.admin) .item .btn:disabled{background:var(--bg);color:var(--sub);box-shadow:none;opacity:.55}
+:is(#list,.sheet.admin) .item .pill{box-shadow:none}
+/* The program icon is a flat tinted disc in a dense list; its well goes with
+   the other per-row shadows. It keeps the circle, loses the elevation. */
+:is(#list,.sheet.admin) .item .dot{box-shadow:none;background:var(--sunken)}
+/* A dense sheet list states its own heading row as an inset well, so Exams,
+   Students and Grades read as separate tables and not one long scroll. */
+.sheet.admin .sub{margin:18px 0 8px;padding:8px 12px;border-radius:var(--r-sm);
+  background:var(--sunken);color:var(--text);font-size:13px;font-weight:600;box-shadow:var(--clay-inset-sm)}
+/* The class roster stacks its payment field under the ID; each payment is a
+   real field with the same well and 44px height as the rest of the form, not a
+   user-agent white box that breaks in dark mode. */
+.sheet.admin .chk{align-items:flex-start;padding-top:12px}
+.sheet.admin .chk>span{flex:1 1 auto;min-width:0}
+.sheet.admin .chk>input[type=checkbox]{margin-top:2px}
+.sheet.admin .chk small{display:block}
+.sheet.admin .chk input[type=number]{display:block;width:100%;min-height:44px;margin-top:6px;border:0;
+  border-radius:var(--r-md);background:var(--bg);color:var(--text);padding:12px 16px;text-align:right;
+  box-shadow:var(--clay-field)}
+/* Phone: the action cluster owns its own line, so a long name, an ID and a
+   status pill keep the first line and never squeeze to 2-3 characters. */
+@media(max-width:720px){
+  #list .item .acts,.sheet.admin .item .acts{flex:1 1 100%;margin-left:0}
+  #list .item>.pill,.sheet.admin .item>.pill{margin-left:auto}
+}
+/* Desktop: the identity column gets a floor wide enough to read, so a row with
+   four controls drops them onto their own line instead of squeezing the name
+   to a 200px shaft. Rows with one or two controls stay on one line. */
+@media(min-width:721px){
+  #list .item>.grow{min-width:320px}
+  #list .item .acts,.sheet.admin .item .acts{justify-content:flex-end}
+}
+/* A session row in the class editor is three controls; on a phone the day
+   select takes the full width first, so "Monday" is never clipped. */
+@media(max-width:560px){
+  .sheet.admin .form label.sess{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .sheet.admin .form label.sess>span{grid-column:1/-1}
+  .sheet.admin .form label.sess select{grid-column:1/-1}
+  .sheet.admin .form label.sess :is(select,input){min-width:0}
+}
+
+/* ---------- Seven admin tabs ---------- */
+.tabs.seven a{white-space:nowrap}
+@media(max-width:720px){.tabs.seven a{font-size:12px;padding:4px 0}}
+
+/* ---------- Portal headers (student 7 tabs, teacher portal) ----------
+   The brand and controls keep their space; at tablet/medium widths the
+   destinations wrap to a second row instead of pushing the language switch
+   past the right edge. The same second-row footprint is reflected in the
+   page top padding and the scroll anchor offset. */
+.bar:has(.tabs.seven) .brand,
+.bar:has(#logout):not(:has(.tabs.eight)) .brand,
+.bar:has(.tabs.seven) .controls,
+.bar:has(#logout):not(:has(.tabs.eight)) .controls{flex:none}
+@media(min-width:1280px){
+  .bar:has(.tabs.seven) .tabs{gap:2px}
+  .bar:has(.tabs.seven) .tabs a{padding-inline:10px}
+}
+@media(min-width:721px) and (max-width:1279px){
+  .bar:has(.tabs.seven),
+  .bar:has(#logout):not(:has(.tabs.eight)){flex-wrap:wrap;row-gap:4px}
+  .bar:has(.tabs.seven) .tabs,
+  .bar:has(#logout):not(:has(.tabs.eight)) .tabs{flex:1 1 100%;order:3;justify-content:center;gap:2px;padding:4px 0 0}
+  .bar:has(.tabs.seven) .tabs a,
+  .bar:has(#logout):not(:has(.tabs.eight)) .tabs a{flex:1 1 auto;min-height:44px;padding:4px 10px;font-size:12px;line-height:1.2;justify-content:center;text-align:center;white-space:normal;overflow-wrap:anywhere}
+  .bar:has(#logout):not(:has(.tabs.seven)):not(:has(.tabs.eight)) .tabs a{flex:0 1 auto;padding-inline:18px}
+  .bar:has(.tabs.seven) .brand-name,
+  .bar:has(#logout):not(:has(.tabs.eight)) .brand-name{white-space:nowrap}
+  html:has(.tabs.seven),
+  html:has(#logout):not(:has(.tabs.eight)){scroll-padding-top:calc(140px + env(safe-area-inset-top))}
+  body:has(.tabs.seven) .wrap.top,
+  body:has(#logout):not(:has(.tabs.eight)) .wrap.top{padding-top:calc(148px + env(safe-area-inset-top))}
+  body:has(.tabs.seven) .course-outline,
+  body:has(#logout):not(:has(.tabs.eight)) .course-outline{top:calc(140px + env(safe-area-inset-top))}
+}
+
+/* ---------- Display type ----------
+   The display face ships with the page (Plus Jakarta Sans, weights 600–800).
+   Burmese uses the self-hosted Pann Yeat, which has one weight (400), so
+   Burmese headings ask for 400 instead of letting the browser fake a bold. */
+.hero h1,#top h2{font-family:var(--font-display);font-weight:700}
+:root[lang=my] .hero h1,:root[lang=my] #top h2{font-family:var(--font-display);font-weight:400;letter-spacing:0;line-height:1.45}
+
+.cert #certQr{display:flex;justify-content:center;margin:12px auto}
+
+/* Section headings: the display face at a clear, responsive size, with one
+   bilingual kicker above. The 760px column and gold rule/diamond stay. */
+#top .wrap>h2{position:relative;padding-bottom:18px;margin-bottom:16px;
+  font-size:clamp(30px,4.6vw,40px);line-height:1.15;letter-spacing:-.02em}
+#top .wrap>.kicker{margin-bottom:6px}
+#top .wrap>h2::after{content:"";position:absolute;left:0;bottom:0;width:8px;height:8px;background:var(--gold-fill);transform:rotate(45deg)}
+#top .wrap>h2::before{content:"";position:absolute;left:18px;bottom:3px;width:120px;height:1px;background:linear-gradient(90deg,var(--gold-fill),transparent);
+  transform:scaleX(0);transform-origin:left;transition:transform var(--dur-2) var(--ease-out)}
+#top .reveal.in>h2::before{transform:scaleX(1)}
+/* Burmese keeps the diamond and line, without the Latin letter-spacing. */
+:root[lang=my] #top .wrap>h2{letter-spacing:0;font-size:clamp(28px,4.2vw,36px);line-height:1.45}
+
+/* Keep homework instructions and written submissions readable. */
+.hw-copy{display:block;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Student homework: the row is the raised surface; the answer form inside it is
+   flat, so the fields stay inset wells and the submit button is one step up. */
+#view .item>.group.form{flex:1 1 100%;margin:10px 0 0;background:none;border-radius:0;box-shadow:none;overflow:visible}
+#view .item>.group.form>label{padding:8px 0}
+#view .item>.group.form>label+label::before{left:0;right:0}
+#view .item>.btn.wide{flex:1 1 100%}
+#view .item>small{flex:1 1 100%}
+/* Site-wide announcement overlay: same veil and clay sheet as the dialogs,
+   so an announcement never reads as a different material. */
+.clc-notice{position:fixed;inset:0;z-index:1000;background:var(--scrim);display:grid;place-items:center;padding:20px;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.clc-notice-card{width:min(520px,100%);padding:26px;border:0;border-radius:var(--r-xl);background:var(--bg);box-shadow:var(--clay-raised-hover)}
+.clc-notice-card h2{margin-top:0}
+.clc-notice-card p{white-space:pre-wrap;line-height:1.6}
+/* Eight admin destinations. One row of 12px labels does not fit a phone (the
+   old 11px row clipped). Between a phone and a wide desktop the brand and the
+   controls take the first header row and the eight destinations take a second
+   row at 12px, all on one line: no destination hides behind a sideways scroll.
+   On a phone the same 12px labels become a 4-column, 2-row grid in the fixed
+   bottom bar, so every target keeps 44px. */
+.tabs.eight a{white-space:nowrap}
+@media(max-width:1199px){
+  .tabs.eight{flex:1 1 100%;order:3;justify-content:center;gap:0;padding:6px}
+  .tabs.eight a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 10px;
+    font-size:12px;line-height:1.2}
+  body:has(.tabs.eight) .bar{flex-wrap:wrap}
+}
+/* Above the phone layout the two-row bar is part of the fixed header, so the
+   page starts below it instead of underneath it. */
+@media(min-width:721px) and (max-width:1199px){
+  body:has(.tabs.eight) .wrap.top{padding-top:calc(160px + env(safe-area-inset-top))}
+}
+@media(max-width:720px){
+  .tabs.eight{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px}
+  .tabs.eight a{padding:4px 2px;white-space:normal;overflow-wrap:anywhere}
+  body:has(.tabs.eight){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+}
+/* Nine-tab portal nav: a horizontal scroller. The inline padding is shadow
+   room, so a raised tab pill is never clipped by the scroll viewport. */
+.tabs.nine{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:8px 12px;
+  scroll-padding-inline:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs.nine::-webkit-scrollbar{display:none}
+.tabs.nine a{flex:0 0 auto;white-space:nowrap}
+
+/* ---------- Unified section & card alignment ---------- */
+.wrap,
+#verify,
+#enrol {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding-inline: 20px;
+  text-align: left;
+}
+
+/* Keep all section copy, forms, cards, and notes locked to the exact same left edge and width */
+.wrap > .body,
+.wrap > .group,
+.wrap > .form,
+.wrap > .note,
+#verify > .body,
+#verify > .form,
+#verify .group,
+#enrol > .body,
+#enrol > #enrolForm,
+#enrol > .group,
+#enrol > .note {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  text-align: left;
+}
+
+.wrap > .note.center {
+  text-align: center;
+}
+
+#verify .group .btn,
+#verify > .form .btn {
+  justify-self: start;
+}
+
+/* ---------- Certificate check: one search-box row ----------
+   The submit used to drop to a second line and run into the card edge. The
+   label sits above, the field fills the row and the button holds the right
+   corner, so the block reads as one search box at every width. Used by the
+   home-page section and by certificate.html. */
+.cert-check {
+  padding: 13px 16px;
+}
+.cert-check > label {
+  display: block;
+  padding: 0 0 8px 2px;
+  color: var(--sub);
+  font-size: 15px;
+}
+.cert-check > label > span {
+  width: auto;
+}
+.cert-check-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.cert-check-row > .btn {
+  flex: none;
+}
+.cert-check > .field-err {
+  margin: 8px 0 0 2px;
+  color: var(--bad-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+@media (max-width: 600px) {
+  .cert-check-row > .btn {
+    padding-inline: 16px;
+  }
+}
+
+/* Keep section heading underlines aligned to the left edge of the boxes */
+#top .wrap > h2 {
+  text-align: left;
+}
+#top .wrap > h2::after {
+  left: 0;
+  transform: rotate(45deg);
+}
+#top .wrap > h2::before {
+  left: 18px;
+  transform-origin: left;
+}
+
+@media (min-width: 900px) {
+  #verify,
+  #enrol {
+    scroll-margin-top: 100px;
+  }
+}
+
+/* One vertical rhythm for the public sections. Only the block padding is set,
+   so the alignment block above keeps the 760px column and its 20px edges. */
+#top .wrap {
+  padding-top: 96px;
+  padding-bottom: 96px;
+}
+@media (max-width: 720px) {
+  #top .wrap {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+}
+
+/* Testimonial cards: stable height across languages */
+.quotes {
+  align-items: stretch;
+}
+.quote {
+  flex: 0 0 min(320px, 82vw);
+  height: 272px;
+  min-height: 272px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.quote blockquote {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  line-height: 1.55;
+}
+
+/* Sound toggle & install bar */
+.sound-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sound-icon path:first-child {
+  fill: currentColor;
+  stroke: none;
+}
+.sound-waves {
+  opacity: 1;
+}
+.sound-slash {
+  opacity: 0;
+}
+.is-muted .sound-waves {
+  opacity: 0;
+}
+.is-muted .sound-slash {
+  opacity: 1;
+}
+
+/* Install prompt: a raised clay slab with the dismiss control in a small well.
+   It is a solid surface, not glass, so it never mixes materials with the bar. */
+.install-bar {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(680px, calc(100% - 28px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--clay-raised);
+}
+.install-bar[hidden] {
+  display: none !important;
+}
+.install-bar .icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: var(--clay-inset-sm);
+}
+/* The dismiss control reuses .icon-btn, which paints the theme glyph. */
+.install-bar .icon-btn::before,
+:root[data-theme=dark] .install-bar .icon-btn::before {
+  content: none;
+}
+/* Pages that toggle this hook reserve room for the fixed bar. */
+body.install-open {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+}
+.install-copy {
+  flex: 1;
+  min-width: 0;
+}
+.install-copy b,
+.install-copy small {
+  display: block;
+}
+.install-copy small {
+  color: var(--sub);
+  line-height: 1.35;
+  max-width: 52ch;
+}
+@media (max-width: 720px) {
+  .install-bar {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    flex-wrap: wrap;
+  }
+  /* The copy owns the first row; the action and dismiss share the second. */
+  .install-bar .install-copy {
+    flex: 1 1 100%;
+  }
+  body.install-open {
+    padding-bottom: calc(220px + env(safe-area-inset-bottom));
+  }
+}
+/* ---------- Homework: grouped minimal list ---------- */
+.hw-group{margin-top:14px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised);overflow:hidden}
+.hw-group>summary,.hw-item>summary,.hw-stu>summary{list-style:none;cursor:pointer}
+.hw-group>summary::-webkit-details-marker,.hw-item>summary::-webkit-details-marker,.hw-stu>summary::-webkit-details-marker{display:none}
+.hw-group>summary{display:flex;align-items:center;gap:10px;padding:13px 16px;font-weight:600}
+.hw-group>summary::after{content:"›";color:var(--sub);font-size:22px;transition:transform var(--dur-1) var(--ease-out)}
+.hw-group[open]>summary::after{transform:rotate(90deg)}
+.hw-badge{margin-left:auto;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--fill);color:var(--link);box-shadow:var(--clay-raised-sm)}
+.hw-item{border-top:1px solid var(--line-soft)}
+.hw-item>summary{display:grid;gap:4px;padding:12px 16px}
+.hw-item>summary:hover{background:var(--fill)}
+.hw-title{font-weight:600;overflow-wrap:anywhere}
+.hw-meta{font-size:13px;color:var(--sub)}
+.hw-prog{display:block;height:8px;border-radius:999px;background:var(--sunken);overflow:hidden;box-shadow:var(--clay-inset-sm)}
+.hw-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--meter),var(--meter-2))}
+.hw-body{padding:2px 16px 16px}
+.hw-actions,.hw-chips,.hw-pills{display:flex;flex-wrap:wrap;gap:6px}
+.hw-actions{margin:8px 0}
+.hw-chips{margin:12px 0}
+.hw-chip{border:0;border-radius:999px;min-height:44px;padding:5px 13px;background:var(--fill);color:var(--sub);font-size:13px;font-weight:500;cursor:pointer}
+.hw-chip[aria-pressed=true]{background:var(--accent);color:var(--accent-t)}
+.hw-students{border:0;border-radius:var(--r-md);overflow:hidden;background:var(--surface)}
+.hw-stu+.hw-stu{border-top:1px solid var(--line-soft)}
+.hw-stu>summary,.hw-stu-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px}
+.hw-stu-row .btn,.hw-stu>summary .hw-pills{margin-left:auto}
+.hw-stu-body{padding:0 12px 14px}
+.hw-st-submitted{background:rgba(183,121,31,.16);color:var(--warn-text)}
+.hw-st-needs_revision{background:rgba(181,71,63,.13);color:var(--bad-text)}
+.hw-st-reviewed{background:rgba(47,143,107,.16);color:var(--ok-text)}
+.hw-late{background:rgba(181,71,63,.13);color:var(--bad-text)}
+
+/* ---------- Student homework: assignment cards, filters, one folded form ----------
+   The list is a stack of raised cards (§5.3). Inside a card everything is flat:
+   the status word drops its chip shadow, the instructions keep a reading
+   measure and the submission form is a details block, so twelve assignments
+   still scan before anything opens. */
+.hw-summary{margin:0 0 10px 2px;font-size:14px;font-weight:600;line-height:1.5;color:var(--sub)}
+.hw-cards{list-style:none;display:grid;gap:14px;margin:0;padding:0}
+.hw-card{display:grid;gap:8px;min-width:0;padding:16px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.hw-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hw-card-title{flex:1;min-width:0;font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+:root[lang=my] .hw-card-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.hw-card .pill{flex:none;box-shadow:none}
+.hw-card .hw-meta{margin:0;font-size:14px;line-height:1.4}
+.hw-due{font-size:14px;line-height:1.4;color:var(--sub);overflow-wrap:anywhere}
+/* Overdue and soon are words first (the tag carries the text), colour second. */
+.hw-due-tag{font-size:13px;font-weight:600;margin-left:6px}
+.hw-due-tag.is-overdue{color:var(--bad-text)}
+.hw-due-tag.is-soon{color:var(--warn-text)}
+.hw-score{margin:0;font-size:14px;line-height:1.4;color:var(--sub)}
+.hw-score b{color:var(--text)}
+.hw-fb{display:grid;gap:2px;padding:10px 12px;border-radius:var(--r-sm);background:var(--sunken);
+  box-shadow:var(--clay-inset-sm);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.hw-fb b{font-size:13px;color:var(--sub)}
+.hw-links{display:flex;flex-wrap:wrap;gap:8px}
+.hw-sub{border-radius:var(--r-md)}
+.hw-sub>summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;list-style:none;cursor:pointer;
+  border-radius:var(--r-md);background:var(--fill);color:var(--link);font-size:15px;font-weight:600}
+.hw-sub>summary::-webkit-details-marker{display:none}
+.hw-sub>summary::after{content:"›";margin-left:auto;color:var(--sub);font-size:20px;line-height:1;
+  transition:transform var(--dur-1) var(--ease-out)}
+.hw-sub[open]>summary::after{transform:rotate(90deg)}
+@media(hover:hover){.hw-sub>summary:hover{background:var(--tint)}}
+.hw-sub-body{padding-top:12px}
+/* The form is flat inside the raised card; only its fields keep a well. */
+#view .hw-card .group.form{margin:0;background:none;border-radius:0;box-shadow:none;overflow:visible}
+#view .hw-card .group.form>label{padding:8px 0}
+#view .hw-card .group.form>label+label::before{left:0;right:0}
+.hw-none{margin:0}
+.hw-load .hw-card{gap:10px}
+.hw-load .skeleton{height:14px}
+.hw-load .skeleton:first-child{height:20px;width:58%}
+.hw-load .skeleton:last-child{width:38%}
+/* Burmese small text keeps the taller leading (DESIGN_SYSTEM §6, 320px). */
+:root[lang=my] .hw-summary,:root[lang=my] .hw-card .hw-meta,:root[lang=my] .hw-due{line-height:1.7}
+
+/* ---------- Teacher screens: dense marking and grading rows ----------
+   A marking/grading row is one flat pass of the +4% surface inside the raised
+   group. Only the fields the teacher types into are wells; a row never adds a
+   shadow of its own, so a roster of thirty students stays quiet. */
+#view .grade-row{background:var(--surface);box-shadow:none;gap:10px;padding-block:10px}
+#view .grade-row .grow{min-width:0}
+#view .grade-row .btn.small.danger{flex:none;background:var(--bg);color:var(--bad-text);box-shadow:none;padding:10px 14px}
+#view .grade-row .btn.small.danger:hover,
+#view .grade-row .btn.small.danger:active{background:var(--bg);color:var(--bad-text);box-shadow:none;transform:none}
+/* The review form sits inside a raised homework card, so it must stay flat;
+   the textarea and score input keep their own inset field wells. */
+#view .hw-stu-body .group.form{margin:8px 0 0;background:none;border-radius:0;box-shadow:none;overflow:visible}
+#view .hw-stu-body .group.form>label{padding:8px 0}
+#view .hw-stu-body .group.form>label+label::before{left:0;right:0}
+#view .hw-stu{background:var(--surface);box-shadow:none}
+/* Status words inside a dense marking row are ink, not raised controls. */
+#view .hw-students .pill{box-shadow:none}
+/* Long instructions and written work keep a 60–70ch measure at every width. */
+.hw-copy{max-width:68ch}
+:root[lang=my] .hw-copy{line-height:1.7}
+#view .roster-row{padding-block:10px}
+#view .roster-rate{font-weight:600;color:var(--text);white-space:nowrap}
+/* Attendance marking: four states get their own row-wide grid on a phone so
+   no label clips and every target keeps its 44px height. */
+@media(max-width:560px){
+  #view .item:has(> .seg.mini){align-items:flex-start}
+  #view .seg.mini{flex:1 1 100%;margin-left:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+  #view .seg.mini button{min-height:44px;padding:0 2px;font-size:12px;line-height:1.15;white-space:normal}
+  /* Class time: the day select owns one row, the two times share the next,
+     so a 3-session form never clips its third set of fields. */
+  #view .form label.sess{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  #view .form label.sess>span{grid-column:1/-1}
+  #view .form label.sess select{grid-column:1/-1}
+  #view .form label.sess input{min-width:0}
+}
+
+/* ---------- Attendance chart ---------- */
+.att-s-present{background:var(--ok)}.att-s-late{background:var(--warn)}.att-s-absent{background:var(--bad)}.att-s-excused{background:var(--sub)}
+.att-sum{display:flex;align-items:center;gap:16px;padding:14px 16px}
+.att-sum svg{flex:none;color:var(--text)}
+/* The shared donut emits presentation attributes; remap them to the semantic
+   tokens so light and dark charts use the same palette as the rest of the UI. */
+.att svg circle[stroke="#34C759"]{stroke:var(--ok)}
+.att svg circle[stroke="#FF9500"]{stroke:var(--warn)}
+.att svg circle[stroke="#FF3B30"]{stroke:var(--bad)}
+.att svg circle[stroke="#8E8E93"]{stroke:var(--sub)}
+.att svg circle[stroke="rgba(120,120,128,.25)"]{stroke:var(--line)}
+.att svg text{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
+.att-keys{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:4px}
+.att-key{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.att-key i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11px var(--font);font-style:normal;color:var(--text);background:var(--surface);box-shadow:var(--clay-inset-sm)}
+/* State is a ring around a readable well, so the letter never has to be white on a fill. */
+.att-key i.att-s-present,.att-dot.att-s-present{background:var(--surface);box-shadow:inset 0 0 0 2px var(--ok),var(--clay-inset-sm)}
+.att-key i.att-s-late,.att-dot.att-s-late{background:var(--surface);box-shadow:inset 0 0 0 2px var(--warn),var(--clay-inset-sm)}
+.att-key i.att-s-absent,.att-dot.att-s-absent{background:var(--surface);box-shadow:inset 0 0 0 2px var(--bad),var(--clay-inset-sm)}
+.att-key i.att-s-excused,.att-dot.att-s-excused{background:var(--surface);box-shadow:inset 0 0 0 2px var(--sub),var(--clay-inset-sm)}
+.att-row{display:block!important;padding:0!important}
+.att-head{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;padding:12px 16px;border:0;background:none;text-align:left;cursor:pointer}
+.att-head:hover{background:var(--fill)}
+.att-pct{font-weight:600}
+.att-bar{grid-column:1/-1;display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--sunken);box-shadow:var(--clay-inset)}
+.att-bar span{display:block;height:100%}
+/* A second, non-colour cue in the summary bar: each state carries its own
+   stripe direction. The letter glyphs in .att-dot / .att-key stay as they are. */
+.att-bar .att-s-present{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.24) 7px 9px)}
+.att-bar .att-s-late{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.3) 5px 7px)}
+.att-bar .att-s-absent{background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.28) 3px 4px)}
+.att-bar .att-s-excused{background-image:repeating-linear-gradient(90deg,transparent 0 4px,rgba(255,255,255,.34) 4px 6px)}
+/* The dark state fills are pale, so the white stripes vanish: ink stripes keep
+   the non-colour cue that the legend relies on. */
+:root[data-theme=dark] .att-bar .att-s-present{background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(0,0,0,.28) 7px 9px)}
+:root[data-theme=dark] .att-bar .att-s-late{background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.3) 5px 7px)}
+:root[data-theme=dark] .att-bar .att-s-absent{background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.3) 3px 4px)}
+:root[data-theme=dark] .att-bar .att-s-excused{background-image:repeating-linear-gradient(90deg,transparent 0 4px,rgba(0,0,0,.32) 4px 6px)}
+.att-strip{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 14px}
+.att-dot{width:44px;height:44px;border-radius:50%;border:0;font:700 13px var(--font);color:var(--text);background:var(--surface);box-shadow:var(--clay-inset-sm);cursor:pointer}
+.att-dot[aria-pressed=true]{outline:2px solid var(--text);outline-offset:2px}
+.att-read{flex-basis:100%;min-height:1.4em;font-size:14px;color:var(--sub)}
+
+/* ---------- Dashboard surfaces: setup card, iOS hero, widget cards ---------- */
+.setup-card{max-width:560px;margin:8px auto;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised);padding:24px}
+/* --accent-t is --tint in light mode and its AA twin on the dark accent. */
+.ios-hero{position:relative;background:var(--accent);color:var(--tint);border-radius:var(--r-lg);padding:20px;margin-bottom:6px;box-shadow:var(--clay-raised)}
+.ios-hero .note{color:var(--tint);margin-bottom:12px}
+.ios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ios-metric{background:transparent;border:0;border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--clay-inset-deep)}
+.ios-metric b{display:block;font-family:var(--font-display);font-size:28px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ios-metric small{display:block;font-size:12px;color:var(--tint)}
+/* --tint is a translucent wash in dark mode; --accent-t is its AA text twin there. */
+:root[data-theme=dark] .ios-hero,:root[data-theme=dark] .ios-hero .note,:root[data-theme=dark] .ios-metric small{color:var(--accent-t)}
+.dash-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.dash-board>.widget-hero,.dash-board>.widget-wide{grid-column:1/-1}
+.widget{display:block;min-width:0;padding:16px;overflow:hidden;background:var(--surface);color:var(--text);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.widget-head{display:flex;align-items:center;gap:8px;margin:-16px -16px 8px;padding:10px 16px;border-bottom:1px solid var(--line-soft)}
+.widget-head .sec,.widget .sec{font-size:17px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0}
+.widget-head::after{content:"›";margin-left:auto;color:var(--sub);font-size:22px;line-height:1}
+.widget .group{margin:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.widget .group>li,.widget .group>label{padding:8px 0}
+.widget .group>li+li::before,.widget .group>label+label::before{left:0;right:0}
+.w-metric b{display:block;font-family:var(--font-display);font-size:28px;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.w-metric small{display:block;margin-top:2px;font-size:13px;color:var(--sub)}
+.w-sub{margin-top:8px;font-size:13px;color:var(--sub)}
+@media(max-width:720px){.dash-board{grid-template-columns:1fr}.dash-board>.widget-hero,.dash-board>.widget-wide{grid-column:auto}}
+
+/* ---------- Student dashboard: continue-learning hero + course cards ---------- */
+.ios-hero .ios-title{font-family:var(--font-display);font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:0 0 4px;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .ios-hero .ios-title{font-weight:400;letter-spacing:0;line-height:1.5}
+.ios-hero .ios-sub{margin:0 0 2px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .ios-hero .ios-sub{line-height:1.7}
+.ios-hero .ios-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px;font-size:14px;font-weight:600}
+.ios-hero .btn.wide{margin:14px 0}
+.ios-hero .ios-grid{margin-top:12px}
+.ios-hero :focus-visible{outline-color:var(--tint)}
+:root[data-theme=dark] .ios-hero :focus-visible{outline-color:var(--accent-t)}
+.course-list{display:grid;gap:14px}
+@media(min-width:760px){.course-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ios-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.pg-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sch-days{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+/* The card is one link to the class workspace: title, status, teacher,
+   schedule, material count and attendance stay here, the rest moves to
+   #classes/<id>. One raised surface, a 44px target and a one-step hover. */
+.course-card{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:14px 16px;
+  background:var(--surface);border-radius:var(--r-lg);color:var(--text);text-decoration:none;
+  transition:box-shadow var(--dur-1) var(--ease-out)}
+.course-card::after{content:"›";flex:none;color:var(--sub);font-size:22px;line-height:1.2}
+@media(hover:hover){.course-card:hover{box-shadow:var(--clay-raised-hover)}}
+.course-card:focus-visible{outline-offset:-2px}
+.course-main{flex:1;min-width:0;display:grid;gap:2px}
+.course-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.course-top b{font-weight:600;overflow-wrap:anywhere}
+.course-main small{display:block;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .course-main small{line-height:1.7}
+.course-card .pill{flex:none;box-shadow:none}
+.course-att{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:13px;font-weight:600;color:var(--sub)}
+.course-att .pbar{display:block;flex:1;margin:0}
+
+/* ---------- Student course workspace (#classes/<id>) ----------
+   Stacked sections, one raised card each, so a phone reads top to bottom and
+   nothing hides behind a tab. The status line sits above the facts card. */
+.course-topline{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px 2px}
+.course-topline small{color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .course-topline small{line-height:1.7}
+/* One chip per dated session. The status word carries the state; the dot only
+   repeats it, so the strip still reads in forced colours. */
+.course-sess{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.course-sess li{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;
+  border-radius:999px;background:var(--sunken);box-shadow:var(--clay-inset-sm);
+  color:var(--sub);font-size:13px;font-weight:600}
+.course-sess li>span{color:var(--text);font-weight:500}
+:root[lang=my] .course-sess li{line-height:1.7}
+.course-dot{display:inline-block;flex:none;width:12px;height:12px;border-radius:50%}
+/* A narrow 320px row gives the lesson title ~90px, so a long word may not
+   reach the button beside it. Titles may break anywhere; the number and the
+   button keep their size. */
+.res-steps .grow b,.course-cert .grow b{overflow-wrap:anywhere}
+/* A completed class puts a long button beside a long certificate title; below
+   560px the title takes the row and the button follows it. */
+@media(max-width:560px){.course-cert>.grow{flex:1 1 100%}}
+
+/* ---------- Portal curriculum: edX/Coursera-style outline + multi-session cards ----------
+   The same rhythm is shared by the student course workspace and the teacher
+   Materials tab. One raised card per session, recessed 16:9 preview frames,
+   and clean action alignment with no nested heavy shadows. */
+.course-detail .group{box-shadow:var(--clay-raised-sm)}
+.course-detail .course-sess li{box-shadow:none}
+.course-workspace{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px;align-items:start;margin-top:10px}
+.course-outline,.course-column{min-width:0}
+.outline-fold{padding:8px 8px 10px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised-sm)}
+.outline-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:var(--r-md);cursor:pointer;list-style:none;
+  font-family:var(--font-display);font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.01em}
+.outline-fold>summary::-webkit-details-marker{display:none}
+:root[lang=my] .outline-fold>summary{font-weight:400;letter-spacing:0;line-height:1.5}
+.outline-sum{display:flex;align-items:center;gap:8px;min-width:0}
+.outline-count{flex:none;box-shadow:none}
+.outline-caret{flex:none;color:var(--sub);font-size:14px;transition:transform var(--dur-1) var(--ease-out)}
+.outline-fold:not([open]) .outline-caret{transform:rotate(-90deg)}
+.outline-list{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.outline-link{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:var(--r-md);
+  background:none;color:var(--text);text-align:left;font-size:14px;line-height:1.35;cursor:pointer;transition:background-color var(--dur-1) var(--ease-out)}
+.outline-link .res-n{width:26px;height:26px;font-size:12px;box-shadow:none}
+.outline-text{flex:1;min-width:0;display:grid;gap:1px}
+.outline-title{min-width:0;font-weight:500;overflow-wrap:anywhere}
+.outline-date{font-size:11px;color:var(--sub);line-height:1.3}
+.outline-meta{flex:none;font-size:12px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.outline-actions{margin-top:8px;padding:6px 4px 0;border-top:1px solid var(--line-soft)}
+.outline-actions .btn.wide{margin-top:0}
+:root[lang=my] .outline-title{line-height:1.7}
+:root[lang=my] .outline-date{line-height:1.5}
+@media(hover:hover){.outline-link:hover{background:var(--fill)}}
+.outline-link:active{background:var(--fill);box-shadow:var(--clay-inset-sm)}
+.outline-link[aria-current=true]{background:var(--tint);color:var(--text);font-weight:600;box-shadow:var(--clay-inset-sm)}
+.outline-link[aria-current=true] .outline-meta{color:var(--link)}
+.session-list{display:grid;gap:18px}
+.session-card{min-width:0;padding:20px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised-sm);scroll-margin-top:96px}
+.session-head{display:flex;align-items:flex-start;gap:12px}
+.session-head .grow{flex:1;min-width:0}
+.session-head>.pill{flex:none;box-shadow:none}
+.session-kicker{margin:0 0 3px;color:var(--gold-text);font-size:12px;font-weight:600;line-height:1.4;letter-spacing:.05em;text-transform:uppercase}
+:root[lang=my] .session-kicker{letter-spacing:0;text-transform:none;line-height:1.7}
+.session-title{margin:0;font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.28;letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .session-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.session-meta{display:block;margin-top:3px;color:var(--sub);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+:root[lang=my] .session-meta{line-height:1.7}
+.session-desc{margin:6px 0 0;color:var(--sub);font-size:14px;line-height:1.5;max-width:65ch;overflow-wrap:anywhere}
+:root[lang=my] .session-desc{line-height:1.75}
+.session-resources{display:grid;gap:14px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.session-res{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px;align-items:center}
+.session-res+.session-res{padding-top:14px;border-top:1px solid var(--line-soft)}
+.session-empty{margin-top:14px;padding:16px;border-radius:var(--r-md);background:var(--sunken);box-shadow:var(--clay-inset-sm);text-align:center}
+.session-empty p{margin:0;color:var(--sub);font-size:14px;font-weight:500}
+:root[lang=my] .session-empty p{line-height:1.7}
+.res-type-pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;background:var(--tint);color:var(--link);font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin-bottom:5px}
+:root[lang=my] .res-type-pill{text-transform:none;letter-spacing:0}
+.res-title{margin:0;font-family:var(--font-display);font-size:16px;font-weight:600;line-height:1.3;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .res-title{font-weight:400;line-height:1.6}
+.res-desc{margin:4px 0 0;color:var(--sub);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+:root[lang=my] .res-desc{line-height:1.7}
+.session-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:center;margin-top:14px}
+.mini-video{position:relative;display:block;width:100%;aspect-ratio:16/9;min-height:44px;padding:0;border:0;border-radius:var(--r-md);overflow:hidden;
+  background:var(--sunken);box-shadow:var(--clay-inset-sm);cursor:pointer;color:var(--text);text-align:left}
+.mini-video img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--dur-2) var(--ease-out)}
+.mini-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--scrim))}
+.mini-play{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;
+  transform:translate(-50%,-50%);background:var(--accent);color:var(--accent-t);box-shadow:var(--clay-raised-sm);
+  transition:transform var(--dur-1) var(--ease-out),background-color var(--dur-1) var(--ease-out)}
+.mini-play svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+@media(hover:hover){.mini-video:hover img{transform:scale(1.03)}.mini-video:hover .mini-play{transform:translate(-50%,-50%) scale(1.06);background:var(--accent-2)}}
+.mini-video:active .mini-play{transform:translate(-50%,-50%);box-shadow:var(--clay-inset-sm)}
+.mini-video.is-doc{display:grid;place-items:center}
+.mini-doc{display:grid;place-items:center;width:100%;height:100%;min-height:0;color:var(--link);line-height:1}
+.mini-doc svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.mini-caption{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);padding:3px 9px;border-radius:999px;
+  background:var(--accent);color:var(--accent-t);font-size:11px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.session-info{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;min-width:0;padding:2px 0;background:none;box-shadow:none}
+.session-facts{min-width:0;max-width:100%}
+.session-info p{margin:0;color:var(--sub);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+:root[lang=my] .session-info p{line-height:1.7}
+.session-info .session-url{display:block;margin-top:4px;color:var(--sub);font-size:12px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
+:root[lang=my] .session-info .session-url{line-height:1.7}
+.session-info .rowlinks{margin-top:0;gap:6px}
+.session-info .btn{box-shadow:var(--clay-raised-sm)}
+/* Teacher curriculum forms & controls */
+.cur-form{margin-top:14px;padding:8px 0}
+.cur-form-head{padding:8px 16px 12px;border-bottom:1px solid var(--line-soft);font-family:var(--font-display);font-size:15px}
+.cur-form-acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 8px}
+.cur-head-acts{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.cur-head-acts .btn.small,.cur-res-acts .btn.small{padding:8px 14px;font-size:13px;box-shadow:none;background:var(--sunken);color:var(--link);border:1px solid var(--line-soft)}
+.cur-head-acts .btn.small.danger,.cur-res-acts .btn.small.danger{background:var(--sunken);color:var(--bad-text);border:1px solid var(--line-soft)}
+.cur-move{width:40px;height:40px;min-width:40px;min-height:40px;font-size:14px;line-height:1;box-shadow:none;background:var(--sunken);color:var(--link);border:1px solid var(--line-soft)}
+.cur-move::before{content:none}
+.cur-move:disabled{opacity:.38;cursor:default}
+@media(hover:hover){.cur-head-acts .btn.small:hover,.cur-res-acts .btn.small:hover,.cur-move:not(:disabled):hover{background:var(--tint)}}
+.cur-sess-foot{margin-top:14px;padding-top:14px;border-top:1px solid var(--line-soft);display:flex;justify-content:flex-start}
+.cur-top-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.session-card .cur-form{background:var(--sunken);border-radius:var(--r-md);box-shadow:var(--clay-inset-sm)}
+.session-card .cur-form .cur-form-head{border-bottom-color:var(--line)}
+/* Theater: the expanded big-screen view of one session/lesson. */
+.sheet.wide.theater{max-width:min(1080px,96vw);max-height:94vh;padding:8px 24px calc(22px + env(safe-area-inset-bottom))}
+.theater-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:4px 0 14px}
+.theater-titlewrap{min-width:0}
+.theater-head h3{margin:0;font-family:var(--font-display);font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.25;letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .theater-head h3{font-weight:400;letter-spacing:0;line-height:1.5}
+.theater-close{flex:none;font-size:15px;line-height:1}
+.theater-close::before{content:none}
+.theater-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:22px;align-items:start}
+.theater-stage{min-width:0}
+.vid.theater-video{margin:0;border-radius:var(--r-md);background:var(--sunken);box-shadow:var(--clay-inset)}
+.theater-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.theater-pos{font-size:13px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.theater-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:240px;aspect-ratio:16/9;padding:24px;
+  border-radius:var(--r-md);background:var(--sunken);box-shadow:var(--clay-inset-sm);text-align:center}
+.theater-doc{display:grid;place-items:center;color:var(--link);line-height:1}
+.theater-doc svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.theater-empty b{font-weight:600;overflow-wrap:anywhere}
+.theater-empty small{color:var(--sub);font-size:14px}
+.theater-side{min-width:0}
+.theater-side .sub{margin-top:0}
+.theater-desc{margin:0 0 10px;color:var(--sub);font-size:15px;line-height:1.5;overflow-wrap:anywhere}
+:root[lang=my] .theater-desc{line-height:1.7}
+.theater-side .group{margin-top:0}
+.theater-actions{margin-top:14px}
+.theater-sibs{margin-top:18px}
+.theater-sib-list>li{padding:0}
+.theater-sib{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 14px;border:0;background:none;text-align:left;cursor:pointer;color:var(--text);font-size:14px}
+.theater-sib:hover{background:var(--fill)}
+.theater-sib.is-active{background:var(--tint);font-weight:600}
+.sib-badge{flex:none;padding:2px 7px;border-radius:999px;background:var(--sunken);color:var(--link);font-size:10px;font-weight:700;text-transform:uppercase}
+.sib-title{min-width:0;overflow-wrap:anywhere}
+@media(min-width:861px){.course-outline{position:sticky;top:calc(84px + env(safe-area-inset-top))}}
+@media(max-width:860px){.course-workspace{grid-template-columns:1fr;gap:16px}}
+@media(max-width:640px){
+  .session-card{padding:16px}
+  .session-head{flex-wrap:wrap}
+  .session-res,.session-body{grid-template-columns:1fr;gap:12px}
+  .session-info{flex-direction:column;align-items:stretch;gap:10px}
+  .sheet.theater,.sheet.wide.theater{padding-inline:16px;max-width:100vw}
+  .theater-grid{grid-template-columns:1fr;gap:16px}
+}
+@media(max-width:400px){.session-card{padding:14px}.theater-head h3{font-size:19px}.mini-doc svg{width:36px;height:36px}}
+
+/* ---------- Student weekly timetable + exam timeline ----------
+   One block per weekday that has a session, each a heading and one raised list
+   (§5.3), so the week reads top to bottom on a phone. "Today" is a tinted pill
+   with a word in it, never colour alone. An exam row keeps the flat row and
+   gets a sunken date block as the timeline anchor; the status word stays a
+   pill, so past and upcoming survive forced colours. */
+.sch-days{display:grid;gap:16px}
+.sch-day{min-width:0}
+.sch-dayhead{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 2px 8px}
+.sch-dayname{font-family:var(--font-display);font-size:15px;font-weight:700;line-height:1.3;letter-spacing:.01em;margin:0;color:var(--text);overflow-wrap:anywhere}
+:root[lang=my] .sch-dayname{font-weight:400;letter-spacing:0;line-height:1.6}
+.sch-day.is-today .sch-dayname{color:var(--link)}
+.pill.sch-today{background:var(--tint);color:var(--link)}
+.sch-slot .c b{overflow-wrap:anywhere}
+.sch-list .rowlinks{margin-top:6px}
+.sch-exam{align-items:flex-start}
+/* The status word sits beside the exam title, so a narrow row keeps its full
+   width for the class name and the date/time line. */
+.sch-exam-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sch-exam-top b{overflow-wrap:anywhere}
+.sch-exam-top .pill{flex:none}
+.sch-date{flex:none;display:grid;place-items:center;width:52px;min-height:52px;padding:5px 4px;border-radius:var(--r-md);
+  background:var(--sunken);box-shadow:var(--clay-inset-sm);text-align:center;font-variant-numeric:tabular-nums}
+.sch-date b{font-family:var(--font-display);font-size:19px;font-weight:700;line-height:1.1}
+.sch-date small{font-size:11px;line-height:1.3;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+:root[lang=my] .sch-date small{text-transform:none;letter-spacing:0;line-height:1.5}
+
+/* ---------- Student progress (#progress): one card per class ----------
+   Attendance, grades and certificates each read as a Coursera-style card: the
+   card is the one raised surface and the grade/session rows inside it stay flat
+   (§5.3), so nothing stacks raised-inside-raised. The attendance chart keeps the
+   shared .att donut (its stroke attributes are remapped to tokens below) and the
+   shared .att-key legend, so light, dark and forced colours match the rest. */
+.pg-list{display:grid;gap:14px;margin-top:10px}
+.pg-card{min-width:0;padding:16px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.pg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pg-title{font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.01em;margin:0;overflow-wrap:anywhere}
+:root[lang=my] .pg-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.pg-head .pill{flex:none;box-shadow:none}
+.pg-att{display:flex;align-items:flex-start;gap:16px;margin-top:10px}
+.pg-donut{flex:none}
+.pg-donut svg{width:96px;height:96px}
+.pg-grow{flex:1;min-width:0}
+.pg-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+.pg-line span{color:var(--sub)}
+.pg-line b{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.pg-note{margin:8px 0 0;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .pg-note{line-height:1.7}
+.pg-card .att-keys{margin:6px 0 0}
+.pg-card .att-key b{font-weight:600;font-variant-numeric:tabular-nums}
+.pg-rows{list-style:none;margin:10px 0 0;padding:0}
+.pg-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;min-width:0}
+.pg-row+.pg-row{border-top:1px solid var(--line-soft)}
+.pg-row .pg-grow b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pg-row .pg-grow small{display:block;color:var(--sub);font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+:root[lang=my] .pg-row .pg-grow small{line-height:1.7}
+.pg-score{white-space:nowrap;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.pg-row .pill{flex:none;box-shadow:none}
+.pg-cert .btn{margin-top:12px}
+/* A 320px phone still gets a readable chart and a full-width legend: the donut
+   shrinks one step and the card keeps its 14px padding. */
+@media(max-width:400px){
+  .pg-card{padding:14px}
+  .pg-att{gap:12px}
+  .pg-donut svg{width:88px;height:88px}
+}
+
+/* ---------- Student inbox: announcements feed and teacher threads ----------
+   Announcements and messages are card feeds on one raised surface each. The
+   card carries the unread/new word as a pill (never colour alone), the body
+   keeps a readable measure, and the thread card is one full-width 44px button
+   so the sheet opens from touch and keyboard alike. The report form and the
+   thread sheet keep their existing markup and behaviour. */
+.view-note{margin:-4px 0 12px 2px;color:var(--sub);font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+:root[lang=my] .view-note{line-height:1.7}
+.ann-list,.msg-list{list-style:none;display:grid;gap:14px;margin:10px 0 0;padding:0}
+.ann-card{display:grid;gap:8px;min-width:0;padding:16px;background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.ann-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.ann-title{flex:1;min-width:0;margin:0;font-family:var(--font-display);font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .ann-title{font-weight:400;letter-spacing:0;line-height:1.6}
+.ann-card .pill{flex:none;box-shadow:none}
+.ann-meta{display:flex;flex-wrap:wrap;gap:2px 8px;margin:0;color:var(--sub);font-size:13px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}
+.ann-meta span+span::before{content:"·";margin-right:8px;color:var(--sub)}
+:root[lang=my] .ann-meta{line-height:1.7}
+.ann-body{max-width:68ch;margin:0;color:var(--text);font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[lang=my] .ann-body{line-height:1.8}
+.msg-row{min-width:0}
+.msg-card{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:44px;padding:14px 16px;border:0;border-radius:var(--r-lg);
+  background:var(--surface);color:var(--text);text-align:left;cursor:pointer;box-shadow:var(--clay-raised);
+  transition:box-shadow var(--dur-1) var(--ease-out),background-color var(--dur-1) var(--ease-out)}
+@media(hover:hover){.msg-card:hover{box-shadow:var(--clay-raised-hover)}}
+.msg-card:active{background:var(--fill);box-shadow:var(--clay-inset-sm);transition-duration:var(--dur-press)}
+.msg-card:focus-visible{outline:2px solid var(--link);outline-offset:-2px;border-radius:var(--r-lg)}
+.msg-ava{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  background:var(--sunken);color:var(--link);box-shadow:var(--clay-inset-sm);
+  font-family:var(--font-display);font-weight:700;font-size:18px;line-height:1}
+.msg-main{flex:1;min-width:0;display:grid;gap:2px}
+.msg-top{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:4px 10px;min-width:0}
+.msg-who{font-weight:600;overflow-wrap:anywhere}
+.msg-top .pill{flex:none;box-shadow:none}
+.msg-class{display:block;color:var(--link);font-size:14px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.msg-prev{display:block;color:var(--sub);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+:root[lang=my] .msg-class,:root[lang=my] .msg-prev,:root[lang=my] .msg-time{line-height:1.7}
+.msg-time{display:block;color:var(--sub);font-size:12px;line-height:1.4}
+.msg-go{flex:none;color:var(--sub);font-size:22px;line-height:1.2}
+.empty-copy{min-width:0;max-width:46ch}
+.empty-copy b{display:block;color:var(--text);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.empty-copy span{display:block;margin-top:4px;color:var(--sub);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+:root[lang=my] .empty-copy b{line-height:1.6}
+:root[lang=my] .empty-copy span{line-height:1.7}
+@media(max-width:400px){
+  .ann-card,.msg-card{padding:14px}
+  .msg-ava{width:40px;height:40px;font-size:16px}
+}
+
+/* ---------- Student profile: identity card, details, edit forms ----------
+   One raised surface for the identity card; the initials avatar is an inset
+   well so nothing stacks raised-inside-raised. The status word stays a pill
+   (never colour alone) and the read-only group keeps the flat .info rows. */
+.pf-card{display:flex;align-items:center;gap:14px;min-width:0;margin:0 0 14px;padding:16px;
+  background:var(--surface);border:0;border-radius:var(--r-lg);box-shadow:var(--clay-raised)}
+.pf-ava{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;
+  background:var(--sunken);color:var(--link);box-shadow:var(--clay-inset-deep);
+  font-family:var(--font-display);font-weight:700;font-size:20px;line-height:1;letter-spacing:.02em}
+.pf-main{flex:1;min-width:0}
+.pf-name{margin:0;font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.25;
+  letter-spacing:-.01em;text-align:left;overflow-wrap:anywhere}
+:root[lang=my] .pf-name{font-weight:400;letter-spacing:0;line-height:1.6}
+.pf-card .pill{flex:none;box-shadow:none}
+@media(max-width:400px){.pf-card{padding:14px}.pf-ava{width:48px;height:48px;font-size:18px}}
+
+/* A certificate is a document, not app UI: white paper, no clay and no pattern.
+   Colours stay literal (not theme tokens) so the paper is unchanged in dark mode. */
+.sheet.wide{max-width:min(920px,96vw)}
+.cd-wrap{position:relative;width:100%;overflow:hidden;border-radius:6px;box-shadow:var(--shadow);background:#fff;margin:14px 0 4px}
+.cd-scale{width:1122px;height:793px;transform-origin:0 0}
+.certdoc{width:1122px;height:793px;box-sizing:border-box;padding:26px;background:#fff;
+  color:#14233B;font-family:Georgia,"Times New Roman","Noto Serif",serif;text-align:center}
+/* Thin navy double rule: 1px outer line, 9px of white paper, 1px inner line. */
+.certdoc .cd-border{height:100%;border:1px solid #1B2A59;padding:9px;position:relative}
+.certdoc .cd-border::before{content:"";position:absolute;inset:9px;border:1px solid #1B2A59;pointer-events:none}
+.certdoc .cd-in{height:100%;border:0;padding:24px 56px 22px;display:flex;flex-direction:column;align-items:center}
+.certdoc .cd-head{display:flex;align-items:center;gap:14px}
+.certdoc .cd-head img{height:60px;width:auto;object-fit:contain;outline:1px solid #B8891E;outline-offset:3px;border-radius:50%}
+.certdoc .cd-head div{text-align:left;font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+.certdoc .cd-head b{display:block;font-size:22px;letter-spacing:.18em;color:#1B2A59}
+.certdoc .cd-head span{display:block;font-size:12px;letter-spacing:.14em;color:#5A6A82;text-transform:uppercase}
+.certdoc h1{font-size:48px;font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:#1B2A59;margin:14px 0 0;line-height:1.15;max-width:none}
+.certdoc .cd-my{font-family:"Pann Yeat","Noto Sans Myanmar",sans-serif;font-size:20px;color:#7A5810;margin:2px 0 0;line-height:1.7}
+.certdoc .cd-my.sm{font-size:16px;color:#5A6A82;margin:0}
+.certdoc .cd-lead{font-size:19px;font-style:italic;color:#41536F;margin:12px 0 0}
+.certdoc .cd-lead.sm{font-size:15px;margin-top:2px}
+.certdoc .cd-name{font-family:var(--font-display);font-size:48px;font-weight:600;margin:6px 0 2px;color:#1B2A59;padding:0 40px 4px;border-bottom:1.5px solid #B8891E;display:inline-block;max-width:100%;line-height:1.25;text-align:center}
+.certdoc .cd-name.long{font-size:34px}
+.certdoc .cd-course{font-size:30px;font-weight:700;margin:8px 0 0;color:#1B2A59;line-height:1.25;text-align:center}
+.certdoc .cd-facts{font:500 15px Inter,Arial,sans-serif;color:#41536F;margin:12px 0 0;letter-spacing:.02em}
+.certdoc .cd-foot{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:20px}
+.certdoc .cd-meta{text-align:left;font-family:Inter,Arial,sans-serif}
+.certdoc .cd-meta span{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5A6A82;margin-top:10px}
+.certdoc .cd-meta b{display:block;font-size:14px;color:#14233B;font-weight:600}
+.certdoc .mono{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em}
+.certdoc .sign{margin:0}.certdoc .sign img{height:52px}
+.certdoc .sign .line{border-top:1px solid #B8891E}.certdoc .sign .sig-text{color:#1B2A59}
+.certdoc .cd-verify{display:flex;flex-direction:column;align-items:flex-end;font-family:Inter,Arial,sans-serif}
+.certdoc .cd-qr{background:#fff;padding:10px;border:1px solid #B8891E;line-height:0;min-width:152px;min-height:152px}
+.certdoc .cd-verify small{font-size:11px;color:#5A6A82;margin-top:6px}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{background:#fff}
+  /* Neutralise the opening transition: a transformed/faded sheet would move or hide the fixed certificate. */
+  .scrim,.sheet{position:static!important;opacity:1!important;transform:none!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    transition:none!important;max-height:none!important;overflow:visible!important;background:none;box-shadow:none}
+  .certdoc,.certdoc *{visibility:visible;box-shadow:none}
+  .cd-wrap,.cd-scale{position:static;width:auto;height:auto;transform:none!important;overflow:visible;box-shadow:none}
+  .certdoc{position:fixed;left:0;top:0;background:#fff}
+}
+/* ================= Calm hover, press and page transitions =================
+   CSS only. Hover effects run only on devices that can hover (not phones) and every
+   animation switches off for people who set "reduce motion". No overshoot, no bounce,
+   no scale on text and no looping decoration. */
+::selection{background:rgba(201,150,43,.32)}
+
+@keyframes barUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes scrollbar{to{transform:scaleX(1)}}
+
+/* ---- Buttons keep their depth from the base rules; no sweep, sparkle or pulse ---- */
+
+/* ---- Navigation, language switch, theme button, logo ---- */
+@media(hover:hover){
+  .tabs a:hover{transform:translateY(-1px)}
+  .seg button:not([aria-pressed=true]):hover{background:var(--fill);color:var(--text)}
+}
+.tabs a:active,.seg button:active{background:var(--sunken);color:var(--text);box-shadow:var(--clay-inset-sm);transform:none;transition-duration:var(--dur-press)}
+.logo-img,.logo{transform-origin:50% 65%}
+.seg button[aria-pressed=true]{box-shadow:var(--clay-raised-sm)}
+
+/* ---- Lists and cards: rows react; review cards lift one step ---- */
+.dot{transition:transform var(--dur-1) var(--ease-out)}
+.prog b{transition:color var(--dur-1) var(--ease-out)}
+.prog:active,.go:active,.item:active{background:var(--fill)}
+.quotes{padding-top:10px;margin-top:-8px}
+@media(hover:hover){
+  .prog:hover b{color:var(--link)}
+  .cls:hover,.item:hover{background:var(--fill)}
+}
+
+/* ---- Clay card hover: one step up, pointer devices only ---- */
+@media(hover:hover){
+  .prog,.quote,.widget{transition:box-shadow var(--dur-1) var(--ease-out),transform var(--dur-1) var(--ease-out)}
+  .prog:hover,.quote:hover,.widget:hover{box-shadow:var(--clay-raised-hover);transform:translateY(-1px)}
+}
+
+/* Press wins over hover: a row sinks under the finger, it never lifts. */
+.prog:active,.go:active,.item:active{background:var(--fill);box-shadow:var(--clay-inset-sm);transform:none;transition-duration:var(--dur-press)}
+
+/* ---- Forms: clay depth marks the active field; the star picker stays still ---- */
+.form input,.form select,.form textarea{caret-color:var(--meter)}
+.starpick button:hover{color:var(--gold)}
+
+/* ---- Footer and back links: a gold line draws under them ---- */
+.links a,.foot-list a,.foot-actions a,.back{background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 1.5px no-repeat;transition:background-size var(--dur-1) var(--ease-out),color var(--dur-1) var(--ease-out)}
+@media(hover:hover){.links a:hover,.foot-list a:hover,.foot-actions a:hover,.back:hover{background-size:100% 1.5px;color:var(--link)}}
+
+/* ---- Install prompt: one short rise, no bounce ---- */
+.install-bar:not([hidden]){animation:barUp var(--dur-2) var(--ease-out) both}
+
+/* ---- Scroll effects (Chrome, Edge, newer Safari; other browsers simply skip them) ---- */
+@supports (animation-timeline:scroll()){
+  .bar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;transform-origin:0 50%;transform:scaleX(0);
+    background:linear-gradient(90deg,var(--meter),var(--gold));animation:scrollbar linear both;animation-timeline:scroll(root)}   /* reading-progress line under the header */
+}
+
+/* ---- Smooth fade when moving between pages (home, student, teacher, admin) ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.25s}
+
+/* ---- Respect "reduce motion" (pseudo-elements included) ---- */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .btn:hover,.btn:active,.prog:hover,.quote:hover,.widget:hover,.tabs a:hover,.icon-btn:hover{translate:none;scale:none;transform:none}
+  @view-transition{navigation:none}
+}
+
+/* ---------- prefers-contrast: more ----------
+   Neumorphism lowers contrast by construction. In high-contrast mode a real
+   1px edge replaces the shadow as the boundary, glass loses its blur, and the
+   text tokens are pushed to the primary ink. No extra shadow is added. */
+@media(prefers-contrast:more){
+  :root{
+    --text:#0F172A; --sub:#0F172A; --placeholder:#334155;
+    --line:rgba(15,23,42,.55); --line-soft:rgba(15,23,42,.35);
+    --field-rim:rgba(15,23,42,.55);
+    --contrast-edge:rgba(15,23,42,.55);
+  }
+  :root[data-theme=dark]{
+    --text:#E6EAF2; --sub:#E6EAF2; --placeholder:#C7D0E0;
+    --line:rgba(230,234,242,.55); --line-soft:rgba(230,234,242,.35);
+    --field-rim:rgba(230,234,242,.55);
+    --contrast-edge:rgba(230,234,242,.55);
+  }
+  .group,.sheet,.toast,.quote,.widget,.course-card,.pg-card,.ann-card,.msg-card,.pf-card,.pf-ava,.setup-card,.install-bar,.empty,.hw-group,.hw-card,.hw-sub>summary,.hw-students,
+  .session-card,.session-empty,.outline-fold,.mini-video,.outline-link,.theater-empty,.theater-sib,
+  .clc-notice-card,.ios-metric,.dot,.step-n,.att-dot,.att-key i,.qnav button,.btn,.pill,.icon-btn,.course-sess li,
+  .seg,.seg button[aria-pressed=true],.hw-chip[aria-pressed=true],.skeleton,.toggle-track,.ok.panel,
+  .form input,.form select,.form textarea,.search,.chk input[type=checkbox],
+  .pbar,.att-bar,.hw-prog,.sch-date,.tabs a[aria-current=true],.tabs a[aria-current=location]{
+    border:1px solid var(--contrast-edge);
+  }
+  /* Glass becomes opaque clay: no blur to hide a low-contrast edge. */
+  .bar::before,.tabs,.scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bar::before,.tabs{background:var(--bg)}
+  .bar::before{border-bottom:1px solid var(--contrast-edge)}
+  .scrim{background:var(--scrim)}
+  .tabs a[aria-current=true],.tabs a[aria-current=location]{outline:2px solid var(--text);outline-offset:-3px}
+}
+
+/* ---------- forced-colors: active ----------
+   The OS replaces both clay colours with system colours and drops every
+   box-shadow. A CanvasText border is what keeps a card, a field, a chip and an
+   icon button visible. State is already word + weight, so it survives. */
+@media(forced-colors:active){
+  .group,.sheet,.toast,.quote,.widget,.course-card,.pg-card,.ann-card,.msg-card,.pf-card,.pf-ava,.setup-card,.install-bar,.empty,.hw-group,.hw-card,.hw-sub>summary,.hw-students,
+  .session-card,.session-empty,.outline-fold,.mini-video,.outline-link,.theater-empty,.theater-sib,
+  .clc-notice-card,.ios-hero,.ios-metric,.dot,.step-n,.att-dot,.att-key i,.qnav button,.btn,.pill,.course-sess li,
+  .icon-btn,.seg,.seg button[aria-pressed=true],.hw-chip,.hw-chip[aria-pressed=true],.hw-badge,
+  .skip-link,.form input,.form select,.form textarea,.search,.chk input[type=checkbox],
+  .pbar,.att-bar,.hw-prog,.sch-date,.skeleton,.toggle-track,.ok.panel,.tabs a[aria-current=true],.tabs a[aria-current=location]{
+    border:1px solid CanvasText;
+  }
+  .bar::before,.tabs,.scrim{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bar::before{border-bottom:1px solid CanvasText}
+  /* These two only had a shadow (or a tint) to say "selected". */
+  .att-dot[aria-pressed=true],.seg button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:2px}
+  .tabs a[aria-current=true],.tabs a[aria-current=location]{outline:2px solid CanvasText;outline-offset:-3px}
+  /* The liquid pill is a tint with no border, so the OS would paint it Canvas. */
+  .tab-capsule{display:none}
+  .skeleton{animation:none;background:Canvas}
+}
+

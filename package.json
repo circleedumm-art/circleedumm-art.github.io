@@ -1,0 +1,21 @@
+{
+  "name": "clc-website-dev-tools",
+  "private": true,
+  "description": "Dev-only checks run in CI. The website itself has no build step.",
+  "scripts": {
+    "lint": "node scripts/lint-pages.mjs",
+    "html": "html-validate \"*.html\"",
+    "json": "node -e \"JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))\"",
+    "i18n": "node scripts/check-i18n.mjs",
+    "design": "node scripts/check-design-tokens.mjs",
+    "contrast": "node scripts/audit-contrast.mjs",
+    "shell": "node scripts/check-shell.mjs",
+    "check": "npm run lint && npm run html && npm run json && npm run i18n && npm run design && npm run contrast && npm run shell"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "espree": "^10.0.0",
+    "globals": "^15.0.0",
+    "html-validate": "^9.0.0"
+  }
+}

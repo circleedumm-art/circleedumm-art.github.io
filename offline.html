@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLC – Offline</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#E2E6EE">
+<link rel="icon" type="image/png" href="/logo.png">
+<script>
+  // Match the theme the rest of the site saved, then the OS preference.
+  try { var st = localStorage.getItem("clc_theme"); if (!st) st = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; if (st === "dark") { document.documentElement.dataset.theme = "dark"; document.querySelector('meta[name="theme-color"]').content = "#171F30"; } } catch (e) {}
+</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="status-page">
+<main class="status-card">
+  <div class="status-mark" aria-hidden="true"></div>
+  <h1>You are offline</h1>
+  <p>Please check your internet connection, then try again.</p>
+  <p lang="my">အင်တာနက် ချိတ်ဆက်မှု မရှိပါ။ ချိတ်ဆက်မှု စစ်ဆေးပြီး ထပ်မံကြိုးစားပါ။</p>
+  <div class="actions"><button class="btn" type="button" onclick="location.reload()">Try again / ထပ်ကြိုးစားမည်</button></div>
+</main>
+</body>
+</html>

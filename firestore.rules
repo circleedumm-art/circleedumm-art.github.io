@@ -1,0 +1,355 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Helpers ----------------------------------------------------------
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'circle.edu.mm@gmail.com'   // <- same email as ADMIN_EMAIL
+        && request.auth.token.email_verified == true;
+    }
+    function signedIn() { return request.auth != null; }
+    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+    // Inactive accounts cannot read anything except their own profile document.
+    function active() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('status', 'active') != 'inactive';
+    }
+    function inClass(classId) {
+      return signedIn() && active()
+        && exists(/databases/$(database)/documents/memberships/$(classId + '_' + request.auth.uid));
+    }
+    function teaches(classId) {
+      return signedIn() && active()
+        && get(/databases/$(database)/documents/classes/$(classId)).data.teacherId == request.auth.uid;
+    }
+    // Teachers may change these fields on their own classes (links stay private to the class).
+    function classFieldsOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['day', 'time', 'sessions', 'tz', 'venue_en', 'venue_my', 'level', 'telegramUrl', 'zoomUrl', 'updatedAt'])
+        && httpsOrEmpty(request.resource.data.get('telegramUrl', ''))
+        && httpsOrEmpty(request.resource.data.get('zoomUrl', ''))
+        && request.resource.data.get('level', '') in ['', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+    // Only these fields are ever public.
+    function publicFieldsOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['day', 'time', 'sessions', 'tz', 'venue_en', 'venue_my', 'level']);
+    }
+    function httpsOrEmpty(v) { return v == '' || (v is string && v.matches('^https://.{3,500}$')); }
+
+    // ---- Guests -----------------------------------------------------------
+    // Guests may only ADD a pending enrolment. They can never read, change or delete anything.
+    match /enrolments/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['name','email','course','note','status','createdAt','scholarship','essay'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.name is string && request.resource.data.name.size() <= 100
+        && request.resource.data.course is string && request.resource.data.course.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() <= 150
+        && request.resource.data.note is string && request.resource.data.note.size() <= 500
+        && request.resource.data.get('scholarship', 'none') in ['none', 'half', 'full']
+        && request.resource.data.get('essay', '') is string && request.resource.data.get('essay', '').size() <= 3000
+        && (request.resource.data.get('scholarship', 'none') == 'none' || request.resource.data.get('essay', '').size() >= 20)
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---- Students and teachers -------------------------------------------
+    // Everyone can read their own profile and change only these fields.
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow update: if signedIn() && request.auth.uid == uid && active()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'location', 'about', 'updatedAt']);
+    }
+
+    // Students: their own memberships. Teachers: memberships of classes they teach.
+    match /memberships/{id} {
+      allow read: if (signedIn() && active() && resource.data.studentId == request.auth.uid)
+                  || teaches(resource.data.classId);
+    }
+
+    // Students can open classes they belong to. Teachers can list their own classes
+    // and change only the day, time and place.
+    match /classes/{id} {
+      allow get: if inClass(id) || (signedIn() && active() && resource.data.teacherId == request.auth.uid);
+      allow list: if signedIn() && active() && resource.data.teacherId == request.auth.uid;
+      allow update: if signedIn() && active() && resource.data.teacherId == request.auth.uid && classFieldsOnly();
+    }
+
+    match /exams/{id} {
+      allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
+      allow create: if teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','title','date','time','venue','link'])
+        && httpsOrEmpty(request.resource.data.get('link', ''))
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120;
+      allow delete: if teaches(resource.data.classId);
+    }
+
+    match /grades/{id} {
+      allow read: if (signedIn() && active() && resource.data.studentId == request.auth.uid)
+                  || teaches(resource.data.classId);
+      allow create: if teaches(request.resource.data.classId)
+        && exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.resource.data.studentId))
+        && request.resource.data.title is string && request.resource.data.title.size() <= 120
+        && request.resource.data.score is number && request.resource.data.max is number
+        && request.resource.data.max > 0 && request.resource.data.score >= 0
+        && request.resource.data.score <= request.resource.data.max;
+      allow delete: if teaches(resource.data.classId);
+    }
+
+    // Attendance is written and read by the class teacher only (and the admin).
+    match /attendance/{id} {
+      allow read: if teaches(resource.data.classId);
+      allow create, update: if teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','date','records','teacherId','updatedAt'])
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && request.resource.data.records is map
+        && id == request.resource.data.classId + '_' + request.resource.data.date;
+    }
+
+    // Per-student attendance entries: a student sees only their own; the class teacher sees the class.
+    match /attendanceEntries/{id} {
+      allow read: if (signedIn() && active() && resource.data.studentId == request.auth.uid)
+                  || teaches(resource.data.classId);
+      allow create, update: if teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','date','studentId','status'])
+        && request.resource.data.status in ['present','late','absent','excused']
+        && request.resource.data.date is string && request.resource.data.date.size() == 10
+        && exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.resource.data.studentId))
+        && id == request.resource.data.classId + '_' + request.resource.data.date + '_' + request.resource.data.studentId;
+    }
+
+    // Homework assignments belong to a class. Students in that class and its teacher can read them.
+    match /homework/{id} {
+      allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
+      allow create: if signedIn() && active() && teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','teacherId','title','instructions','dueDate','link','createdAt'])
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.instructions is string && request.resource.data.instructions.size() > 0 && request.resource.data.instructions.size() <= 3000
+        && request.resource.data.dueDate is string && request.resource.data.dueDate.size() == 10
+        && httpsOrEmpty(request.resource.data.get('link', ''))
+        && request.resource.data.createdAt == request.time;
+      allow update: if teaches(resource.data.classId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','instructions','dueDate','link','updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.instructions is string && request.resource.data.instructions.size() > 0 && request.resource.data.instructions.size() <= 3000
+        && request.resource.data.dueDate is string && request.resource.data.dueDate.size() == 10
+        && httpsOrEmpty(request.resource.data.get('link', ''));
+      allow delete: if teaches(resource.data.classId);
+    }
+
+    // A student can submit their own work. Only that student and the class teacher can read it.
+    // Students may revise their response without changing teacher feedback; teachers can only review it.
+    match /homeworkSubmissions/{id} {
+      allow read: if signedIn() && active()
+        && ((resource.data.studentId == request.auth.uid && inClass(resource.data.classId))
+          || teaches(resource.data.classId));
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['homeworkId','classId','studentId','studentName','response','url','status','submittedAt'])
+        && request.resource.data.studentId == request.auth.uid
+        && id == request.resource.data.homeworkId + '_' + request.auth.uid
+        && inClass(request.resource.data.classId)
+        && exists(/databases/$(database)/documents/homework/$(request.resource.data.homeworkId))
+        && get(/databases/$(database)/documents/homework/$(request.resource.data.homeworkId)).data.classId == request.resource.data.classId
+        && request.resource.data.response is string && request.resource.data.response.size() <= 3000
+        && httpsOrEmpty(request.resource.data.get('url', ''))
+        && request.resource.data.status == 'submitted'
+        && request.resource.data.submittedAt == request.time;
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['homeworkId','classId','studentId','studentName','response','url','status','source','teacherId','completedAt'])
+        && request.resource.data.studentId is string
+        && id == request.resource.data.homeworkId + '_' + request.resource.data.studentId
+        && teaches(request.resource.data.classId)
+        && request.resource.data.teacherId == request.auth.uid
+        && request.resource.data.source == 'in_person'
+        && request.resource.data.status == 'completed_in_person'
+        && request.resource.data.response == ''
+        && request.resource.data.url == ''
+        && exists(/databases/$(database)/documents/homework/$(request.resource.data.homeworkId))
+        && get(/databases/$(database)/documents/homework/$(request.resource.data.homeworkId)).data.classId == request.resource.data.classId
+        && exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.resource.data.studentId))
+        && request.resource.data.completedAt == request.time;
+      allow update: if signedIn() && active() && (
+        (resource.data.studentId == request.auth.uid && inClass(resource.data.classId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['response','url','status','submittedAt'])
+          && request.resource.data.response is string && request.resource.data.response.size() <= 3000
+          && httpsOrEmpty(request.resource.data.get('url', ''))
+          && request.resource.data.status == 'submitted'
+          && request.resource.data.submittedAt == request.time)
+        ||
+        (teaches(resource.data.classId)
+          && get(/databases/$(database)/documents/homework/$(resource.data.homeworkId)).data.teacherId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['feedback','score','status','reviewedAt'])
+          && request.resource.data.feedback is string && request.resource.data.feedback.size() <= 3000
+          && request.resource.data.status in ['reviewed', 'needs_revision', 'completed_in_person']
+          && (request.resource.data.status != 'completed_in_person' || resource.data.source == 'in_person')
+          && request.resource.data.reviewedAt == request.time
+          && (!request.resource.data.keys().hasAny(['score'])
+            || (request.resource.data.score is number && request.resource.data.score >= 0 && request.resource.data.score <= 100)))
+      );
+    }
+
+    // Curriculum sessions created by the class teacher (separate from weekly `classes.sessions` schedule).
+    match /classSessions/{id} {
+      allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
+      allow create: if teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','sessionNumber','title','date','description','order','createdAt'])
+        && request.resource.data.sessionNumber is int && request.resource.data.sessionNumber >= 1 && request.resource.data.sessionNumber <= 200
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.get('date', '') is string && (request.resource.data.get('date', '').size() == 0 || request.resource.data.get('date', '').size() == 10)
+        && request.resource.data.get('description', '') is string && request.resource.data.get('description', '').size() <= 1000
+        && request.resource.data.createdAt == request.time;
+      allow update: if teaches(resource.data.classId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sessionNumber','title','date','description','order','updatedAt'])
+        && request.resource.data.sessionNumber is int && request.resource.data.sessionNumber >= 1 && request.resource.data.sessionNumber <= 200
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.get('date', '') is string && (request.resource.data.get('date', '').size() == 0 || request.resource.data.get('date', '').size() == 10)
+        && request.resource.data.get('description', '') is string && request.resource.data.get('description', '').size() <= 1000;
+      allow delete: if teaches(resource.data.classId);
+    }
+
+    // Class materials are links added by the teacher; only class members and the teacher can read them.
+    // Supports optional sessionId/sessionNumber/order/description for multi-session classes while keeping legacy docs valid.
+    match /materials/{id} {
+      allow read: if inClass(resource.data.classId) || teaches(resource.data.classId);
+      allow create: if teaches(request.resource.data.classId)
+        && request.resource.data.keys().hasOnly(['classId','title','url','createdAt','sessionId','sessionNumber','order','description'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.url is string && request.resource.data.url.matches('^https://.{3,500}$')
+        && request.resource.data.get('sessionId', '') is string && request.resource.data.get('sessionId', '').size() <= 100
+        && request.resource.data.get('sessionNumber', 0) is int && request.resource.data.get('sessionNumber', 0) >= 0 && request.resource.data.get('sessionNumber', 0) <= 200
+        && request.resource.data.get('description', '') is string && request.resource.data.get('description', '').size() <= 500;
+      allow update: if teaches(resource.data.classId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title','url','sessionId','sessionNumber','order','description','updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.url is string && request.resource.data.url.matches('^https://.{3,500}$')
+        && request.resource.data.get('sessionId', '') is string && request.resource.data.get('sessionId', '').size() <= 100
+        && request.resource.data.get('sessionNumber', 0) is int && request.resource.data.get('sessionNumber', 0) >= 0 && request.resource.data.get('sessionNumber', 0) <= 200
+        && request.resource.data.get('description', '') is string && request.resource.data.get('description', '').size() <= 500;
+      allow delete: if teaches(resource.data.classId);
+    }
+
+    // Teacher profile shown to students: name, intro and intro-video link only (no phone or email).
+    match /teacherProfiles/{uid} {
+      allow read: if signedIn() && active();
+      allow create, update: if signedIn() && active() && request.auth.uid == uid
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'teacher'
+        && request.resource.data.keys().hasOnly(['name','about','introVideo','updatedAt'])
+        && request.resource.data.about.size() <= 1000
+        && httpsOrEmpty(request.resource.data.introVideo);
+    }
+
+    // Messages between a student and their class teacher (not real time).
+    match /messages/{id} {
+      allow read: if signedIn() && active()
+        && (resource.data.studentId == request.auth.uid || resource.data.teacherId == request.auth.uid);
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['classId','studentId','teacherId','from','text','createdAt'])
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.createdAt == request.time
+        && (
+          (request.resource.data.from == 'student' && request.resource.data.studentId == request.auth.uid
+            && inClass(request.resource.data.classId)
+            && get(/databases/$(database)/documents/classes/$(request.resource.data.classId)).data.teacherId == request.resource.data.teacherId)
+          ||
+          (request.resource.data.from == 'teacher' && request.resource.data.teacherId == request.auth.uid
+            && teaches(request.resource.data.classId)
+            && exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.resource.data.studentId)))
+        );
+    }
+
+    // Reports to the admin. The sender can read their own reports and the admin's reply.
+    match /reports/{id} {
+      allow read: if signedIn() && resource.data.fromUid == request.auth.uid;
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['fromUid','fromName','fromRole','loginId','subject','text','status','createdAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.fromRole == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        && request.resource.data.status == 'new'
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // A student writes ONE review per completed class (needed before the certificate opens in the portal).
+    // Reviews are private: only the author and the admin can read them.
+    match /reviews/{id} {
+      allow read: if signedIn() && resource.data.studentId == request.auth.uid;
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['classId','programId','studentId','studentName','rating','text','allowPublic','status','createdAt'])
+        && request.resource.data.studentId == request.auth.uid
+        && id == request.resource.data.classId + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/memberships/$(id)).data.status == 'completed'
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() >= 10 && request.resource.data.text.size() <= 1000
+        && request.resource.data.allowPublic is bool
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Announcements. The admin writes them (catch-all rule below). A teacher may post to all students and delete their own.
+    // publishAt is checked in the app, not here (rules cannot compare a query against the clock), so a scheduled
+    // announcement is hidden by the page until its time but is not a secret.
+    match /announcements/{id} {
+      allow read: if signedIn() && active() && (
+           resource.data.audience == 'all'
+        || (resource.data.audience == 'students' && role() == 'student')
+        || (resource.data.audience == 'teachers' && role() == 'teacher')
+        || (resource.data.audience == 'class' && (inClass(resource.data.classId) || teaches(resource.data.classId)))
+        || resource.data.fromUid == request.auth.uid);
+      allow create: if signedIn() && active() && role() == 'teacher'
+        && request.resource.data.keys().hasOnly(['title','text','audience','fromUid','fromName','fromRole','publishAt','createdAt'])
+        && request.resource.data.audience == 'students'
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.fromRole == 'teacher'
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 100
+        && request.resource.data.publishAt == request.time
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && active() && role() == 'teacher' && resource.data.fromUid == request.auth.uid;
+    }
+
+    // ---- Public website content ------------------------------------------
+    match /programs/{id} { allow read: if true; }
+    // Approved student testimonials (first name only, copied here by the admin) and the "how to use" video links.
+    match /testimonials/{id} { allow read: if true; }
+    match /siteContent/{id} { allow read: if true; }
+    match /publicSchedule/{id} {
+      allow read: if true;
+      allow update: if teaches(id) && publicFieldsOnly();   // keeps the public timetable in step with a teacher's change
+    }
+
+    match /certificateNumberIndex/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /certificateVerifications/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /classApplications/{id} {
+      allow get, list: if isAdmin() || (signedIn() && active() && resource.data.studentId == request.auth.uid);
+      allow create: if signedIn() && active()
+        && request.resource.data.keys().hasOnly(['classId','studentId','studentName','programId','status','createdAt'])
+        && id == request.resource.data.classId + '_' + request.auth.uid
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/publicSchedule/$(request.resource.data.classId))
+        && get(/databases/$(database)/documents/publicSchedule/$(request.resource.data.classId)).data.programId == request.resource.data.programId
+        && !exists(/databases/$(database)/documents/memberships/$(request.resource.data.classId + '_' + request.auth.uid));
+      allow update: if signedIn() && active() && resource.data.studentId == request.auth.uid
+        && resource.data.status == 'rejected' && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt']);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---- Everything else: admin only -------------------------------------
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}

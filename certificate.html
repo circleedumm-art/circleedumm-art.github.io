@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E2E6EE">
+<title>Certificate verification · Circle Learning Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+<script>
+  try {
+    var q = new URLSearchParams(location.search);
+    var t = q.get("theme") || localStorage.getItem("clc_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').content = THEME_COLORS[t] || THEME_COLORS.light;
+  } catch (e) {}
+</script>
+<link rel="icon" href="favicon.ico">
+</head>
+<body class="status-page">
+<main class="status-card cert-verify-card">
+  <a class="brand" href="index.html" aria-label="Circle Learning Centre">
+    <img class="logo-img" src="logo-96.png" alt="Circle Learning Centre" width="44" height="44">
+    <span class="brand-name">Circle Learning Centre</span>
+  </a>
+  <h1>Certificate verification</h1>
+  <p id="state" class="lead" role="status">Checking certificate…</p>
+  <ul class="group facts" id="details" hidden>
+    <li><span>Certificate number</span><b id="number"></b></li>
+    <li><span>Course</span><b id="course"></b></li>
+    <li><span>Name initials</span><b id="initials"></b></li>
+    <li><span>Issued</span><b id="date"></b></li>
+    <li><span>Status</span><span class="pill s-active">Valid</span></li>
+  </ul>
+  <form action="certificate.html" method="get" class="group form cert-check">
+    <label for="certCode"><span>Certificate number</span></label>
+    <div class="cert-check-row">
+      <input id="certCode" name="code" placeholder="CLC-2026-…" required>
+      <button class="btn" type="submit">Verify</button>
+    </div>
+  </form>
+  <div class="actions"><a class="btn ghost small" href="index.html">Return to Circle Learning Centre</a></div>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+firebase.initializeApp(firebaseConfig);
+(async () => {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("id");
+  const code = (params.get("code") || "").normalize("NFKC").replace(/[‐‑‒–—]/g, "-").replace(/\s+/g, "").toUpperCase();
+  const state = document.getElementById("state");
+  try {
+    let d;
+    if (code) {
+      let doc = await firebase.firestore().collection("certificateVerifications").doc(code).get();
+      if (doc.exists && doc.data().certificateNo === code) d = doc;
+      else {
+        const index = await firebase.firestore().collection("certificateNumberIndex").doc(code).get();
+        if (index.exists) {
+          doc = await firebase.firestore().collection("certificateVerifications").doc(index.data().verificationId).get();
+          d = doc.exists ? doc : null;
+        } else d = null;
+      }
+    } else if (id && (/^[A-Za-z0-9]{20,30}$/.test(id) || /^CLC-\d{4}-[A-Z0-9]{20}$/.test(id))) {
+      const doc = await firebase.firestore().collection("certificateVerifications").doc(id).get();
+      d = doc.exists ? doc : null;
+    } else {
+      state.textContent = "Enter a certificate number to verify it.";
+      return;
+    }
+    if (!d || !d.exists || d.data().valid !== true) {
+      state.textContent = "Certificate could not be verified.";
+      return;
+    }
+    const x = d.data();
+    document.getElementById("number").textContent = x.certificateNo || "";
+    document.getElementById("course").textContent = x.classTitle || "";
+    document.getElementById("initials").textContent = x.studentInitials || "—";
+    document.getElementById("date").textContent = x.issuedAt && x.issuedAt.toDate ? x.issuedAt.toDate().toLocaleDateString() : "";
+    document.getElementById("details").hidden = false;
+    state.textContent = "This certificate is valid and was issued by Circle Learning Centre.";
+  } catch (e) {
+    state.textContent = "Verification is temporarily unavailable. Please try again.";
+  }
+})();
+</script>
+</body>
+</html>
